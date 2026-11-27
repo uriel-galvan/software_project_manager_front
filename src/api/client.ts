@@ -61,6 +61,8 @@ export async function apiGet<T>(
     response = await fetch(buildUrl(path, params), {
       method: 'GET',
       headers: { Accept: 'application/json' },
+      // La sesión del login con GitHub viaja en cookie.
+      credentials: 'include',
       signal,
     });
   } catch (cause) {
@@ -71,11 +73,11 @@ export async function apiGet<T>(
   const payload = (await response.json().catch(() => null)) as AscendEnvelope<T> | null;
 
   if (!response.ok) {
-    const message =
-      payload && payload.status === 'error'
-        ? (payload.message ?? payload.detail ?? response.statusText)
-        : response.statusText;
-    throw new ApiError(message, response.status, errorKeyFor(response.status));
+    throw new ApiError(
+      errorMessageOf(payload, response.statusText),
+      response.status,
+      errorKeyFor(response.status),
+    );
   }
 
   if (!payload || payload.status !== 'success') {
@@ -83,6 +85,85 @@ export async function apiGet<T>(
   }
 
   return payload.data;
+}
+
+/** El texto de un error del hub: `error` (lo normal), `message` o `detail`. */
+export function errorMessageOf(
+  payload: AscendEnvelope<unknown> | null,
+  fallback: string,
+): string {
+  if (payload && payload.status === 'error') {
+    return payload.error ?? payload.message ?? payload.detail ?? fallback;
+  }
+  return fallback;
+}
+
+/** Nombre de la cookie CSRF del hub (`CSRF_COOKIE_NAME`): no es la `csrftoken` de Django. */
+export const CSRF_COOKIE = 'hub_csrftoken';
+
+/** El valor de una cookie dentro de un `document.cookie`. */
+export function readCookie(cookies: string, name: string): string {
+  for (const part of cookies.split(';')) {
+    const [key, ...rest] = part.trim().split('=');
+    if (key === name) return decodeURIComponent(rest.join('='));
+  }
+  return '';
+}
+
+export type SendMethod = 'POST' | 'PATCH';
+
+/**
+ * Escritura al hub: JSON o `FormData` (el zip), con la sesión y el CSRF.
+ *
+ * La cookie CSRF la entrega `GET /auth/me/`; sin ella el hub rechaza con 403 las
+ * escrituras hechas con sesión (con el hub abierto no hace falta, y se manda igual).
+ * Un `FormData` no lleva `Content-Type`: el navegador pone el boundary.
+ */
+export async function apiSend<T>(
+  method: SendMethod,
+  path: string,
+  body?: Record<string, unknown> | FormData,
+  signal?: AbortSignal,
+): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  const csrf = readCookie(document.cookie, CSRF_COOKIE);
+  if (csrf) headers['X-CSRFToken'] = csrf;
+  if (body && !(body instanceof FormData)) headers['Content-Type'] = 'application/json';
+
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), {
+      method,
+      headers,
+      credentials: 'include',
+      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
+    throw new ApiError('network unreachable', 0, errorKeyFor(0));
+  }
+
+  // 204 (cerrar sesión) no trae cuerpo: no hay envoltura que leer.
+  if (response.status === 204) return undefined as T;
+
+  const payload = (await response.json().catch(() => null)) as AscendEnvelope<T> | null;
+  if (!response.ok) {
+    throw new ApiError(
+      errorMessageOf(payload, response.statusText),
+      response.status,
+      errorKeyFor(response.status),
+    );
+  }
+  if (!payload || payload.status !== 'success') {
+    throw new ApiError('malformed envelope', response.status, 'ERRORS.UNKNOWN');
+  }
+  return payload.data;
+}
+
+/** URL absoluta del login con GitHub; `next` es la ruta del front a la que volver. */
+export function githubLoginUrl(next = '/'): string {
+  return buildUrl('/auth/github/login/', { next });
 }
 
 /** `/healthz/` vive fuera de `/services/apis/`: es la sonda del proceso. */

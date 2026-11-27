@@ -5,8 +5,10 @@ import { TopBar } from '@/components/layout/TopBar';
 import { HubProvider } from '@/features/shell/HubContext';
 import { HubShell } from '@/features/shell/HubShell';
 import { routeToHash, useHashRoute } from '@/hooks/useHashRoute';
+import { useAutoLogin } from '@/hooks/useAutoLogin';
 import { useSnackbar } from '@/hooks/useSnackbar';
 import { useTheme } from '@/hooks/useTheme';
+import { loginErrorOf } from '@/utils/session';
 
 export default function App(): React.ReactElement {
   const { t } = useTranslation();
@@ -19,6 +21,18 @@ export default function App(): React.ReactElement {
   const [isLinkCopied, setIsLinkCopied] = useState<boolean>(false);
 
   const openHealthPanel = useCallback((slug: string): void => setHealthFor(slug), []);
+
+  // Sin sesión vigente se manda a GitHub nada más abrir la app, en cualquier pantalla.
+  useAutoLogin(snackbar.notify);
+
+  // Si el login con GitHub falló, el hub vuelve aquí con `?login_error=`: se dice y se limpia la URL.
+  const { notify } = snackbar;
+  useEffect(() => {
+    const error = loginErrorOf(window.location.search);
+    if (!error) return;
+    notify(t(`DOCS.LOGIN_ERROR_${error.toUpperCase()}`), 'error');
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
+  }, [notify, t]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {

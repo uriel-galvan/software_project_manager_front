@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx",
     "typecheck": "tsc --noEmit",
-    "smoke": "esbuild scripts/smoke.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/smoke.mjs --log-level=error --define:import.meta.env={\\\"VITE_API_BASE_URL\\\":\\\"\\\"} && node node_modules/.cache/smoke.mjs"
+    "smoke": "esbuild scripts/smoke.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/smoke.mjs --log-level=error --define:import.meta.env={\\\"VITE_API_BASE_URL\\\":\\\"\\\"} && node node_modules/.cache/smoke.mjs",
+    "check:docs": "esbuild scripts/docs-check.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/docs-check.mjs --log-level=error --alias:@=./src --define:import.meta.env={\\\"VITE_API_BASE_URL\\\":\\\"\\\"} && node node_modules/.cache/docs-check.mjs"
   },
   "dependencies": {
     "i18next": "^25.5.2",
