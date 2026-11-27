@@ -8,9 +8,10 @@ export interface Crumb {
 
 interface BreadcrumbsProps {
   crumbs: Crumb[];
-  activeTab: 'states' | 'system' | null;
+  activeTab: 'states' | 'system' | 'docs' | null;
   onGoStates: () => void;
   onGoSystem: () => void;
+  onGoDocs: () => void;
 }
 
 export function Breadcrumbs(props: BreadcrumbsProps): React.ReactElement {
@@ -74,6 +75,13 @@ export function Breadcrumbs(props: BreadcrumbsProps): React.ReactElement {
       })}
 
       <div style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--cp-sp-1)' }}>
+        <button
+          type="button"
+          style={tabStyle(props.activeTab === 'docs')}
+          onClick={props.onGoDocs}
+        >
+          {t('NAV.DOCS')}
+        </button>
         <button
           type="button"
           style={tabStyle(props.activeTab === 'states')}

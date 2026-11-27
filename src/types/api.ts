@@ -11,6 +11,8 @@ export interface AscendSuccess<T> {
 
 export interface AscendError {
   status: 'error';
+  /** El hub manda el texto en `error` (`custom_exception_handler`). */
+  error?: string;
   message?: string;
   detail?: string;
   code?: string;
@@ -248,4 +250,128 @@ export interface SearchPayload {
 export interface HealthzPayload {
   db: boolean;
   redis: boolean;
+}
+
+/* ── sesión y documentación (docs/10-carga-documentacion.md) ──────────── */
+
+/** `GET /auth/me/` — quién soy y qué puedo. */
+export interface Me {
+  authenticated: boolean;
+  login?: string;
+  name?: string;
+  avatar_url?: string;
+  /** Códigos globales: `HUB.ADMIN`. */
+  permissions?: string[];
+  /** Slug → códigos (`SERVICE.READ`, `SERVICE.MANAGE`) de los servicios que ve. */
+  services?: Record<string, string[]>;
+}
+
+/** `WriterSerializer` — `/services/apis/mcp-writers/` (nunca lleva el token). */
+export interface McpWriter {
+  regd16_index: number;
+  regd16_name: string;
+  regd16_github_login: string;
+  services: string[];
+  regd16_created_by: string;
+  regd16_created_at: string;
+  regd16_last_used_at: string | null;
+  regd16_revoked_at: string | null;
+  is_active: boolean;
+}
+
+/** Alta y rotación: el token viaja una sola vez, aquí. */
+export interface McpWriterSecret extends McpWriter {
+  token: string;
+}
+
+export interface McpWriterInput {
+  name: string;
+  github_login: string;
+  services: string[];
+}
+
+export type UploadMode = 'merge' | 'replace';
+export type UploadStatus = 'pending' | 'processing' | 'done' | 'error';
+
+/** El reporte de `import_raw_notes`, tal como lo guarda la carga. */
+export interface UploadNotesReport {
+  created: number;
+  updated: number;
+  unchanged: number;
+  proposed: number;
+  skipped: string[];
+  linked: number;
+  unlinked: number;
+  not_in_ast: string[];
+  undocumented_ast: number;
+}
+
+export interface UploadReport {
+  manifest?: {
+    result: 'created' | 'unchanged';
+    endpoints?: { created: number; updated: number; retired: number };
+  } | null;
+  mode?: UploadMode;
+  environment?: string;
+  notes?: UploadNotesReport;
+  /** Solo en `replace`. */
+  retired?: number;
+  revived?: number;
+  /** Archivos del zip que no son documentación (HALLAZGOS.md, REPORTE.md…). */
+  ignored?: string[];
+}
+
+/** `UploadSerializer` — `/services/apis/doc-uploads/`. */
+export interface DocUpload {
+  regd17_index: number;
+  service: string;
+  regd17_environment: string;
+  regd17_mode: UploadMode;
+  regd17_source: 'http' | 'mcp';
+  regd17_by: string;
+  regd17_filename: string;
+  regd17_size: number;
+  regd17_status: UploadStatus;
+  regd17_report: UploadReport;
+  regd17_error: string;
+  regd17_created_at: string;
+  regd17_finished_at: string | null;
+}
+
+/** Veredicto de un endpoint (`documentacion_pendiente` / `/doc-status/`). */
+export type DocStatusKind = 'missing' | 'current' | 'stale' | 'unverified';
+/** Por qué una nota quedó desfasada: cambió el contrato y/o el código. */
+export type StaleReason = 'contract' | 'code';
+
+export interface DocServiceStatus {
+  service: string;
+  total: number;
+  documented: number;
+  pending: number;
+  stale: number;
+  unverified: number;
+  current: number;
+  orphan_notes: number;
+  coverage_pct: number;
+}
+
+export interface DocStatusRow {
+  id: number;
+  method: string;
+  path: string;
+  summary: string;
+  doc_status: DocStatusKind;
+  stale_reasons?: StaleReason[];
+  changed_functions?: string[];
+  documented_commit?: string;
+  head_commit?: string;
+}
+
+/** `GET /services/apis/doc-status/` — con `?service=` trae además las listas. */
+export interface DocStatus {
+  environment: string;
+  services: DocServiceStatus[];
+  pending?: DocStatusRow[];
+  stale?: DocStatusRow[];
+  orphan_notes?: string[];
 }

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs, type Crumb } from '@/components/layout/Breadcrumbs';
+import { DocsPage } from '@/features/docs/DocsPage';
 import { EndpointDetailPage } from '@/features/endpoint-detail/EndpointDetailPage';
 import { HealthPanel } from '@/features/health/HealthPanel';
 import { SearchPalette } from '@/features/search/SearchPalette';
@@ -45,7 +46,9 @@ export function HubShell(props: HubShellProps): React.ReactElement {
       ? 'states'
       : props.route.screen === 'system'
         ? 'system'
-        : null;
+        : props.route.screen === 'docs'
+          ? 'docs'
+          : null;
 
   const healthService = props.healthFor
     ? hub.services.find((service) => service.reg_slug === props.healthFor)
@@ -58,6 +61,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
         activeTab={activeTab}
         onGoStates={() => go({ screen: 'states' })}
         onGoSystem={() => go({ screen: 'system' })}
+        onGoDocs={() => go({ screen: 'docs' })}
       />
 
       {renderScreen()}
@@ -93,6 +97,8 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   function renderScreen(): React.ReactElement {
     if (props.route.screen === 'states') return <StatesPage />;
     if (props.route.screen === 'system') return <SystemPage theme={props.theme} />;
+    // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
+    if (props.route.screen === 'docs') return <DocsPage />;
 
     if (hub.isEnvironmentEmpty) {
       return (
@@ -138,6 +144,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   function buildCrumbs(): Crumb[] {
     if (props.route.screen === 'states') return [{ label: t('NAV.STATES') }];
     if (props.route.screen === 'system') return [{ label: t('NAV.SYSTEM') }];
+    if (props.route.screen === 'docs') return [{ label: t('NAV.DOCS') }];
 
     const list: Crumb[] = [
       { label: t('NAV.SERVICES'), onClick: () => go({ screen: 'services' }) },

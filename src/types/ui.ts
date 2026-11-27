@@ -78,7 +78,8 @@ export type ScreenName =
   | 'endpoint'
   | 'endpointDeps'
   | 'states'
-  | 'system';
+  | 'system'
+  | 'docs';
 
 export interface Route {
   screen: ScreenName;
