@@ -1,9 +1,12 @@
 /** SMART — arma la pantalla: miga de pan, ruta activa, panel de salud y paleta. */
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs, type Crumb } from '@/components/layout/Breadcrumbs';
 import { DocsPage } from '@/features/docs/DocsPage';
 import { EndpointDetailPage } from '@/features/endpoint-detail/EndpointDetailPage';
+import { GuideDetailPage } from '@/features/guides/GuideDetailPage';
+import { GuidePreviewPage } from '@/features/guides/GuidePreviewPage';
+import { GuidesPage } from '@/features/guides/GuidesPage';
 import { HealthPanel } from '@/features/health/HealthPanel';
 import { SearchPalette } from '@/features/search/SearchPalette';
 import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
@@ -29,12 +32,27 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   const hub = useHub();
   const serviceName = useServiceName();
   const [endpointLabel, setEndpointLabel] = useState<string>('');
+  // El título de la guía lo resuelve la pantalla; se guarda con su slug para no mostrar el de otra guía.
+  const [guideLabel, setGuideLabel] = useState<{ slug: string; label: string }>({
+    slug: '',
+    label: '',
+  });
+  const onGuideLabel = useCallback((slug: string, label: string): void => {
+    setGuideLabel((current) =>
+      current.slug === slug && current.label === label ? current : { slug, label },
+    );
+  }, []);
 
   const env = props.route.env;
   const go = (partial: Partial<Route>): void =>
     props.navigate({ env, screen: 'services', ...partial });
 
   const openService = (slug: string): void => go({ screen: 'service', slug });
+  const openGuides = (slug: string): void => go({ screen: 'guides', slug });
+  const openGuide = (slug: string, guideSlug: string): void =>
+    go({ screen: 'guide', slug, guideSlug });
+  const openRevision = (slug: string, guideSlug: string, revision: number): void =>
+    go({ screen: 'guideRevision', slug, guideSlug, revision });
   const openEndpoint = (slug: string, endpointId: number): void =>
     go({ screen: 'endpoint', slug, endpointId });
   const openDeps = (slug: string, endpointId: number): void =>
@@ -100,6 +118,10 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
     if (props.route.screen === 'docs') return <DocsPage />;
 
+    // Las guías no dependen del tráfico del entorno: un enlace de preview del MCP debe abrir siempre.
+    const guideScreen = renderGuideScreen();
+    if (guideScreen) return guideScreen;
+
     if (hub.isEnvironmentEmpty) {
       return (
         <EnvironmentEmpty
@@ -116,6 +138,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
           slug={props.route.slug}
           onOpenEndpoint={openEndpoint}
           onOpenService={openService}
+          onOpenGuides={openGuides}
         />
       );
     }
@@ -141,6 +164,46 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     return <ServicesPage onOpenService={openService} />;
   }
 
+  function renderGuideScreen(): React.ReactElement | null {
+    const { screen, slug, guideSlug, revision } = props.route;
+    if (!slug) return null;
+    if (screen === 'guides') {
+      return (
+        <GuidesPage
+          key={slug}
+          slug={slug}
+          onOpenGuide={(next) => openGuide(slug, next)}
+        />
+      );
+    }
+    if (screen === 'guide' && guideSlug) {
+      return (
+        <GuideDetailPage
+          key={`${slug}/${guideSlug}`}
+          slug={slug}
+          guideSlug={guideSlug}
+          onOpenRevision={(number) => openRevision(slug, guideSlug, number)}
+          onBackToList={() => openGuides(slug)}
+          onLabelResolved={onGuideLabel}
+        />
+      );
+    }
+    if (screen === 'guideRevision' && guideSlug && revision) {
+      return (
+        <GuidePreviewPage
+          key={`${slug}/${guideSlug}/${revision}`}
+          slug={slug}
+          guideSlug={guideSlug}
+          revision={revision}
+          onOpenGuide={() => openGuide(slug, guideSlug)}
+          onBackToList={() => openGuides(slug)}
+          onLabelResolved={onGuideLabel}
+        />
+      );
+    }
+    return null;
+  }
+
   function buildCrumbs(): Crumb[] {
     if (props.route.screen === 'states') return [{ label: t('NAV.STATES') }];
     if (props.route.screen === 'system') return [{ label: t('NAV.SYSTEM') }];
@@ -164,6 +227,23 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     }
     if (props.route.screen === 'endpointDeps') {
       list.push({ label: t('NAV.DEPENDENCIES') });
+    }
+
+    const guideSlug = props.route.guideSlug;
+    if (props.route.screen === 'guides' || guideSlug) {
+      list.push({
+        label: t('NAV.GUIDES'),
+        onClick: () => openGuides(slug),
+      });
+    }
+    if (guideSlug) {
+      list.push({
+        label: guideLabel.slug === guideSlug && guideLabel.label ? guideLabel.label : guideSlug,
+        onClick: () => openGuide(slug, guideSlug),
+      });
+    }
+    if (props.route.screen === 'guideRevision' && props.route.revision) {
+      list.push({ label: t('GUIDES.REVISION_NUMBER', { number: props.route.revision }) });
     }
     return list;
   }

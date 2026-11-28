@@ -23,16 +23,30 @@ export class ApiError extends Error {
   readonly status: number;
   /** Clave i18n con la que la UI traduce el fallo. */
   readonly i18nKey: string;
+  /** Cada motivo por separado cuando el hub manda una lista `errors` (publicar guías); vacío si no. */
+  readonly reasons: string[];
 
-  constructor(message: string, status: number, i18nKey: string) {
+  constructor(message: string, status: number, i18nKey: string, reasons: string[] = []) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.i18nKey = i18nKey;
+    this.reasons = reasons;
   }
 }
 
+/** Los motivos de un error del hub: los textos de `errors`; lo que no sea texto se descarta. */
+export function reasonsOf(payload: AscendEnvelope<unknown> | null): string[] {
+  if (!payload || payload.status !== 'error' || !Array.isArray(payload.errors)) return [];
+  return payload.errors.filter((item): item is string => typeof item === 'string' && item !== '');
+}
+
 export type QueryParams = Record<string, string | number | boolean | undefined | null>;
+
+/** URL absoluta de una ruta del hub, para enlaces de descarga (`<a href>`) que viajan con la cookie de sesión. */
+export function apiUrl(path: string, params?: QueryParams): string {
+  return buildUrl(path, params);
+}
 
 function buildUrl(path: string, params?: QueryParams): string {
   const url = new URL(`${origin()}${API_PREFIX}${path}`);
@@ -77,6 +91,7 @@ export async function apiGet<T>(
       errorMessageOf(payload, response.statusText),
       response.status,
       errorKeyFor(response.status),
+      reasonsOf(payload),
     );
   }
 
@@ -110,7 +125,7 @@ export function readCookie(cookies: string, name: string): string {
   return '';
 }
 
-export type SendMethod = 'POST' | 'PATCH';
+export type SendMethod = 'POST' | 'PATCH' | 'PUT';
 
 /**
  * Escritura al hub: JSON o `FormData` (el zip), con la sesión y el CSRF.
@@ -153,6 +168,7 @@ export async function apiSend<T>(
       errorMessageOf(payload, response.statusText),
       response.status,
       errorKeyFor(response.status),
+      reasonsOf(payload),
     );
   }
   if (!payload || payload.status !== 'success') {

@@ -77,6 +77,9 @@ export type ScreenName =
   | 'service'
   | 'endpoint'
   | 'endpointDeps'
+  | 'guides'
+  | 'guide'
+  | 'guideRevision'
   | 'states'
   | 'system'
   | 'docs';
@@ -86,6 +89,10 @@ export interface Route {
   env: Environment;
   slug?: string;
   endpointId?: number;
+  /** Slug de la guía (no su id): es lo que lleva la URL, incluida la `preview_url` del MCP. */
+  guideSlug?: string;
+  /** Número de revisión de la guía (`guideRevision`). */
+  revision?: number;
 }
 
 export type EndpointSection = 'doc' | 'contract' | 'deps';

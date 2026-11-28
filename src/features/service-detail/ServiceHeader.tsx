@@ -20,6 +20,7 @@ interface ServiceHeaderProps {
   activeTab: ServiceTab;
   onTabChange: (tab: ServiceTab) => void;
   onOpenHealth: () => void;
+  onOpenGuides: () => void;
 }
 
 export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
@@ -171,6 +172,13 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
           onClick={() => props.onTabChange('dependencies')}
         >
           {t('SERVICE.TAB_DEPENDENCIES')}
+        </button>
+        <button
+          type="button"
+          style={{ ...tabStyle('endpoints'), marginLeft: 'auto', color: 'var(--cp-primary-500)', borderBottom: '2px solid transparent', fontWeight: 600 }}
+          onClick={props.onOpenGuides}
+        >
+          {t('SERVICE.GUIDES_LINK')}
         </button>
       </div>
     </div>

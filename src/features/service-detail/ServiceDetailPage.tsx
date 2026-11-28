@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchService, fetchServiceEndpoints } from '@/api/registry.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
+import { FrontendCard } from '@/features/guides/FrontendCard';
 import { HealthBanner } from '@/features/health/HealthBanner';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
@@ -32,6 +33,7 @@ interface ServiceDetailPageProps {
   slug: string;
   onOpenEndpoint: (slug: string, endpointId: number) => void;
   onOpenService: (slug: string) => void;
+  onOpenGuides: (slug: string) => void;
 }
 
 interface ServiceBundle {
@@ -161,7 +163,10 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         activeTab={tab}
         onTabChange={setTab}
         onOpenHealth={() => hub.openHealthPanel(props.slug)}
+        onOpenGuides={() => props.onOpenGuides(props.slug)}
       />
+
+      <FrontendCard slug={props.slug} />
 
       {health.status === 'ok' ? null : (
         <div style={{ margin: 'var(--cp-sp-4) var(--cp-sp-5) 0' }}>

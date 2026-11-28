@@ -16,6 +16,8 @@ export interface AscendError {
   message?: string;
   detail?: string;
   code?: string;
+  /** Lista de motivos (las guías dicen qué casilla falta o qué error hay); no todo error la trae. */
+  errors?: unknown[];
 }
 
 export type AscendEnvelope<T> = AscendSuccess<T> | AscendError;
@@ -487,4 +489,137 @@ export interface DocConfirmResult {
   commit: string;
   text_changed: false;
   warning?: string;
+}
+
+/* ── guías de uso (fase 3 del plan de guías flexibles) ─────── */
+
+export type GuideStatus = 'draft' | 'published' | 'obsolete';
+
+/** `presenters.guide_summary` — `GET /services/apis/guides/`. */
+export interface GuideSummary {
+  id: number;
+  service: string;
+  slug: string;
+  title: string;
+  status: GuideStatus;
+  metadata: Record<string, unknown>;
+  published_revision: number | null;
+  draft_revision: number | null;
+  /** `null` si no hay borrador. */
+  draft_valid: boolean | null;
+  template: string | null;
+  updated_at: string;
+}
+
+export interface GuideTemplateRef {
+  slug: string;
+  scope: 'hub' | 'service';
+  version: number;
+}
+
+/** `presenters.revision_summary`. */
+export interface GuideRevisionSummary {
+  number: number;
+  title: string;
+  template: GuideTemplateRef | null;
+  origin: 'mcp' | 'web';
+  author: string;
+  valid: boolean;
+  errors: number;
+  endpoints: number[];
+  front_commit: string;
+  created_at: string;
+}
+
+export type GuideEventKind = 'publish' | 'confirm' | 'mark_pending' | 'obsolete' | 'discard';
+
+/** `presenters.event_dict` — la bitácora de una guía. */
+export interface GuideEvent {
+  id: number;
+  kind: GuideEventKind;
+  origin: 'mcp' | 'web';
+  by: string;
+  at: string;
+  revision: number | null;
+  checklist: Record<string, boolean>;
+  comment: string;
+  reviewed: Record<string, unknown>;
+  front_commit: string;
+}
+
+/** Una casilla de la lista de verificación; el backend manda el texto. */
+export interface ChecklistItem {
+  key: string;
+  label: string;
+}
+
+/** `presenters.guide_detail` — `GET /guides/{id}/` y la respuesta de publicar, descartar y obsoleta. */
+export interface GuideDetail extends GuideSummary {
+  revisions: GuideRevisionSummary[];
+  events: GuideEvent[];
+  assets: number;
+  checklist: ChecklistItem[];
+}
+
+export interface GuideValidationError {
+  ruta: string;
+  regla: string;
+  mensaje: string;
+}
+
+export interface GuideRevisionAsset {
+  id: number;
+  asset: string;
+  alt: string;
+  mime: string;
+  width: number | null;
+  height: number | null;
+}
+
+/** `presenters.revision_detail` — `GET /guides/{id}/revisions/{n}/`. */
+export interface GuideRevisionDetail extends GuideRevisionSummary {
+  guide: number;
+  content: Record<string, unknown>;
+  validation_errors: GuideValidationError[];
+  /** Lo que impediría publicarla hoy. */
+  problems: string[];
+  front_repo: string;
+  front_files: string[];
+  metadata: Record<string, unknown>;
+  assets: GuideRevisionAsset[];
+  /** Documento HTML completo y saneado: va a un `iframe` con `srcDoc` y `sandbox=""`. */
+  html: string;
+}
+
+/** `presenters.template_summary` — `GET /guide-templates/`. */
+export interface GuideTemplate {
+  slug: string;
+  name: string;
+  description: string;
+  scope: 'hub' | 'service';
+  service: string | null;
+  active: boolean;
+  version: number | null;
+  sections: string[];
+  required_sections: string[];
+}
+
+export type FrontendFramework = 'angular' | 'react' | 'otro';
+
+/** `FrontendSerializer` — `GET/PUT /services/{slug}/frontend/`. */
+export interface FrontendInfo {
+  service: string;
+  framework: FrontendFramework;
+  backends: string[];
+  updated_at: string;
+}
+
+export interface FrontendInput {
+  framework: FrontendFramework;
+  backends: string[];
+}
+
+export interface PublishInput {
+  checklist: Record<string, boolean>;
+  comment?: string;
 }

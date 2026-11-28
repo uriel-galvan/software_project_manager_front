@@ -28,6 +28,12 @@ export function routeToHash(route: Route): string {
       return `${base}/services/${route.slug}/endpoints/${route.endpointId}`;
     case 'endpointDeps':
       return `${base}/services/${route.slug}/endpoints/${route.endpointId}/dependencies`;
+    case 'guides':
+      return `${base}/services/${route.slug}/guides`;
+    case 'guide':
+      return `${base}/services/${route.slug}/guides/${route.guideSlug}`;
+    case 'guideRevision':
+      return `${base}/services/${route.slug}/guides/${route.guideSlug}/revisions/${route.revision}`;
     default:
       return `${base}/services`;
   }
@@ -48,10 +54,28 @@ export function parseHash(hash: string): Route {
       const screen: ScreenName = parts[5] === 'dependencies' ? 'endpointDeps' : 'endpoint';
       if (Number.isFinite(endpointId)) return { screen, env, slug, endpointId };
     }
+    if (parts[3] === 'guides') return parseGuidesRoute(env, slug, parts);
     return { screen: 'service', env, slug };
   }
 
   return { screen: 'services', env };
+}
+
+/**
+ * `…/guides`, `…/guides/<guía>` y `…/guides/<guía>/revisions/<n>`. La última es la
+ * `preview_url` que devuelve el MCP, así que no cambia sin cambiar también el backend.
+ * Una revisión que no es un entero positivo cae en la ficha de la guía.
+ */
+function parseGuidesRoute(env: Environment, slug: string, parts: string[]): Route {
+  const guideSlug = parts[4];
+  if (!guideSlug) return { screen: 'guides', env, slug };
+  if (parts[5] === 'revisions' && parts[6]) {
+    const revision = Number(parts[6]);
+    if (Number.isInteger(revision) && revision > 0) {
+      return { screen: 'guideRevision', env, slug, guideSlug, revision };
+    }
+  }
+  return { screen: 'guide', env, slug, guideSlug };
 }
 
 export interface HashRouter {
