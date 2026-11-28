@@ -72,7 +72,12 @@ export function DocsPage(): React.ReactElement {
           hub.reload();
         }}
       />
-      <StatusCard environment={hub.environment} refreshKey={refreshKey} />
+      <StatusCard
+        environment={hub.environment}
+        refreshKey={refreshKey}
+        documentable={documentable}
+        notify={hub.notify}
+      />
       <UploadsTable refreshKey={refreshKey} />
       <WritersCard services={writerServices} hubUrl={hubUrl} notify={hub.notify} />
     </div>
