@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "smoke": "esbuild scripts/smoke.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/smoke.mjs --log-level=error --define:import.meta.env={\\\"VITE_API_BASE_URL\\\":\\\"\\\"} && node node_modules/.cache/smoke.mjs",
     "check:docs": "esbuild scripts/docs-check.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/docs-check.mjs --log-level=error --alias:@=./src --define:import.meta.env={\\\"VITE_API_BASE_URL\\\":\\\"\\\"} && node node_modules/.cache/docs-check.mjs"
   },
@@ -24,6 +26,7 @@
     "@vitejs/plugin-react": "^5.0.2",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.2",
-    "vite": "^7.1.5"
+    "vite": "^7.1.5",
+    "vitest": "^5.1.2"
   }
 }
