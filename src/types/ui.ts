@@ -77,6 +77,7 @@ export type ScreenName =
   | 'service'
   | 'endpoint'
   | 'endpointDeps'
+  | 'guidesHub'
   | 'guides'
   | 'guide'
   | 'guideRevision'
@@ -93,6 +94,11 @@ export interface Route {
   guideSlug?: string;
   /** Número de revisión de la guía (`guideRevision`). */
   revision?: number;
+  /**
+   * Solo en las pantallas de guías: se llegó desde la pantalla global «Guías», así que la miga
+   * vuelve ahí. Viaja en la URL (`?desde=guias`) para que sobreviva a recargar y al botón atrás.
+   */
+  from?: 'guidesHub';
 }
 
 export type EndpointSection = 'doc' | 'contract' | 'deps';

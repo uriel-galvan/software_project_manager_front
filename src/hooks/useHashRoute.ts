@@ -22,6 +22,8 @@ export function routeToHash(route: Route): string {
       return `${base}/_sistema`;
     case 'docs':
       return `${base}/_documentacion`;
+    case 'guidesHub':
+      return `${base}/_guias`;
     case 'service':
       return `${base}/services/${route.slug}`;
     case 'endpoint':
@@ -29,23 +31,32 @@ export function routeToHash(route: Route): string {
     case 'endpointDeps':
       return `${base}/services/${route.slug}/endpoints/${route.endpointId}/dependencies`;
     case 'guides':
-      return `${base}/services/${route.slug}/guides`;
+      return `${base}/services/${route.slug}/guides${originQuery(route)}`;
     case 'guide':
-      return `${base}/services/${route.slug}/guides/${route.guideSlug}`;
+      return `${base}/services/${route.slug}/guides/${route.guideSlug}${originQuery(route)}`;
     case 'guideRevision':
-      return `${base}/services/${route.slug}/guides/${route.guideSlug}/revisions/${route.revision}`;
+      return `${base}/services/${route.slug}/guides/${route.guideSlug}/revisions/${route.revision}${originQuery(route)}`;
     default:
       return `${base}/services`;
   }
 }
 
+/** Las pantallas de guías recuerdan que se llegó desde la pantalla global «Guías». */
+const FROM_HUB_QUERY = '?desde=guias';
+
+function originQuery(route: Route): string {
+  return route.from === 'guidesHub' ? FROM_HUB_QUERY : '';
+}
+
 export function parseHash(hash: string): Route {
-  const parts = hash.replace(/^#?\/?/, '').split('/').filter(Boolean);
+  const [path = '', query = ''] = hash.split('?');
+  const parts = path.replace(/^#?\/?/, '').split('/').filter(Boolean);
   const env = parts[0] && isEnvironment(parts[0]) ? parts[0] : DEFAULT_ENV;
 
   if (parts[1] === '_estados') return { screen: 'states', env };
   if (parts[1] === '_sistema') return { screen: 'system', env };
   if (parts[1] === '_documentacion') return { screen: 'docs', env };
+  if (parts[1] === '_guias') return { screen: 'guidesHub', env };
 
   if (parts[1] === 'services' && parts[2]) {
     const slug = parts[2];
@@ -54,7 +65,10 @@ export function parseHash(hash: string): Route {
       const screen: ScreenName = parts[5] === 'dependencies' ? 'endpointDeps' : 'endpoint';
       if (Number.isFinite(endpointId)) return { screen, env, slug, endpointId };
     }
-    if (parts[3] === 'guides') return parseGuidesRoute(env, slug, parts);
+    if (parts[3] === 'guides') {
+      const route = parseGuidesRoute(env, slug, parts);
+      return new URLSearchParams(query).get('desde') === 'guias' ? { ...route, from: 'guidesHub' } : route;
+    }
     return { screen: 'service', env, slug };
   }
 

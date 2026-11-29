@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/ErrorState';
+import { useGuidesIndex } from '@/features/guides/GuidesIndexContext';
 import { useHub } from '@/features/shell/HubContext';
 import { ServicesFilters } from './ServicesFilters';
 import { ServicesTable } from './ServicesTable';
@@ -22,11 +23,13 @@ function compare(a: ServiceRow, b: ServiceRow, key: ServiceSortKey): number {
 
 interface ServicesPageProps {
   onOpenService: (slug: string) => void;
+  onOpenGuides: (slug: string) => void;
 }
 
-export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactElement {
+export function ServicesPage({ onOpenService, onOpenGuides }: ServicesPageProps): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
+  const guides = useGuidesIndex();
   const [filters, setFilters] = useState<ServiceFilters>(EMPTY_FILTERS);
   const [sortKey, setSortKey] = useState<ServiceSortKey>('consumerCount');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
@@ -95,6 +98,9 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
         onSort={onSort}
         onOpenService={onOpenService}
         onOpenHealth={hub.openHealthPanel}
+        guideCounts={guides.byService}
+        isLoadingGuides={guides.isLoading}
+        onOpenGuides={onOpenGuides}
       />
 
       <UninstrumentedTable hosts={hosts} isLoading={hub.isLoading} />

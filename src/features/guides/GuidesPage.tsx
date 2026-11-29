@@ -14,14 +14,16 @@ import {
   GUIDE_STATUSES,
   filterGuides,
   hasPendingDraft,
+  isPendingReview,
   statusCounts,
   templateSlugs,
   type GuideFilters,
 } from '@/utils/guides';
 import { GuideStatusBadge, Pill } from './GuideStatusBadge';
+import { VigenciaBadges, useCauseText } from './VigenciaBadges';
 import type { GuideSummary, GuideTemplate } from '@/types/api';
 
-const COLUMNS = 'minmax(0, 2.2fr) 110px minmax(0, 1.3fr) 150px 140px';
+const COLUMNS = 'minmax(0, 2.2fr) 170px minmax(0, 1.3fr) 150px 140px';
 
 interface GuidesPageProps {
   slug: string;
@@ -196,9 +198,11 @@ export function GuidesPage({ slug, onOpenGuide }: GuidesPageProps): React.ReactE
                 <span className="cp-code cp-ellipsis" style={{ display: 'block', color: 'var(--cp-text-secondary)' }}>
                   {guide.slug}
                 </span>
+                <PendingCauses guide={guide} />
               </span>
-              <span>
+              <span style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
                 <GuideStatusBadge status={guide.status} />
+                <VigenciaBadges vigencia={guide.vigencia} />
               </span>
               <span className="cp-ellipsis">{nameOfTemplate(guide.template)}</span>
               <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -225,5 +229,16 @@ export function GuidesPage({ slug, onOpenGuide }: GuidesPageProps): React.ReactE
         </section>
       ) : null}
     </div>
+  );
+}
+
+/** Las causas de una guía pendiente, legibles, bajo su título. */
+function PendingCauses({ guide }: { guide: GuideSummary }): React.ReactElement | null {
+  const text = useCauseText(guide.vigencia?.causes ?? []);
+  if (!isPendingReview(guide) || !text) return null;
+  return (
+    <span style={{ display: 'block', fontSize: 11, color: 'var(--cp-warning)', marginTop: 2 }}>
+      {text}
+    </span>
   );
 }

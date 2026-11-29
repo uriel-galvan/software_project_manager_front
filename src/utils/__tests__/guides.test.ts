@@ -40,6 +40,7 @@ function guide(over: Partial<GuideSummary> = {}): GuideSummary {
     draft_valid: null,
     template: 'manual-de-usuario',
     updated_at: '2026-11-27T12:00:00Z',
+    vigencia: { state: 'current', causes: [], validated: null },
     ...over,
   };
 }

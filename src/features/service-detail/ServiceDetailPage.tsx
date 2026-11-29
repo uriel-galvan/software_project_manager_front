@@ -5,6 +5,7 @@ import { fetchService, fetchServiceEndpoints } from '@/api/registry.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { FrontendCard } from '@/features/guides/FrontendCard';
+import { useGuidesIndex } from '@/features/guides/GuidesIndexContext';
 import { HealthBanner } from '@/features/health/HealthBanner';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
@@ -13,6 +14,7 @@ import { useEndpointTraffic } from '@/hooks/useEndpointTraffic';
 import { isDocumented } from '@/hooks/useEndpointMarks';
 import { neighboursOf } from '@/utils/graph';
 import { exactNumber } from '@/utils/format';
+import { NO_GUIDES } from '@/utils/guidesIndex';
 import { EndpointFiltersBar } from './EndpointFiltersBar';
 import { EndpointsTable } from './EndpointsTable';
 import { ServiceDependencies } from './ServiceDependencies';
@@ -44,6 +46,7 @@ interface ServiceBundle {
 export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
+  const guidesIndex = useGuidesIndex();
   const copy = useHealthCopy();
   const serviceName = useServiceName();
 
@@ -164,6 +167,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         onTabChange={setTab}
         onOpenHealth={() => hub.openHealthPanel(props.slug)}
         onOpenGuides={() => props.onOpenGuides(props.slug)}
+        guideCounts={guidesIndex.isLoading ? null : (guidesIndex.byService.get(props.slug) ?? NO_GUIDES)}
       />
 
       <FrontendCard slug={props.slug} />

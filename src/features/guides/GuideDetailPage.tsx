@@ -8,10 +8,19 @@ import { useHub } from '@/features/shell/HubContext';
 import { GUIDE_NOT_FOUND, useGuide } from '@/hooks/useGuide';
 import { useMe } from '@/hooks/useMe';
 import { formatDateTime } from '@/utils/format';
-import { canDocument, defaultRevision, eventKey, revisionRole } from '@/utils/guides';
+import {
+  canDocument,
+  defaultRevision,
+  eventKey,
+  isPendingReview,
+  reconfirmation,
+  revisionRole,
+} from '@/utils/guides';
 import { GuideActionsBar } from './GuideActionsBar';
 import { GuideStatusBadge, Pill } from './GuideStatusBadge';
-import type { GuideEvent, GuideRevisionSummary } from '@/types/api';
+import { VigenciaBadges, useCauseText, useReconfirmationDetail } from './VigenciaBadges';
+import { VigenciaCauses } from './VigenciaCauses';
+import type { GuideDetail, GuideEvent, GuideRevisionSummary } from '@/types/api';
 
 const REVISION_COLUMNS = '60px minmax(0, 2fr) 110px minmax(0, 1.2fr) 90px minmax(0, 1fr) 110px 140px';
 const EVENT_COLUMNS = '140px 80px minmax(0, 1fr) 70px minmax(0, 2fr) 140px';
@@ -79,6 +88,7 @@ export function GuideDetailPage(props: GuideDetailPageProps): React.ReactElement
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--cp-sp-3)', flexWrap: 'wrap' }}>
           <h1>{detail.title || detail.slug}</h1>
           <GuideStatusBadge status={detail.status} />
+          <VigenciaBadges vigencia={detail.vigencia} />
         </div>
         <div style={{ fontSize: 12, color: 'var(--cp-text-secondary)', marginTop: 4, display: 'flex', gap: 'var(--cp-sp-4)', flexWrap: 'wrap' }}>
           <span className="cp-code">{detail.slug}</span>
@@ -106,6 +116,8 @@ export function GuideDetailPage(props: GuideDetailPageProps): React.ReactElement
           {t('GUIDES.OBSOLETE_NOTICE')}
         </div>
       ) : null}
+
+      <VigenciaPanel guide={detail} />
 
       <div style={{ marginBottom: 'var(--cp-sp-5)' }}>
         <div style={{ display: 'flex', gap: 'var(--cp-sp-3)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -188,6 +200,56 @@ export function GuideDetailPage(props: GuideDetailPageProps): React.ReactElement
       </section>
     </div>
   );
+}
+
+/** Si la guía está pendiente, qué cambió en cada causa; si una persona o un agente la reconfirmó, con qué motivo. */
+function VigenciaPanel({ guide }: { guide: GuideDetail }): React.ReactElement | null {
+  const { t } = useTranslation();
+  const causeText = useCauseText(guide.vigencia.causes);
+  const reconfirmedDetail = useReconfirmationDetail(guide.vigencia);
+  const reconfirmed = reconfirmation(guide.vigencia);
+
+  if (isPendingReview(guide)) {
+    return (
+      <section
+        className="cp-banner cp-banner--warning"
+        role="status"
+        style={{ display: 'grid', gap: 'var(--cp-sp-3)', marginBottom: 'var(--cp-sp-4)' }}
+      >
+        <div>
+          <div style={{ fontWeight: 600 }}>{t('GUIDES.PENDING_TITLE')}</div>
+          <div>{t('GUIDES.PENDING_BODY', { causes: causeText })}</div>
+        </div>
+        <VigenciaCauses causes={guide.vigencia_detalle.causes} />
+      </section>
+    );
+  }
+  if (reconfirmed) {
+    return (
+      <div
+        className="cp-banner"
+        role="status"
+        style={{
+          marginBottom: 'var(--cp-sp-4)',
+          whiteSpace: 'pre-wrap',
+          overflowWrap: 'anywhere',
+          background: 'var(--cp-info-surface)',
+          border: '1px solid var(--cp-info-border)',
+        }}
+      >
+        <span>
+          <strong>
+            {reconfirmed.byAgent
+              ? t('GUIDES.RECONFIRMED_AGENT')
+              : t('GUIDES.RECONFIRMED_BY', { by: reconfirmed.by })}
+          </strong>
+          <br />
+          {reconfirmedDetail}
+        </span>
+      </div>
+    );
+  }
+  return null;
 }
 
 function RevisionRow({

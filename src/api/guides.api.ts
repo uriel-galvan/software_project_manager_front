@@ -13,9 +13,10 @@ import type {
   GuideTemplate,
   PublishInput,
 } from '@/types/api';
+import { GUIDES_LIST_LIMIT } from '@/utils/guidesIndex';
 
 /** El tope del hub (`GuideQuerySerializer.limit`): una pantalla de servicio nunca pasa de aquí. */
-const LIST_LIMIT = 200;
+const LIST_LIMIT = GUIDES_LIST_LIMIT;
 
 interface GuidesPayload {
   guides: GuideSummary[];
@@ -35,6 +36,15 @@ export async function fetchGuides(
     { service, status, limit: LIST_LIMIT },
     signal,
   );
+  return payload.guides;
+}
+
+/**
+ * Todas las guías de los servicios que la persona puede ver (el hub no pide `service`), de la más
+ * reciente a la más vieja y con el tope de `LIST_LIMIT`.
+ */
+export async function fetchAllGuides(signal?: AbortSignal): Promise<GuideSummary[]> {
+  const payload = await apiGet<GuidesPayload>('/guides/', { limit: LIST_LIMIT }, signal);
   return payload.guides;
 }
 
@@ -68,6 +78,16 @@ export function discardDraft(id: number, comment: string): Promise<GuideDetail> 
 
 export function markObsolete(id: number, reason: string): Promise<GuideDetail> {
   return apiSend<GuideDetail>('POST', `/guides/${id}/obsolete/`, { reason });
+}
+
+/** Reconfirma una guía pendiente: el cambio no altera lo que dice ni muestra (motivo de al menos 20 caracteres). */
+export function confirmGuide(id: number, reason: string): Promise<GuideDetail> {
+  return apiSend<GuideDetail>('POST', `/guides/${id}/confirm/`, { reason });
+}
+
+/** Una persona marca pendiente una guía vigente, p. ej. para deshacer la reconfirmación de un agente. */
+export function markGuidePending(id: number, reason: string): Promise<GuideDetail> {
+  return apiSend<GuideDetail>('POST', `/guides/${id}/mark-pending/`, { reason });
 }
 
 /** Enlace de descarga del PDF de la revisión publicada: el navegador lo baja con la cookie de sesión. */

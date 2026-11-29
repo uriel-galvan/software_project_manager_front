@@ -13,6 +13,7 @@ describe('rutas existentes', () => {
       { screen: 'states', env: 'prod' },
       { screen: 'system', env: 'dev' },
       { screen: 'docs', env: 'prod' },
+      { screen: 'guidesHub', env: 'staging' },
     ];
     for (const route of routes) {
       expect(parseHash(`#${routeToHash(route)}`)).toEqual(route);
@@ -91,6 +92,53 @@ describe('rutas de guías', () => {
     expect(parseHash('#/prod/services/crm/guides/g/revisions/2/')).toMatchObject({
       screen: 'guideRevision',
       revision: 2,
+    });
+  });
+});
+
+describe('pantalla global de guías', () => {
+  it('vive en _guias, con ida y vuelta por entorno', () => {
+    expect(routeToHash({ screen: 'guidesHub', env: 'dev' })).toBe('/dev/_guias');
+    expect(parseHash('#/dev/_guias')).toEqual({ screen: 'guidesHub', env: 'dev' });
+    expect(parseHash('#/prod/_guias/')).toEqual({ screen: 'guidesHub', env: 'prod' });
+  });
+
+  it('las pantallas de guías recuerdan que se llegó desde ahí, con ida y vuelta', () => {
+    const routes: Route[] = [
+      { screen: 'guides', env: 'dev', slug: 'crm', from: 'guidesHub' },
+      { screen: 'guide', env: 'dev', slug: 'crm', guideSlug: 'alta', from: 'guidesHub' },
+      { screen: 'guideRevision', env: 'dev', slug: 'crm', guideSlug: 'alta', revision: 2, from: 'guidesHub' },
+    ];
+    expect(routes.map(routeToHash)).toEqual([
+      '/dev/services/crm/guides?desde=guias',
+      '/dev/services/crm/guides/alta?desde=guias',
+      '/dev/services/crm/guides/alta/revisions/2?desde=guias',
+    ]);
+    for (const route of routes) {
+      expect(parseHash(`#${routeToHash(route)}`)).toEqual(route);
+    }
+  });
+
+  it('sin la marca (o con una que no se conoce) las rutas de siempre quedan intactas', () => {
+    expect(routeToHash({ screen: 'guide', env: 'dev', slug: 'crm', guideSlug: 'alta' })).toBe(
+      '/dev/services/crm/guides/alta',
+    );
+    expect(parseHash('#/dev/services/crm/guides/alta?desde=otra')).toEqual({
+      screen: 'guide',
+      env: 'dev',
+      slug: 'crm',
+      guideSlug: 'alta',
+    });
+    expect(parseHash('#/dev/services/crm/guides?x=1')).toEqual({ screen: 'guides', env: 'dev', slug: 'crm' });
+  });
+
+  it('la marca de origen no estorba a una revisión inválida: cae en la ficha de la guía', () => {
+    expect(parseHash('#/dev/services/crm/guides/alta/revisions/abc?desde=guias')).toEqual({
+      screen: 'guide',
+      env: 'dev',
+      slug: 'crm',
+      guideSlug: 'alta',
+      from: 'guidesHub',
     });
   });
 });

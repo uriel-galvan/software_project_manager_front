@@ -8,7 +8,10 @@ export interface Crumb {
 
 interface BreadcrumbsProps {
   crumbs: Crumb[];
-  activeTab: 'states' | 'system' | 'docs' | null;
+  activeTab: 'states' | 'system' | 'docs' | 'guides' | null;
+  /** Guías que requieren atención de una persona; la insignia no se pinta con 0. */
+  guidesAttention: number;
+  onGoGuides: () => void;
   onGoStates: () => void;
   onGoSystem: () => void;
   onGoDocs: () => void;
@@ -81,6 +84,33 @@ export function Breadcrumbs(props: BreadcrumbsProps): React.ReactElement {
           onClick={props.onGoDocs}
         >
           {t('NAV.DOCS')}
+        </button>
+        <button
+          type="button"
+          style={{ ...tabStyle(props.activeTab === 'guides'), display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          onClick={props.onGoGuides}
+        >
+          {t('NAV.GUIDES')}
+          {props.guidesAttention > 0 ? (
+            <span
+              title={t('NAV.GUIDES_ATTENTION', { count: props.guidesAttention })}
+              aria-label={t('NAV.GUIDES_ATTENTION', { count: props.guidesAttention })}
+              style={{
+                minWidth: 16,
+                padding: '0 5px',
+                borderRadius: 999,
+                fontSize: 10,
+                lineHeight: '15px',
+                fontWeight: 700,
+                textAlign: 'center',
+                color: 'var(--cp-warning)',
+                background: 'var(--cp-warning-surface)',
+                border: '1px solid var(--cp-warning-border)',
+              }}
+            >
+              {props.guidesAttention}
+            </span>
+          ) : null}
         </button>
         <button
           type="button"

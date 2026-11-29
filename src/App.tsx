@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Snackbar } from '@/components/common/Snackbar';
 import { TopBar } from '@/components/layout/TopBar';
+import { GuidesIndexProvider } from '@/features/guides/GuidesIndexContext';
 import { HubProvider } from '@/features/shell/HubContext';
 import { HubShell } from '@/features/shell/HubShell';
 import { routeToHash, useHashRoute } from '@/hooks/useHashRoute';
@@ -76,15 +77,17 @@ export default function App(): React.ReactElement {
         openHealthPanel={openHealthPanel}
         notify={snackbar.notify}
       >
-        <HubShell
-          route={route}
-          theme={theme}
-          healthFor={healthFor}
-          isSearchOpen={isSearchOpen}
-          onCloseHealth={() => setHealthFor(null)}
-          onCloseSearch={() => setIsSearchOpen(false)}
-          navigate={navigate}
-        />
+        <GuidesIndexProvider>
+          <HubShell
+            route={route}
+            theme={theme}
+            healthFor={healthFor}
+            isSearchOpen={isSearchOpen}
+            onCloseHealth={() => setHealthFor(null)}
+            onCloseSearch={() => setIsSearchOpen(false)}
+            navigate={navigate}
+          />
+        </GuidesIndexProvider>
       </HubProvider>
 
       <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />

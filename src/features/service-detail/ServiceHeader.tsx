@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { HealthDot } from '@/components/common/HealthDot';
 import { ServiceRef } from '@/components/common/ServiceRef';
+import { Pill } from '@/features/guides/GuideStatusBadge';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { daysSince, formatDate } from '@/utils/format';
+import type { ServiceGuideCounts } from '@/utils/guidesIndex';
 import type { ServiceDetail } from '@/types/api';
 import type { HealthView } from '@/types/ui';
 
@@ -10,6 +12,9 @@ import type { HealthView } from '@/types/ui';
 const STALE_MANIFEST_DAYS = 14;
 
 export type ServiceTab = 'endpoints' | 'dependencies';
+
+/** El estilo de pestaña también lo usa «Guías de uso», que no es una vista de esta pantalla sino otra ruta. */
+type TabStyleKey = ServiceTab | 'guides';
 
 interface ServiceHeaderProps {
   service: ServiceDetail;
@@ -21,6 +26,8 @@ interface ServiceHeaderProps {
   onTabChange: (tab: ServiceTab) => void;
   onOpenHealth: () => void;
   onOpenGuides: () => void;
+  /** Guías del servicio según la lista global; `null` mientras llega. */
+  guideCounts: ServiceGuideCounts | null;
 }
 
 export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
@@ -32,7 +39,7 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
   );
   const isManifestStale = daysSince(manifestAt) > STALE_MANIFEST_DAYS;
 
-  const tabStyle = (tab: ServiceTab): React.CSSProperties => ({
+  const tabStyle = (tab: TabStyleKey): React.CSSProperties => ({
     padding: '8px 13px',
     fontSize: 14,
     fontWeight: 500,
@@ -175,10 +182,24 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
         </button>
         <button
           type="button"
-          style={{ ...tabStyle('endpoints'), marginLeft: 'auto', color: 'var(--cp-primary-500)', borderBottom: '2px solid transparent', fontWeight: 600 }}
+          style={{ ...tabStyle('guides'), display: 'inline-flex', alignItems: 'center', gap: 6 }}
           onClick={props.onOpenGuides}
         >
           {t('SERVICE.GUIDES_LINK')}
+          {props.guideCounts && props.guideCounts.total > 0 ? (
+            <span className="cp-code" style={{ color: 'var(--cp-text-secondary)' }}>
+              {props.guideCounts.total}
+            </span>
+          ) : null}
+          {props.guideCounts && props.guideCounts.review > 0 ? (
+            <Pill
+              tone="info"
+              label={t('GUIDES_HUB.COUNT_REVIEW', { count: props.guideCounts.review })}
+            />
+          ) : null}
+          {props.guideCounts && props.guideCounts.pending > 0 ? (
+            <Pill tone="warn" label={t('GUIDES.PENDING_REVIEW')} />
+          ) : null}
         </button>
       </div>
     </div>

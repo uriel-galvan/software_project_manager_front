@@ -495,6 +495,87 @@ export interface DocConfirmResult {
 
 export type GuideStatus = 'draft' | 'published' | 'obsolete';
 
+/* ── vigencia de las guías publicadas (fase 4) ─────────────── */
+
+/** Una guía publicada es `current` o `pending_review`; las demás conservan su estado guardado. */
+export type VigenciaState = 'current' | 'pending_review' | 'draft' | 'obsolete';
+
+export type VigenciaCauseKind = 'endpoint_changed' | 'endpoint_retired' | 'front_changed';
+
+/** El último evento que validó la guía: publicar o reconfirmar. */
+export interface VigenciaValidated {
+  kind: 'publish' | 'confirm';
+  origin: 'web' | 'mcp';
+  by: string;
+  at: string;
+  comment: string;
+}
+
+/** `presenters.vigencia_summary`: lo corto, para listas. */
+export interface Vigencia {
+  state: VigenciaState;
+  causes: VigenciaCauseKind[];
+  validated: VigenciaValidated | null;
+}
+
+export interface VigenciaEndpointRef {
+  id: number;
+  method: string;
+  path: string;
+  operation_id: string;
+}
+
+/** Un paso (o bloque de texto) de la guía que menciona el endpoint afectado. */
+export interface VigenciaStep {
+  section: string | null;
+  title: string;
+  step?: number;
+  block?: string;
+  text: string;
+}
+
+export interface EndpointChangedCause {
+  kind: 'endpoint_changed';
+  endpoint: VigenciaEndpointRef;
+  /** JSON del contrato: grandes, la pantalla solo muestra `changed`. */
+  contract_was: unknown;
+  contract_now: unknown;
+  changed: string[];
+  contract_hash_now: string;
+  steps: VigenciaStep[];
+}
+
+export interface EndpointRetiredCause {
+  kind: 'endpoint_retired';
+  endpoint: VigenciaEndpointRef;
+  retired_at: string;
+  steps: VigenciaStep[];
+  action: string;
+}
+
+export interface FrontChangedCause {
+  kind: 'front_changed';
+  repo: string;
+  validated_commit: string;
+  reported_commit: string;
+  files: string[];
+  files_in_guide: string[];
+  at: string | null;
+  by: string;
+  reason: string;
+  action: string;
+}
+
+/** Unión discriminada por `kind`: el detalle de cada causa de que una guía esté pendiente. */
+export type VigenciaCause = EndpointChangedCause | EndpointRetiredCause | FrontChangedCause;
+
+/** `vigencia_detalle` de `GET guides/{id}/`. */
+export interface VigenciaDetalle {
+  state: VigenciaState;
+  causes: VigenciaCause[];
+  validated: (VigenciaValidated & { reviewed?: Record<string, unknown>; front_commit?: string }) | null;
+}
+
 /** `presenters.guide_summary` — `GET /services/apis/guides/`. */
 export interface GuideSummary {
   id: number;
@@ -509,6 +590,9 @@ export interface GuideSummary {
   draft_valid: boolean | null;
   template: string | null;
   updated_at: string;
+  vigencia: Vigencia;
+  /** Solo en la búsqueda híbrida (`?q=`): por qué canal salió la guía. */
+  channels?: ('lexico' | 'vectorial')[];
 }
 
 export interface GuideTemplateRef {
@@ -553,12 +637,14 @@ export interface ChecklistItem {
   label: string;
 }
 
-/** `presenters.guide_detail` — `GET /guides/{id}/` y la respuesta de publicar, descartar y obsoleta. */
+/** `presenters.guide_detail` — `GET /guides/{id}/` y la respuesta de publicar, descartar, obsoleta, reconfirmar y marcar pendiente. */
 export interface GuideDetail extends GuideSummary {
   revisions: GuideRevisionSummary[];
   events: GuideEvent[];
   assets: number;
   checklist: ChecklistItem[];
+  /** Detalle completo de cada causa de vigencia (lo que cambió y los pasos afectados). */
+  vigencia_detalle: VigenciaDetalle;
 }
 
 export interface GuideValidationError {
