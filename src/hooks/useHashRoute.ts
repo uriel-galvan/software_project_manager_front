@@ -24,6 +24,10 @@ export function routeToHash(route: Route): string {
       return `${base}/_documentacion`;
     case 'globalGuides':
       return `${base}/guides`;
+    case 'notes':
+      return route.slug ? `${base}/services/${route.slug}/notes` : `${base}/notes`;
+    case 'note':
+      return `${base}/notes/${(route.noteSlug ?? '').split('/').map(encodeURIComponent).join('/')}`;
     case 'service':
       return `${base}/services/${route.slug}`;
     case 'endpoint':
@@ -67,6 +71,11 @@ export function parseHash(hash: string): Route {
   if (parts[1] === '_sistema') return { screen: 'system', env };
   if (parts[1] === '_documentacion') return { screen: 'docs', env };
   if (parts[1] === 'guides' && parts.length === 2) return { screen: 'globalGuides', env };
+  if (parts[1] === 'notes') {
+    // El slug de una nota lleva `/` (`servicio/archivo`): es todo lo que sigue a `notes`.
+    if (parts.length === 2) return { screen: 'notes', env };
+    return { screen: 'note', env, noteSlug: parts.slice(2).map(safeDecode).join('/') };
+  }
 
   if (parts[1] === 'services' && parts[2]) {
     const slug = parts[2];
@@ -87,6 +96,7 @@ export function parseHash(hash: string): Route {
       const screen: ScreenName = parts[5] === 'dependencies' ? 'endpointDeps' : 'endpoint';
       if (Number.isFinite(endpointId)) return { screen, env, slug, endpointId };
     }
+    if (parts[3] === 'notes') return { screen: 'notes', env, slug };
     if (parts[3] === 'guides') {
       if (!parts[4]) return { screen: 'guides', env, slug };
       const guideSlug = safeDecode(parts[4]);

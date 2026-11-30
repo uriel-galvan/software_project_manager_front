@@ -33,6 +33,33 @@
     "TOO_LARGE": "El archivo es demasiado grande.",
     "UNKNOWN": "El hub respondió algo que este cliente no sabe interpretar."
   },
+  "NOTES": {
+    "TITLE": "Notas",
+    "INTRO": "La base de conocimiento del hub: flujos de negocio, módulos, glosarios y la documentación de cada endpoint.",
+    "SERVICE_FILTER": "Servicio",
+    "TYPE_FILTER": "Tipo de nota",
+    "ALL_TYPES": "Todas",
+    "EMPTY": "No hay notas con estos filtros.",
+    "TRUNCATED": "Se muestran {{shown}} de {{total}} notas. Filtra por servicio para ver el resto.",
+    "MODULE": "Módulo: {{name}}",
+    "NO_MODULE": "Sin módulo",
+    "UPDATED": "Actualizada {{date}}",
+    "SOURCE_FILES": "Archivos fuente",
+    "LINK_BROKEN": "Esta nota no existe o no tienes acceso a ella",
+    "TYPE": {
+      "flujo": "Flujo",
+      "modulo": "Módulo",
+      "endpoint": "Endpoint",
+      "glosario": "Glosario"
+    },
+    "STATE": {
+      "current": "Vigente",
+      "pending_review": "Pendiente de revisión",
+      "unverified": "Sin verificar",
+      "orphan": "Huérfana",
+      "obsolete": "Obsoleta"
+    }
+  },
   "NAV": {
     "STATES": "Estados",
     "SYSTEM": "Sistema",

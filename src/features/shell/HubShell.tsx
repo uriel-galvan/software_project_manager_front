@@ -9,6 +9,8 @@ import { GuideDetailPage } from '@/features/guides/GuideDetailPage';
 import { GuideRevisionPage } from '@/features/guides/GuideRevisionPage';
 import { GlobalGuidesPage } from '@/features/guides/GlobalGuidesPage';
 import { HealthPanel } from '@/features/health/HealthPanel';
+import { NoteDetailPage } from '@/features/notes/NoteDetailPage';
+import { NotesPage } from '@/features/notes/NotesPage';
 import { SearchPalette } from '@/features/search/SearchPalette';
 import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
 import { ServicesPage } from '@/features/services/ServicesPage';
@@ -52,7 +54,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   const crumbs = buildCrumbs();
   const screen = props.route.screen;
   const activeTab = screen === 'states' || screen === 'system' || screen === 'docs'
-    || screen === 'globalGuides' ? screen : null;
+    || screen === 'globalGuides' ? screen : screen === 'notes' || screen === 'note' ? 'notes' : null;
 
   const healthService = props.healthFor
     ? hub.services.find((service) => service.reg_slug === props.healthFor)
@@ -67,6 +69,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
         onGoSystem={() => go({ screen: 'system' })}
         onGoDocs={() => go({ screen: 'docs' })}
         onGoGuides={() => go({ screen: 'globalGuides' })}
+        onGoNotes={() => go({ screen: 'notes' })}
       />
 
       {renderScreen()}
@@ -110,6 +113,13 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
     if (props.route.screen === 'docs') return <DocsPage />;
     if (props.route.screen === 'globalGuides') return <GlobalGuidesPage key={`global-guides-${env}`} env={env} />;
+    if (props.route.screen === 'notes') {
+      return <NotesPage key={`notes-${env}-${props.route.slug ?? ''}`} env={env}
+        initialService={props.route.slug} onServiceChange={(slug) => go({ screen: 'notes', slug: slug || undefined })} />;
+    }
+    if (props.route.screen === 'note' && props.route.noteSlug) {
+      return <NoteDetailPage key={props.route.noteSlug} env={env} noteSlug={props.route.noteSlug} />;
+    }
 
     // Solo en el catálogo: la ficha de un servicio recién creado (sin manifest
     // todavía) tiene que poder abrirse para emitirle su token.
@@ -188,6 +198,13 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     if (props.route.screen === 'system') return [{ label: t('NAV.SYSTEM') }];
     if (props.route.screen === 'docs') return [{ label: t('NAV.DOCS') }];
     if (props.route.screen === 'globalGuides') return [{ label: t('GUIDES.TITLE') }];
+    if (props.route.screen === 'notes') return [{ label: t('NOTES.TITLE') }];
+    if (props.route.screen === 'note') {
+      return [
+        { label: t('NOTES.TITLE'), onClick: () => go({ screen: 'notes' }) },
+        { label: props.route.noteSlug ?? '', isCode: true },
+      ];
+    }
 
     const list: Crumb[] = [
       { label: t('NAV.SERVICES'), onClick: () => go({ screen: 'services' }) },

@@ -33,6 +33,33 @@
     "TOO_LARGE": "The file is too large.",
     "UNKNOWN": "The hub replied with something this client cannot interpret."
   },
+  "NOTES": {
+    "TITLE": "Notes",
+    "INTRO": "The hub's knowledge base: business flows, modules, glossaries and the documentation of each endpoint.",
+    "SERVICE_FILTER": "Service",
+    "TYPE_FILTER": "Note type",
+    "ALL_TYPES": "All",
+    "EMPTY": "No notes match these filters.",
+    "TRUNCATED": "Showing {{shown}} of {{total}} notes. Filter by service to see the rest.",
+    "MODULE": "Module: {{name}}",
+    "NO_MODULE": "No module",
+    "UPDATED": "Updated {{date}}",
+    "SOURCE_FILES": "Source files",
+    "LINK_BROKEN": "This note does not exist or you have no access to it",
+    "TYPE": {
+      "flujo": "Flow",
+      "modulo": "Module",
+      "endpoint": "Endpoint",
+      "glosario": "Glossary"
+    },
+    "STATE": {
+      "current": "Up to date",
+      "pending_review": "Pending review",
+      "unverified": "Unverified",
+      "orphan": "Orphan",
+      "obsolete": "Obsolete"
+    }
+  },
   "NAV": {
     "STATES": "States",
     "SYSTEM": "System",

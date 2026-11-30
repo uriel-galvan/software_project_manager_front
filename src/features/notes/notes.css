@@ -1,0 +1,140 @@
+.note-page {
+  display: grid;
+  gap: var(--cp-sp-4);
+  min-width: 0;
+  padding: var(--cp-sp-4) var(--cp-sp-5) var(--cp-sp-5);
+}
+
+.note-page h1,
+.note-page h2 {
+  margin: 0 0 var(--cp-sp-2);
+}
+
+.note-muted {
+  margin: 0;
+  color: var(--cp-text-secondary);
+}
+
+.note-filters,
+.note-types,
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-2) var(--cp-sp-3);
+}
+
+.note-filters {
+  align-items: end;
+}
+
+.note-types button {
+  cursor: pointer;
+}
+
+.note-chip--on {
+  background: var(--cp-primary-50);
+  color: var(--cp-primary-500);
+}
+
+.note-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-list-item {
+  display: grid;
+  gap: var(--cp-sp-1);
+  padding: var(--cp-sp-3) var(--cp-sp-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note-list-item + .note-list-item {
+  border-top: 1px solid var(--cp-border);
+}
+
+.note-link {
+  font-weight: 600;
+}
+
+.note-state {
+  font-weight: 600;
+}
+
+.note-state--current {
+  color: var(--cp-success);
+}
+
+.note-state--pending_review,
+.note-state--orphan {
+  color: var(--cp-warning);
+}
+
+.note-state--unverified,
+.note-state--obsolete {
+  color: var(--cp-text-secondary);
+}
+
+.note-article,
+.note-side {
+  padding: var(--cp-sp-4) var(--cp-sp-5);
+  min-width: 0;
+}
+
+.note-body {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.note-body :is(h2, h3, h4, h5, h6) {
+  margin: var(--cp-sp-4) 0 var(--cp-sp-2);
+}
+
+.note-body :is(p, ul, ol, blockquote, figure) {
+  margin: 0 0 var(--cp-sp-3);
+}
+
+.note-body blockquote {
+  padding-left: var(--cp-sp-3);
+  border-left: 3px solid var(--cp-border);
+  color: var(--cp-text-secondary);
+}
+
+.note-inline-code {
+  padding: 0 var(--cp-sp-1);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-xs);
+}
+
+.note-code pre {
+  margin: 0;
+  padding: var(--cp-sp-3);
+  overflow-x: auto;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-xs);
+}
+
+.note-table-wrap {
+  margin: 0 0 var(--cp-sp-3);
+  overflow-x: auto;
+}
+
+.note-table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.note-table :is(th, td) {
+  padding: var(--cp-sp-1) var(--cp-sp-3);
+  border: 1px solid var(--cp-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.note-wikilink--broken {
+  color: var(--cp-text-secondary);
+  text-decoration: line-through;
+  cursor: help;
+}
