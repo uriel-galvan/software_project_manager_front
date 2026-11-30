@@ -4,17 +4,21 @@ import { useTranslation } from 'react-i18next';
 import { fetchService, fetchServiceEndpoints } from '@/api/registry.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
+import { ServiceGuides } from '@/features/guides/ServiceGuides';
 import { HealthBanner } from '@/features/health/HealthBanner';
+import { ServiceAdminTab } from '@/features/service-admin/ServiceAdminTab';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useEndpointTraffic } from '@/hooks/useEndpointTraffic';
 import { isDocumented } from '@/hooks/useEndpointMarks';
 import { neighboursOf } from '@/utils/graph';
+import { canCreateService, canManageService } from '@/utils/permissions';
 import { exactNumber } from '@/utils/format';
 import { EndpointFiltersBar } from './EndpointFiltersBar';
 import { EndpointsTable } from './EndpointsTable';
 import { ServiceDependencies } from './ServiceDependencies';
+import { ServiceFrontendCard } from './ServiceFrontendCard';
 import { ServiceHeader, type ServiceTab } from './ServiceHeader';
 import type { EndpointSummary, ServiceDetail } from '@/types/api';
 import type { EndpointFilters, EndpointSortKey, SortDirection } from '@/types/ui';
@@ -30,6 +34,8 @@ const EMPTY_FILTERS: EndpointFilters = {
 
 interface ServiceDetailPageProps {
   slug: string;
+  showGuides: boolean;
+  onChangeGuidesTab: (show: boolean) => void;
   onOpenEndpoint: (slug: string, endpointId: number) => void;
   onOpenService: (slug: string) => void;
 }
@@ -45,7 +51,15 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
   const copy = useHealthCopy();
   const serviceName = useServiceName();
 
-  const [tab, setTab] = useState<ServiceTab>('endpoints');
+  const [selectedTab, setTab] = useState<Exclude<ServiceTab, 'guides'>>('endpoints');
+  const canManage = canManageService(hub.me, props.slug);
+  const serviceTab = selectedTab === 'admin' && !canManage ? 'endpoints' : selectedTab;
+  const tab = props.showGuides ? 'guides' : serviceTab;
+
+  const onTabChange = (next: ServiceTab): void => {
+    if (next !== 'guides') setTab(next);
+    if ((next === 'guides') !== props.showGuides) props.onChangeGuidesTab(next === 'guides');
+  };
   const [filters, setFilters] = useState<EndpointFilters>(EMPTY_FILTERS);
   const [sortKey, setSortKey] = useState<EndpointSortKey>('consumers');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
@@ -159,7 +173,8 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         health={health}
         endpointCount={allEndpoints.length}
         activeTab={tab}
-        onTabChange={setTab}
+        canManage={canManage}
+        onTabChange={onTabChange}
         onOpenHealth={() => hub.openHealthPanel(props.slug)}
       />
 
@@ -177,6 +192,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
 
       {tab === 'endpoints' ? (
         <div style={{ padding: 'var(--cp-sp-4) var(--cp-sp-5) 0' }}>
+          <ServiceFrontendCard service={props.slug} onOpenService={props.onOpenService} />
           <EndpointFiltersBar
             filters={filters}
             methodCounts={methodCounts}
@@ -240,6 +256,18 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             )}
           />
         </div>
+      ) : tab === 'guides' ? (
+        <ServiceGuides service={props.slug} env={hub.environment} />
+      ) : tab === 'admin' ? (
+        <ServiceAdminTab
+          service={service}
+          canEditRepository={canCreateService(hub.me)}
+          onServiceChanged={() => {
+            bundle.reload();
+            // El catálogo compartido también muestra nombre y equipo.
+            hub.reload();
+          }}
+        />
       ) : (
         <ServiceDependencies
           slug={props.slug}

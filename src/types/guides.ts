@@ -154,6 +154,8 @@ export interface ChecklistItem {
 }
 
 export interface GuideDetail extends GuideSummary {
+  /** Resultado de validar ahora el borrador, incluyendo las capturas aún ausentes. */
+  draft_review: { problems: string[]; missing_assets: string[] } | null;
   vigencia_detalle: VigenciaDetail;
   revisions: RevisionSummary[];
   events: GuideEvent[];
@@ -210,6 +212,8 @@ export interface TemplateSummary {
 export type TemplateDefinition = Record<string, unknown>;
 
 export interface TemplateDetail extends TemplateSummary {
+  version: number;
+  versions: number[];
   definition: TemplateDefinition;
 }
 
@@ -229,6 +233,7 @@ export interface FrontendCard {
 
 export interface GuideFilters {
   service?: string;
+  slug?: string;
   status?: GuideStatus;
   template?: string;
   q?: string;
@@ -245,6 +250,7 @@ export interface TemplateInput {
   /** Obligatorio si `scope` es `service`. */
   service?: string;
   definition: TemplateDefinition;
+  create_only?: boolean;
 }
 
 export interface TemplateVersionInput {

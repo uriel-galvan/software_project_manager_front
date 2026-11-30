@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Environment } from '@/types/api';
 import type { Route, ScreenName } from '@/types/ui';
 
-const ENVIRONMENTS: readonly Environment[] = ['dev', 'staging', 'prod'];
+export const ENVIRONMENTS: readonly Environment[] = ['dev', 'staging', 'prod'];
 const DEFAULT_ENV: Environment = 'prod';
 
 export function isEnvironment(value: string): value is Environment {
@@ -37,6 +37,12 @@ export function routeToHash(route: Route): string {
         `${base}/services/${route.slug}/guides/${encodeURIComponent(route.guideSlug ?? '')}` +
         `/revisions/${route.revision}`
       );
+    case 'templates':
+      return `${base}/services/${route.slug}/templates`;
+    case 'template': {
+      const template = `${base}/services/${route.slug}/templates/${route.templateScope}/${encodeURIComponent(route.templateSlug ?? '')}`;
+      return route.templateVersion === undefined ? template : `${template}/versions/${route.templateVersion}`;
+    }
     default:
       return `${base}/services`;
   }
@@ -61,6 +67,18 @@ export function parseHash(hash: string): Route {
 
   if (parts[1] === 'services' && parts[2]) {
     const slug = parts[2];
+    if (parts[3] === 'templates') {
+      const [, , , , templateScope, rawSlug, versionPath, rawVersion] = parts;
+      if ((templateScope === 'hub' || templateScope === 'service') && rawSlug) {
+        const route: Route = { screen: 'template', env, slug, templateScope, templateSlug: safeDecode(rawSlug) };
+        const templateVersion = Number(rawVersion);
+        if (versionPath === 'versions' && Number.isSafeInteger(templateVersion) && templateVersion > 0) {
+          return { ...route, templateVersion };
+        }
+        return route;
+      }
+      return { screen: 'templates', env, slug };
+    }
     if (parts[3] === 'endpoints' && parts[4]) {
       const endpointId = Number(parts[4]);
       const screen: ScreenName = parts[5] === 'dependencies' ? 'endpointDeps' : 'endpoint';

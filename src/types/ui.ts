@@ -1,5 +1,6 @@
 /** Modelos de vista: lo que las pantallas consumen, ya derivado del API. */
 import type { Environment, HttpMethod, ServiceHealth } from './api';
+import type { TemplateScope } from './guides';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -80,6 +81,8 @@ export type ScreenName =
   | 'guides'
   | 'guide'
   | 'guideRevision'
+  | 'templates'
+  | 'template'
   | 'states'
   | 'system'
   | 'docs';
@@ -93,6 +96,9 @@ export interface Route {
   guideSlug?: string;
   /** Número de revisión de una guía. */
   revision?: number;
+  templateScope?: TemplateScope;
+  templateSlug?: string;
+  templateVersion?: number;
 }
 
 export type EndpointSection = 'doc' | 'contract' | 'deps';

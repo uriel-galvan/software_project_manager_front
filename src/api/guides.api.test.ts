@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addTemplateVersion,
   confirmGuide,
+  createTemplate,
+  discardDraft,
   fetchGuides,
+  fetchTemplate,
   fetchTemplates,
   guidePdfUrl,
   publishGuide,
@@ -56,14 +59,23 @@ describe('guides.api', () => {
 
   it('publishGuide manda las casillas y el comentario por POST', async () => {
     reply({ id: 4 });
-    await publishGuide(4, { datos_ficticios: true }, 'listo');
+    await publishGuide(4, { datos_ficticios: true }, 'listo', 2);
     const { url, init } = lastCall();
     expect(url.pathname).toBe('/services/apis/guides/4/publish/');
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body as string)).toEqual({
       checklist: { datos_ficticios: true },
       comment: 'listo',
+      draft_revision: 2,
     });
+  });
+
+  it('discardDraft indica qué revisión se va a descartar', async () => {
+    reply({ id: 4 });
+    await discardDraft(4, '', 3);
+    const { url, init } = lastCall();
+    expect(url.pathname).toBe('/services/apis/guides/4/discard-draft/');
+    expect(JSON.parse(init.body as string)).toEqual({ comment: '', draft_revision: 3 });
   });
 
   it('confirmGuide omite `reviewed` cuando no se da', async () => {
@@ -81,6 +93,22 @@ describe('guides.api', () => {
     reply({ slug: 'manual' });
     await addTemplateVersion('manual', { definition: {} });
     expect(lastCall().url.search).toBe('');
+  });
+
+  it('la gestión de plantillas puede exigir el alcance exacto y pedir una versión', async () => {
+    reply({});
+    await fetchTemplate('manual', 'crm', 2, undefined, 'service');
+    expect(Object.fromEntries(lastCall().url.searchParams)).toEqual({ service: 'crm', version: '2', scope: 'service' });
+    reply({});
+    await addTemplateVersion('manual', { definition: {} }, undefined, 'hub');
+    expect(lastCall().url.search).toBe('?scope=hub');
+  });
+
+  it('crear puede pedir que se rechace una plantilla existente', async () => {
+    reply({});
+    await createTemplate({ slug: 'manual', scope: 'hub', name: 'Manual', description: '', definition: {}, create_only: true });
+    expect(lastCall().url.pathname).toBe('/services/apis/guide-templates/');
+    expect(JSON.parse(lastCall().init.body as string)).toMatchObject({ create_only: true, scope: 'hub' });
   });
 
   it('saveFrontend usa PUT', async () => {

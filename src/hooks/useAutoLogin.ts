@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { githubLoginUrl } from '@/api/client';
 import { fetchMe } from '@/api/docs.api';
 import { clearAttempt, isSuppressed, lastAttemptAt, markAttempt } from '@/utils/autoLogin';
+import { canCreateService } from '@/utils/permissions';
 import { shouldAutoLogin } from '@/utils/session';
 import type { SnackbarSeverity } from '@/types/ui';
 
@@ -18,7 +19,7 @@ export function useAutoLogin(notify: (text: string, severity: SnackbarSeverity) 
     const controller = new AbortController();
     fetchMe(controller.signal)
       .then((me) => {
-        if (me.authenticated) {
+        if (me.authenticated || canCreateService(me)) {
           clearAttempt();
           return;
         }

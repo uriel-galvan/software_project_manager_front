@@ -159,8 +159,8 @@ export function sparklinePoints(
 export const MIN_CONFIRM_REASON = 10;
 
 /** ¿Alcanza la razón escrita? Cuenta sin espacios de los bordes, como el hub. */
-export function isConfirmReasonValid(reason: string): boolean {
-  return reason.trim().length >= MIN_CONFIRM_REASON;
+export function isConfirmReasonValid(reason: string, minimum = MIN_CONFIRM_REASON): boolean {
+  return Array.from(reason.trim()).length >= minimum;
 }
 
 /** Las notas por revisar agrupadas por módulo: los módulos por nombre y «sin módulo» al final. */

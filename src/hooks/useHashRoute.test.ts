@@ -75,3 +75,15 @@ describe('las rutas existentes siguen igual', () => {
     expect(parseHash('#/staging/services')).toEqual({ screen: 'services', env: 'staging' });
   });
 });
+it('distingue plantillas de hub y de servicio y conserva la versión al copiar el enlace', () => {
+  const list = '#/dev/services/helpdesk/templates';
+  expect(parseHash(list)).toEqual({ screen: 'templates', env: 'dev', slug: 'helpdesk' });
+  expect('#' + routeToHash(parseHash(list))).toBe(list);
+  for (const scope of ['hub', 'service']) {
+    const hash = `${list}/${scope}/manual/versions/2`;
+    expect(parseHash(hash)).toEqual({
+      screen: 'template', env: 'dev', slug: 'helpdesk', templateScope: scope, templateSlug: 'manual', templateVersion: 2,
+    });
+    expect('#' + routeToHash(parseHash(hash))).toBe(hash);
+  }
+});

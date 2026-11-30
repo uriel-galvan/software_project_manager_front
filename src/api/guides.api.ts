@@ -17,6 +17,7 @@ import type {
   TemplateDetail,
   TemplateInput,
   TemplateSaved,
+  TemplateScope,
   TemplateSummary,
   TemplateVersionInput,
 } from '@/types/guides';
@@ -67,12 +68,15 @@ export function publishGuide(
   guideId: number,
   checklist: Record<string, boolean>,
   comment: string,
+  draftRevision?: number,
 ): Promise<GuideDetail> {
-  return apiSend<GuideDetail>('POST', `/guides/${guideId}/publish/`, { checklist, comment });
+  return apiSend<GuideDetail>('POST', `/guides/${guideId}/publish/`, {
+    checklist, comment, draft_revision: draftRevision,
+  });
 }
 
-export function discardDraft(guideId: number, comment: string): Promise<GuideDetail> {
-  return apiSend<GuideDetail>('POST', `/guides/${guideId}/discard-draft/`, { comment });
+export function discardDraft(guideId: number, comment: string, draftRevision?: number): Promise<GuideDetail> {
+  return apiSend<GuideDetail>('POST', `/guides/${guideId}/discard-draft/`, { comment, draft_revision: draftRevision });
 }
 
 export function markObsolete(guideId: number, reason: string): Promise<GuideDetail> {
@@ -130,8 +134,9 @@ export function fetchTemplate(
   service?: string,
   version?: number,
   signal?: AbortSignal,
+  scope?: TemplateScope,
 ): Promise<TemplateDetail> {
-  return apiGet<TemplateDetail>(`/guide-templates/${slug}/`, { service, version }, signal);
+  return apiGet<TemplateDetail>(`/guide-templates/${encodeURIComponent(slug)}/`, { service, version, scope }, signal);
 }
 
 export function createTemplate(input: TemplateInput): Promise<TemplateSaved> {
@@ -143,9 +148,13 @@ export function addTemplateVersion(
   slug: string,
   input: TemplateVersionInput,
   service?: string,
+  scope?: TemplateScope,
 ): Promise<TemplateSaved> {
-  const query = service ? `?service=${encodeURIComponent(service)}` : '';
-  return apiSend<TemplateSaved>('POST', `/guide-templates/${slug}/versions/${query}`, {
+  const params = new URLSearchParams();
+  if (service) params.set('service', service);
+  if (scope) params.set('scope', scope);
+  const query = params.size ? `?${params}` : '';
+  return apiSend<TemplateSaved>('POST', `/guide-templates/${encodeURIComponent(slug)}/versions/${query}`, {
     ...input,
   });
 }

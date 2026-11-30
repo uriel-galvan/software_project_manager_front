@@ -1,0 +1,44 @@
+.service-frontend {
+  display: grid;
+  gap: var(--cp-sp-2);
+  padding: var(--cp-sp-3) var(--cp-sp-4);
+  margin-bottom: var(--cp-sp-4);
+}
+
+.service-frontend header,
+.service-frontend-facts,
+.service-frontend-backends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--cp-sp-2) var(--cp-sp-4);
+}
+
+.service-frontend h2,
+.service-frontend p,
+.service-frontend-facts,
+.service-frontend-facts dd,
+.service-frontend-backends {
+  margin: 0;
+}
+
+.service-frontend-facts dt {
+  color: var(--cp-text-secondary);
+  margin-bottom: var(--cp-sp-1);
+}
+
+.service-frontend-backends {
+  padding: 0;
+  list-style: none;
+}
+
+.service-frontend-form,
+.service-frontend-form label {
+  display: grid;
+  gap: var(--cp-sp-2);
+  min-width: 0;
+}
+
+.service-frontend-form > button {
+  justify-self: start;
+}

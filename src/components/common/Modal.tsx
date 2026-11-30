@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 
@@ -7,6 +7,7 @@ interface ModalProps {
   align?: 'center' | 'top';
   onClose: () => void;
   header: React.ReactNode;
+  ariaLabel?: string;
   footer?: React.ReactNode;
   children: React.ReactNode;
   /** El cuerpo ya trae su propio padding (paleta de búsqueda). */
@@ -18,11 +19,22 @@ export function Modal({
   align = 'center',
   onClose,
   header,
+  ariaLabel,
   footer,
   children,
   bare = false,
 }: ModalProps): React.ReactElement {
   const { t } = useTranslation();
+  const dialog = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ariaLabel) return;
+    const trigger = document.activeElement;
+    dialog.current?.focus();
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    };
+  }, [ariaLabel]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -39,9 +51,12 @@ export function Modal({
       style={{ alignItems: align === 'top' ? 'flex-start' : 'center' }}
     >
       <div
+        ref={dialog}
         className={`cp-modal cp-modal--${size}`}
         role="dialog"
         aria-modal="true"
+        aria-label={ariaLabel}
+        tabIndex={ariaLabel ? -1 : undefined}
         onClick={(event) => event.stopPropagation()}
         style={align === 'top' ? { marginTop: 56 } : undefined}
       >

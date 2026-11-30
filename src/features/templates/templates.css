@@ -1,0 +1,42 @@
+.template-form,
+.template-form fieldset,
+.template-form label {
+  display: grid;
+  gap: var(--cp-sp-2);
+  min-width: 0;
+}
+
+.template-form fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.template-form label {
+  font-weight: 600;
+}
+
+.template-form textarea {
+  height: auto;
+  padding: var(--cp-sp-2);
+  resize: vertical;
+}
+
+.template-json {
+  font-weight: 400;
+}
+
+.template-latest {
+  margin-inline-start: var(--cp-sp-1);
+}
+
+.template-instructions {
+  white-space: pre-line;
+}
+
+.template-definition {
+  max-height: 28rem;
+  overflow: auto;
+  padding: var(--cp-sp-3);
+  background: var(--cp-bg-inset);
+}
