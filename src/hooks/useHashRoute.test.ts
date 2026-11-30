@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { parseHash, routeToHash } from './useHashRoute';
+import type { Route } from '@/types/ui';
+
+function roundTrip(route: Route): Route {
+  return parseHash(`#${routeToHash(route)}`);
+}
+
+describe('rutas de guías', () => {
+  it('lista de guías de un servicio', () => {
+    const route: Route = { screen: 'guides', env: 'prod', slug: 'crm' };
+    expect(routeToHash(route)).toBe('/prod/services/crm/guides');
+    expect(roundTrip(route)).toEqual(route);
+  });
+
+  it('detalle de una guía por slug', () => {
+    const route: Route = { screen: 'guide', env: 'dev', slug: 'crm', guideSlug: 'alta-cliente' };
+    expect(routeToHash(route)).toBe('/dev/services/crm/guides/alta-cliente');
+    expect(roundTrip(route)).toEqual(route);
+  });
+
+  it('vista previa de una revisión: el enlace que emite el MCP', () => {
+    const mcp = '#/prod/services/helpdesk/guides/crear-ticket/revisions/3';
+    expect(parseHash(mcp)).toEqual({
+      screen: 'guideRevision',
+      env: 'prod',
+      slug: 'helpdesk',
+      guideSlug: 'crear-ticket',
+      revision: 3,
+    });
+    expect(`#${routeToHash(parseHash(mcp))}`).toBe(mcp);
+  });
+
+  it('un número de revisión inválido cae al detalle de la guía', () => {
+    for (const bad of ['0', '-1', 'x', '1.5']) {
+      expect(parseHash(`#/prod/services/crm/guides/g/revisions/${bad}`)).toMatchObject({
+        screen: 'guide',
+        guideSlug: 'g',
+      });
+    }
+  });
+
+  it('un % suelto en el slug no rompe el router', () => {
+    expect(parseHash('#/prod/services/crm/guides/50%')).toMatchObject({
+      screen: 'guide',
+      guideSlug: '50%',
+    });
+  });
+
+  it('el slug se codifica y vuelve igual', () => {
+    const route: Route = { screen: 'guide', env: 'prod', slug: 'crm', guideSlug: 'a b/c' };
+    expect(roundTrip(route)).toEqual(route);
+  });
+});
+
+describe('las rutas existentes siguen igual', () => {
+  it('servicio, endpoint y dependencias', () => {
+    expect(parseHash('#/prod/services/crm')).toEqual({
+      screen: 'service',
+      env: 'prod',
+      slug: 'crm',
+    });
+    expect(parseHash('#/dev/services/crm/endpoints/7')).toEqual({
+      screen: 'endpoint',
+      env: 'dev',
+      slug: 'crm',
+      endpointId: 7,
+    });
+    expect(parseHash('#/dev/services/crm/endpoints/7/dependencies').screen).toBe('endpointDeps');
+  });
+
+  it('pantallas globales y valor por defecto', () => {
+    expect(parseHash('#/prod/_documentacion').screen).toBe('docs');
+    expect(parseHash('').screen).toBe('services');
+    expect(parseHash('#/staging/services')).toEqual({ screen: 'services', env: 'staging' });
+  });
+});

@@ -16,6 +16,8 @@ export interface AscendError {
   message?: string;
   detail?: string;
   code?: string;
+  /** Motivos con estructura (guías y plantillas): textos o `{ruta, mensaje}`. */
+  errors?: unknown[];
 }
 
 export type AscendEnvelope<T> = AscendSuccess<T> | AscendError;

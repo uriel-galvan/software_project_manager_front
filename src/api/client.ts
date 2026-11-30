@@ -19,20 +19,69 @@ function origin(): string {
 /** Prefijo de lectura del ecosistema (backend-standards §26). */
 const API_PREFIX = '/services/apis';
 
+/**
+ * Un motivo concreto de un 400/409. El hub manda `errors` como lista de textos
+ * («falta marcar …») o de `{ruta, mensaje}` (validación de plantillas y de
+ * revisiones); aquí ambas formas quedan en una sola.
+ */
+export interface ApiErrorDetail {
+  /** Ruta dentro del documento que falló; vacía si el hub no la dio. */
+  path: string;
+  message: string;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   /** Clave i18n con la que la UI traduce el fallo. */
   readonly i18nKey: string;
+  /** Los motivos puntuales del rechazo (`errors` del cuerpo); vacío si no hubo. */
+  readonly details: readonly ApiErrorDetail[];
+  /** `code` del hub (`ValidationError`, `Conflict`, `muy_grande`…), si lo trajo. */
+  readonly code: string;
 
-  constructor(message: string, status: number, i18nKey: string) {
+  constructor(
+    message: string,
+    status: number,
+    i18nKey: string,
+    details: readonly ApiErrorDetail[] = [],
+    code = '',
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.i18nKey = i18nKey;
+    this.details = details;
+    this.code = code;
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** `errors` del cuerpo de un error, normalizado. Lo que no se reconoce se descarta. */
+export function errorDetailsOf(payload: AscendEnvelope<unknown> | null): ApiErrorDetail[] {
+  if (!payload || payload.status !== 'error' || !Array.isArray(payload.errors)) return [];
+  const details: ApiErrorDetail[] = [];
+  for (const item of payload.errors as unknown[]) {
+    if (typeof item === 'string') {
+      details.push({ path: '', message: item });
+    } else if (isRecord(item) && typeof item.mensaje === 'string') {
+      details.push({
+        path: typeof item.ruta === 'string' ? item.ruta : '',
+        message: item.mensaje,
+      });
+    }
+  }
+  return details;
+}
+
 export type QueryParams = Record<string, string | number | boolean | undefined | null>;
+
+/** URL absoluta de una ruta del hub, para lo que no es JSON (el PDF de una guía, una captura). */
+export function apiUrl(path: string, params?: QueryParams): string {
+  return buildUrl(path, params);
+}
 
 function buildUrl(path: string, params?: QueryParams): string {
   const url = new URL(`${origin()}${API_PREFIX}${path}`);
@@ -43,9 +92,12 @@ function buildUrl(path: string, params?: QueryParams): string {
   return url.toString();
 }
 
-function errorKeyFor(status: number): string {
+export function errorKeyFor(status: number): string {
   if (status === 0) return 'ERRORS.NETWORK';
+  if (status === 400) return 'ERRORS.INVALID';
   if (status === 404) return 'ERRORS.NOT_FOUND';
+  if (status === 409) return 'ERRORS.CONFLICT';
+  if (status === 413) return 'ERRORS.TOO_LARGE';
   if (status === 401 || status === 403) return 'ERRORS.FORBIDDEN';
   if (status >= 500) return 'ERRORS.SERVER';
   return 'ERRORS.UNKNOWN';
@@ -72,19 +124,27 @@ export async function apiGet<T>(
 
   const payload = (await response.json().catch(() => null)) as AscendEnvelope<T> | null;
 
-  if (!response.ok) {
-    throw new ApiError(
-      errorMessageOf(payload, response.statusText),
-      response.status,
-      errorKeyFor(response.status),
-    );
-  }
+  if (!response.ok) throw apiErrorFrom(payload, response);
 
   if (!payload || payload.status !== 'success') {
     throw new ApiError('malformed envelope', response.status, 'ERRORS.UNKNOWN');
   }
 
   return payload.data;
+}
+
+/** El `ApiError` de una respuesta rechazada, con el texto, los motivos y el código del hub. */
+export function apiErrorFrom(
+  payload: AscendEnvelope<unknown> | null,
+  response: Pick<Response, 'status' | 'statusText'>,
+): ApiError {
+  return new ApiError(
+    errorMessageOf(payload, response.statusText),
+    response.status,
+    errorKeyFor(response.status),
+    errorDetailsOf(payload),
+    payload && payload.status === 'error' ? (payload.code ?? '') : '',
+  );
 }
 
 /** El texto de un error del hub: `error` (lo normal), `message` o `detail`. */
@@ -110,7 +170,7 @@ export function readCookie(cookies: string, name: string): string {
   return '';
 }
 
-export type SendMethod = 'POST' | 'PATCH';
+export type SendMethod = 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 /**
  * Escritura al hub: JSON o `FormData` (el zip), con la sesión y el CSRF.
@@ -148,13 +208,7 @@ export async function apiSend<T>(
   if (response.status === 204) return undefined as T;
 
   const payload = (await response.json().catch(() => null)) as AscendEnvelope<T> | null;
-  if (!response.ok) {
-    throw new ApiError(
-      errorMessageOf(payload, response.statusText),
-      response.status,
-      errorKeyFor(response.status),
-    );
-  }
+  if (!response.ok) throw apiErrorFrom(payload, response);
   if (!payload || payload.status !== 'success') {
     throw new ApiError('malformed envelope', response.status, 'ERRORS.UNKNOWN');
   }

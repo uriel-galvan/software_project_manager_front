@@ -29,6 +29,9 @@
     "NOT_FOUND": "El hub respondió que ese recurso no existe.",
     "FORBIDDEN": "El hub rechazó la lectura por falta de autorización.",
     "SERVER": "El hub respondió con un error interno.",
+    "INVALID": "El hub rechazó la solicitud: hay datos que corregir.",
+    "CONFLICT": "La acción no corresponde al estado actual. Recarga y vuelve a intentar.",
+    "TOO_LARGE": "El archivo es demasiado grande.",
     "UNKNOWN": "El hub respondió algo que este cliente no sabe interpretar."
   },
   "NAV": {

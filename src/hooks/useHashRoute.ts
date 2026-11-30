@@ -28,8 +28,26 @@ export function routeToHash(route: Route): string {
       return `${base}/services/${route.slug}/endpoints/${route.endpointId}`;
     case 'endpointDeps':
       return `${base}/services/${route.slug}/endpoints/${route.endpointId}/dependencies`;
+    case 'guides':
+      return `${base}/services/${route.slug}/guides`;
+    case 'guide':
+      return `${base}/services/${route.slug}/guides/${encodeURIComponent(route.guideSlug ?? '')}`;
+    case 'guideRevision':
+      return (
+        `${base}/services/${route.slug}/guides/${encodeURIComponent(route.guideSlug ?? '')}` +
+        `/revisions/${route.revision}`
+      );
     default:
       return `${base}/services`;
+  }
+}
+
+/** Un hash pegado a mano puede traer un `%` suelto: no debe romper el router. */
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
   }
 }
 
@@ -47,6 +65,17 @@ export function parseHash(hash: string): Route {
       const endpointId = Number(parts[4]);
       const screen: ScreenName = parts[5] === 'dependencies' ? 'endpointDeps' : 'endpoint';
       if (Number.isFinite(endpointId)) return { screen, env, slug, endpointId };
+    }
+    if (parts[3] === 'guides') {
+      if (!parts[4]) return { screen: 'guides', env, slug };
+      const guideSlug = safeDecode(parts[4]);
+      if (parts[5] === 'revisions' && parts[6]) {
+        const revision = Number(parts[6]);
+        if (Number.isInteger(revision) && revision > 0) {
+          return { screen: 'guideRevision', env, slug, guideSlug, revision };
+        }
+      }
+      return { screen: 'guide', env, slug, guideSlug };
     }
     return { screen: 'service', env, slug };
   }
