@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 
@@ -8,6 +8,7 @@ interface ModalProps {
   onClose: () => void;
   header: React.ReactNode;
   ariaLabel?: string;
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
   footer?: React.ReactNode;
   children: React.ReactNode;
   /** El cuerpo ya trae su propio padding (paleta de búsqueda). */
@@ -20,25 +21,33 @@ export function Modal({
   onClose,
   header,
   ariaLabel,
+  initialFocusRef,
   footer,
   children,
   bare = false,
 }: ModalProps): React.ReactElement {
   const { t } = useTranslation();
   const dialog = useRef<HTMLDivElement>(null);
+  const headerId = useId();
 
-  useEffect(() => {
-    if (!ariaLabel) return;
+  useLayoutEffect(() => {
     const trigger = document.activeElement;
-    dialog.current?.focus();
+    (initialFocusRef?.current ?? dialog.current)?.focus();
     return () => {
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
     };
-  }, [ariaLabel]);
+  }, [initialFocusRef]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose();
+      const activeDialog = dialog.current;
+      const dialogs = document.querySelectorAll('.cp-modal[aria-modal="true"]');
+      if (!activeDialog || dialogs[dialogs.length - 1] !== activeDialog) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+      if (event.key === 'Tab') containTab(event, activeDialog);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -56,7 +65,8 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
-        tabIndex={ariaLabel ? -1 : undefined}
+        aria-labelledby={ariaLabel ? undefined : headerId}
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
         style={align === 'top' ? { marginTop: 56 } : undefined}
       >
@@ -69,7 +79,7 @@ export function Modal({
             borderBottom: '1px solid var(--cp-border-subtle)',
           }}
         >
-          {header}
+          <div className="cp-modal-heading" id={headerId}>{header}</div>
           <button
             type="button"
             className="cp-btn cp-btn--ghost cp-btn--icon"
@@ -100,4 +110,20 @@ export function Modal({
       </div>
     </div>
   );
+}
+
+function containTab(event: KeyboardEvent, dialog: HTMLElement): void {
+  const candidates = dialog.querySelectorAll<HTMLElement>(
+    'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]',
+  );
+  const tabbable = Array.from(candidates).filter((element) =>
+    element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0
+      && getComputedStyle(element).visibility === 'visible');
+  const active = document.activeElement;
+  const activeIndex = tabbable.findIndex((element) => element === active);
+  const last = tabbable.length - 1;
+  if (activeIndex < 0 || (event.shiftKey ? activeIndex === 0 : activeIndex === last)) {
+    event.preventDefault();
+    (tabbable[event.shiftKey ? last : 0] ?? dialog).focus();
+  }
 }

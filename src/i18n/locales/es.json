@@ -1,7 +1,6 @@
 {
   "COMMON": {
     "APP_NAME": "API Hub",
-    "SEARCH_ENDPOINTS": "Buscar endpoints",
     "TOGGLE_THEME": "Modo claro / oscuro",
     "COPY_LINK_HINT": "Copiar enlace — pegable en Slack",
     "COPY": "copiar",
@@ -254,10 +253,13 @@
     "COPY_FAILED": "El navegador bloqueó el acceso al portapapeles"
   },
   "SEARCH": {
-    "PLACEHOLDER": "método, path, summary, tag o servicio…",
-    "HINT": "Escribe para buscar por path, summary o tag. La búsqueda es híbrida: semántica y literal.",
-    "EMPTY_TITLE": "Nada en {{env}} para «{{query}}»",
-    "EMPTY_BODY": "Puede que exista sin documentar: la búsqueda semántica solo ve lo que tiene summary o descripción.",
+    "TITLE": "Buscar endpoints y guías",
+    "PLACEHOLDER": "Ruta, método, etiqueta o tema…",
+    "HINT": "Escribe para buscar endpoints o guías publicadas.",
+    "ENDPOINTS": "Endpoints",
+    "PUBLISHED_GUIDES": "Guías publicadas",
+    "NO_ENDPOINTS": "No se encontraron endpoints.",
+    "NO_GUIDES": "No se encontraron guías publicadas.",
     "RESULTS_one": "{{count}} resultado",
     "RESULTS_other": "{{count}} resultados",
     "FOOTER": "entorno {{env}} — los resultados nunca se mezclan entre entornos"
@@ -642,6 +644,13 @@
     }
   },
   "GUIDES": {
+    "SERVICE_FILTER": "Servicio",
+    "ALL_SERVICES": "Todos los servicios",
+    "GLOBAL_EMPTY": "Este entorno todavía no tiene guías.",
+    "PAGINATION": "Páginas de guías",
+    "PREVIOUS_PAGE": "Anterior",
+    "NEXT_PAGE": "Siguiente",
+    "PAGE_NUMBER": "Página {{page}}",
     "TITLE": "Guías",
     "SEARCH": "Buscar guías",
     "STATUS_FILTER": "Estado",

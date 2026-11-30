@@ -1,7 +1,6 @@
 {
   "COMMON": {
     "APP_NAME": "API Hub",
-    "SEARCH_ENDPOINTS": "Search endpoints",
     "TOGGLE_THEME": "Light / dark mode",
     "COPY_LINK_HINT": "Copy link — pasteable in Slack",
     "COPY": "copy",
@@ -254,10 +253,13 @@
     "COPY_FAILED": "The browser blocked clipboard access"
   },
   "SEARCH": {
-    "PLACEHOLDER": "method, path, summary, tag or service…",
-    "HINT": "Type to search by path, summary or tag. Search is hybrid: semantic and literal.",
-    "EMPTY_TITLE": "Nothing in {{env}} for “{{query}}”",
-    "EMPTY_BODY": "It may exist undocumented: semantic search only sees what has a summary or a description.",
+    "TITLE": "Search endpoints and guides",
+    "PLACEHOLDER": "Path, method, tag or topic…",
+    "HINT": "Type to search for endpoints or published guides.",
+    "ENDPOINTS": "Endpoints",
+    "PUBLISHED_GUIDES": "Published guides",
+    "NO_ENDPOINTS": "No endpoints found.",
+    "NO_GUIDES": "No published guides found.",
     "RESULTS_one": "{{count}} result",
     "RESULTS_other": "{{count}} results",
     "FOOTER": "environment {{env}} — results never mix across environments"
@@ -642,6 +644,13 @@
     }
   },
   "GUIDES": {
+    "SERVICE_FILTER": "Service",
+    "ALL_SERVICES": "All services",
+    "GLOBAL_EMPTY": "This environment has no guides yet.",
+    "PAGINATION": "Guide pages",
+    "PREVIOUS_PAGE": "Previous",
+    "NEXT_PAGE": "Next",
+    "PAGE_NUMBER": "Page {{page}}",
     "TITLE": "Guides",
     "SEARCH": "Search guides",
     "STATUS_FILTER": "Status",

@@ -7,6 +7,7 @@ import { DocsPage } from '@/features/docs/DocsPage';
 import { EndpointDetailPage } from '@/features/endpoint-detail/EndpointDetailPage';
 import { GuideDetailPage } from '@/features/guides/GuideDetailPage';
 import { GuideRevisionPage } from '@/features/guides/GuideRevisionPage';
+import { GlobalGuidesPage } from '@/features/guides/GlobalGuidesPage';
 import { HealthPanel } from '@/features/health/HealthPanel';
 import { SearchPalette } from '@/features/search/SearchPalette';
 import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
@@ -45,16 +46,13 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     go({ screen: 'endpoint', slug, endpointId });
   const openDeps = (slug: string, endpointId: number): void =>
     go({ screen: 'endpointDeps', slug, endpointId });
+  const openGuide = (slug: string, guideSlug: string): void =>
+    go({ screen: 'guide', slug, guideSlug });
 
   const crumbs = buildCrumbs();
-  const activeTab =
-    props.route.screen === 'states'
-      ? 'states'
-      : props.route.screen === 'system'
-        ? 'system'
-        : props.route.screen === 'docs'
-          ? 'docs'
-          : null;
+  const screen = props.route.screen;
+  const activeTab = screen === 'states' || screen === 'system' || screen === 'docs'
+    || screen === 'globalGuides' ? screen : null;
 
   const healthService = props.healthFor
     ? hub.services.find((service) => service.reg_slug === props.healthFor)
@@ -68,6 +66,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
         onGoStates={() => go({ screen: 'states' })}
         onGoSystem={() => go({ screen: 'system' })}
         onGoDocs={() => go({ screen: 'docs' })}
+        onGoGuides={() => go({ screen: 'globalGuides' })}
       />
 
       {renderScreen()}
@@ -89,11 +88,16 @@ export function HubShell(props: HubShellProps): React.ReactElement {
 
       {props.isSearchOpen ? (
         <SearchPalette
+          key={`search-${env}`}
           environment={env}
           onClose={props.onCloseSearch}
           onOpenEndpoint={(slug, endpointId) => {
             props.onCloseSearch();
             openEndpoint(slug, endpointId);
+          }}
+          onOpenGuide={(slug, guideSlug) => {
+            props.onCloseSearch();
+            openGuide(slug, guideSlug);
           }}
         />
       ) : null}
@@ -105,6 +109,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     if (props.route.screen === 'system') return <SystemPage theme={props.theme} />;
     // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
     if (props.route.screen === 'docs') return <DocsPage />;
+    if (props.route.screen === 'globalGuides') return <GlobalGuidesPage key={`global-guides-${env}`} env={env} />;
 
     // Solo en el catálogo: la ficha de un servicio recién creado (sin manifest
     // todavía) tiene que poder abrirse para emitirle su token.
@@ -182,6 +187,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     if (props.route.screen === 'states') return [{ label: t('NAV.STATES') }];
     if (props.route.screen === 'system') return [{ label: t('NAV.SYSTEM') }];
     if (props.route.screen === 'docs') return [{ label: t('NAV.DOCS') }];
+    if (props.route.screen === 'globalGuides') return [{ label: t('GUIDES.TITLE') }];
 
     const list: Crumb[] = [
       { label: t('NAV.SERVICES'), onClick: () => go({ screen: 'services' }) },

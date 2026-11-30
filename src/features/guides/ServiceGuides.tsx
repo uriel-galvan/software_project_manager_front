@@ -1,15 +1,11 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchGuides, fetchTemplates } from '@/api/guides.api';
-import { EmptyState } from '@/components/common/EmptyState';
-import { ErrorState } from '@/components/common/ErrorState';
-import { TableSkeleton } from '@/components/common/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import type { Environment } from '@/types/api';
 import type { GuideStatus as Status } from '@/types/guides';
-import { guideHref } from './guideReading';
-import { GuideRevisionsSummary, GuideStatus } from './GuideStatus';
+import { GuideList } from './GuideList';
 import './guides.css';
 
 const STATUSES: readonly Status[] = ['draft', 'published', 'obsolete'];
@@ -95,35 +91,8 @@ export function ServiceGuides({ service, env }: { service: string; env: Environm
           </button>
         </p>
       ) : null}
-      <div className="cp-card guide-list">
-        {guides.isLoading ? <TableSkeleton columns="1fr 1fr" rows={4} /> : guides.error ? (
-          <ErrorState error={guides.error} onRetry={guides.reload} />
-        ) : guides.data?.length ? (
-          <ul className="guide-list-items">
-            {guides.data.map((guide) => (
-              <li key={guide.id} className="guide-list-item">
-                <div className="guide-list-heading">
-                  <a className="guide-link" href={guideHref(env, service, guide.slug)}>
-                    {guide.title || guide.slug}
-                  </a>
-                  <GuideStatus guide={guide} />
-                </div>
-                <GuideRevisionsSummary guide={guide} />
-                {'channels' in guide && guide.channels.length ? (
-                  <p className="guide-muted">{t('GUIDES.CHANNELS', {
-                    names: guide.channels.map((channel) => t(`GUIDES.CHANNEL.${channel}`, {
-                      defaultValue: channel,
-                    })).join(', '),
-                  })}</p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState icon="menu_book"
-            title={t(search || status || template ? 'GUIDES.NO_MATCH' : 'GUIDES.EMPTY')} />
-        )}
-      </div>
+      <GuideList request={guides} env={env}
+        emptyTitle={t(search || status || template ? 'GUIDES.NO_MATCH' : 'GUIDES.EMPTY')} />
     </section>
   );
 }

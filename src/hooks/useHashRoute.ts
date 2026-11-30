@@ -22,6 +22,8 @@ export function routeToHash(route: Route): string {
       return `${base}/_sistema`;
     case 'docs':
       return `${base}/_documentacion`;
+    case 'globalGuides':
+      return `${base}/guides`;
     case 'service':
       return `${base}/services/${route.slug}`;
     case 'endpoint':
@@ -64,6 +66,7 @@ export function parseHash(hash: string): Route {
   if (parts[1] === '_estados') return { screen: 'states', env };
   if (parts[1] === '_sistema') return { screen: 'system', env };
   if (parts[1] === '_documentacion') return { screen: 'docs', env };
+  if (parts[1] === 'guides' && parts.length === 2) return { screen: 'globalGuides', env };
 
   if (parts[1] === 'services' && parts[2]) {
     const slug = parts[2];

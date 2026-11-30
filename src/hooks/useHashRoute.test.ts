@@ -7,6 +7,12 @@ function roundTrip(route: Route): Route {
 }
 
 describe('rutas de guías', () => {
+  it('lista global por entorno, independiente de las guías de un servicio', () => {
+    const route: Route = { screen: 'globalGuides', env: 'staging' };
+    expect(routeToHash(route)).toBe('/staging/guides');
+    expect(roundTrip(route)).toEqual(route);
+  });
+
   it('lista de guías de un servicio', () => {
     const route: Route = { screen: 'guides', env: 'prod', slug: 'crm' };
     expect(routeToHash(route)).toBe('/prod/services/crm/guides');
