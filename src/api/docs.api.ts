@@ -4,6 +4,8 @@
  */
 import { apiGet, apiSend } from './client';
 import type {
+  DocConfirmResult,
+  DocHistory,
   DocStatus,
   DocUpload,
   McpWriter,
@@ -76,4 +78,27 @@ export function fetchDocStatus(
   signal?: AbortSignal,
 ): Promise<DocStatus> {
   return apiGet<DocStatus>('/doc-status/', { environment, service }, signal);
+}
+
+/** La tendencia diaria de un servicio (la llenan las instantáneas de las 23:55). */
+export function fetchDocHistory(
+  service: string,
+  environment: string,
+  days: number,
+  signal?: AbortSignal,
+): Promise<DocHistory> {
+  return apiGet<DocHistory>(
+    '/doc-status/history/',
+    { service, environment, days: String(days) },
+    signal,
+  );
+}
+
+/** Da por revisada una nota pendiente, sin cambiar su texto. `reason` es obligatorio. */
+export function confirmNote(
+  service: string,
+  note: string,
+  reason: string,
+): Promise<DocConfirmResult> {
+  return apiSend<DocConfirmResult>('POST', '/doc-status/confirm/', { service, note, reason });
 }

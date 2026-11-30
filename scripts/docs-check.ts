@@ -7,22 +7,45 @@ import assert from 'node:assert/strict';
 import { errorMessageOf, readCookie } from '../src/api/client';
 import { parseHash, routeToHash } from '../src/hooks/useHashRoute';
 import {
+  MIN_CONFIRM_REASON,
   attentionCount,
+  canConfirmService,
   coverageTone,
   documentableServices,
   formatBytes,
+  formatDelta,
+  formatPct,
+  groupReviewByModule,
+  isConfirmReasonValid,
+  isModuleNoteSlug,
   isUploadActive,
   manageableServices,
   mcpAddCommand,
   mcpConnectCommand,
+  noteTotal,
+  notesOf,
   repoKey,
+  reviewReasonKey,
   serviceForRepo,
   shortCommit,
+  sparklinePoints,
   staleReasonKey,
   summarizeUpload,
+  trendDelta,
+  unattributedCell,
+  unattributedReasonKey,
+  unattributedTone,
 } from '../src/utils/docs';
 import { AUTO_LOGIN_COOLDOWN_MS, loginErrorOf, shouldAutoLogin } from '../src/utils/session';
-import type { DocServiceStatus, DocUpload, Me } from '../src/types/api';
+import type {
+  DocHistoryPoint,
+  DocReviewItem,
+  DocServiceStatus,
+  DocStatus,
+  DocUpload,
+  Me,
+  Unattributed,
+} from '../src/types/api';
 
 let failures = 0;
 function test(name: string, body: () => void): void {
@@ -183,7 +206,10 @@ const status = (over: Partial<DocServiceStatus> = {}): DocServiceStatus => ({
   unverified: 0,
   current: 10,
   orphan_notes: 0,
-  coverage_pct: 100,
+  pending_analysis: 0,
+  documented_pct: 100,
+  current_pct: 100,
+  unattributed: { status: 'unknown', reason: 'no_head', message: '' },
   ...over,
 });
 test('lo que pide atención suma sin nota, desfasadas y huérfanas', () => {
@@ -192,10 +218,154 @@ test('lo que pide atención suma sin nota, desfasadas y huérfanas', () => {
 });
 test('el tono de cobertura: lo desfasado pesa más que lo no documentado', () => {
   assert.equal(coverageTone(status()), 'ok');
-  assert.equal(coverageTone(status({ pending: 1, coverage_pct: 90 })), 'warn');
+  assert.equal(coverageTone(status({ pending: 1, documented_pct: 90 })), 'warn');
   assert.equal(coverageTone(status({ unverified: 4 })), 'warn');
   assert.equal(coverageTone(status({ stale: 1 })), 'bad');
-  assert.equal(coverageTone(status({ coverage_pct: 40, pending: 6 })), 'bad');
+  assert.equal(coverageTone(status({ documented_pct: 40, pending: 6 })), 'bad');
+});
+
+console.log('avance (fase 8)');
+const point = (date: string, documented_pct: number, current_pct: number): DocHistoryPoint => ({
+  service: 'billing',
+  environment: 'dev',
+  date,
+  total: 10,
+  documented: 5,
+  current: 2,
+  pending_analysis: 1,
+  unverified: 2,
+  undocumented: 5,
+  documented_pct,
+  current_pct,
+});
+test('el porcentaje se lee sin decimales de más y sin inventar nada', () => {
+  assert.equal(formatPct(42.5), '42.5%');
+  assert.equal(formatPct(100), '100%');
+  assert.equal(formatPct(33.333), '33.3%');
+  assert.equal(formatPct(0), '0%');
+  assert.equal(formatPct(Number.NaN), '—');
+});
+test('la tendencia compara el primer y el último día; con menos de dos no hay tendencia', () => {
+  const days = [point('2026-11-25', 40, 10), point('2026-11-26', 50, 12), point('2026-11-27', 55.5, 30)];
+  assert.equal(trendDelta(days, 'documented_pct'), 15.5);
+  assert.equal(trendDelta(days, 'current_pct'), 20);
+  assert.equal(trendDelta([days[0]], 'documented_pct'), null);
+  assert.equal(trendDelta([], 'current_pct'), null);
+});
+test('la diferencia lleva signo explícito', () => {
+  assert.equal(formatDelta(3.5), '+3.5 pts');
+  assert.equal(formatDelta(-2), '−2 pts');
+  assert.equal(formatDelta(0), '0 pts');
+  assert.equal(formatDelta(null), '—');
+});
+test('la línea de la tendencia usa siempre la escala 0–100', () => {
+  const days = [point('a', 0, 0), point('b', 50, 25), point('c', 100, 100)];
+  assert.equal(sparklinePoints(days, 'documented_pct', 100, 40), '0,40 50,20 100,0');
+  assert.equal(sparklinePoints(days, 'current_pct', 100, 40), '0,40 50,30 100,0');
+  // una subida pequeña no se estira al rango de los datos
+  assert.equal(
+    sparklinePoints([point('a', 50, 0), point('b', 51, 0)], 'documented_pct', 10, 100),
+    '0,50 10,49',
+  );
+});
+test('la línea de un solo día queda al centro y sin días no hay línea', () => {
+  assert.equal(sparklinePoints([point('a', 25, 0)], 'documented_pct', 100, 40), '50,30');
+  assert.equal(sparklinePoints([], 'documented_pct', 100, 40), '');
+});
+test('un porcentaje fuera de rango no se sale del dibujo', () => {
+  assert.equal(
+    sparklinePoints([point('a', 150, 0), point('b', -5, 0)], 'documented_pct', 10, 10),
+    '0,0 10,10',
+  );
+});
+test('confirmar vigente pide una razón de al menos 10 caracteres sin contar espacios de los bordes', () => {
+  assert.equal(isConfirmReasonValid(''), false);
+  assert.equal(isConfirmReasonValid('   corto   '), false);
+  assert.equal(isConfirmReasonValid('1234567890'), true);
+  assert.equal(isConfirmReasonValid('  1234567890  '), true);
+  assert.equal(MIN_CONFIRM_REASON, 10);
+});
+test('las notas por revisar se agrupan por módulo y «sin módulo» queda al final', () => {
+  const item = (slug: string, module: string | null): DocReviewItem => ({
+    slug,
+    module,
+    note_state: 'pending_review',
+  });
+  const groups = groupReviewByModule([
+    item('a', null),
+    item('b', 'pagos'),
+    item('c', 'facturas'),
+    item('d', 'pagos'),
+  ]);
+  assert.deepEqual(
+    groups.map((g) => [g.module, g.items.map((i) => i.slug)]),
+    [['facturas', ['c']], ['pagos', ['b', 'd']], [null, ['a']]],
+  );
+  assert.deepEqual(groupReviewByModule([]), []);
+});
+test('el total de notas suma los cuatro estados', () => {
+  assert.equal(noteTotal({ current: 1, pending_review: 2, unverified: 3, orphan: 4 }), 10);
+});
+test('cambios sin atribuir: desconocido nunca se muestra como cero', () => {
+  const unknown: Unattributed = { status: 'unknown', reason: 'no_reach', message: 'x' };
+  const none: Unattributed = {
+    status: 'known', count: 0, files: [], truncated: false, documented_commit: 'a', head_commit: 'b',
+  };
+  const some: Unattributed = { ...none, count: 3, files: ['a.py', 'b.py', 'c.py'] };
+  assert.equal(unattributedCell(unknown), '?');
+  assert.equal(unattributedCell(none), '0');
+  assert.equal(unattributedCell(some), '3');
+  assert.equal(unattributedTone(unknown), 'unknown');
+  assert.equal(unattributedTone(none), 'ok');
+  assert.equal(unattributedTone(some), 'warn');
+});
+test('cada motivo de «desconocido» tiene su clave i18n', () => {
+  assert.equal(unattributedReasonKey('no_head'), 'DOCS.UNATTR_REASON_NO_HEAD');
+  assert.equal(unattributedReasonKey('no_diff'), 'DOCS.UNATTR_REASON_NO_DIFF');
+  assert.equal(unattributedReasonKey('no_reach'), 'DOCS.UNATTR_REASON_NO_REACH');
+  assert.equal(unattributedReasonKey('outdated'), 'DOCS.UNATTR_REASON_OUTDATED');
+});
+test('el motivo de una nota por revisar: contrato, código o endpoint nuevo (de la nota de módulo)', () => {
+  assert.equal(reviewReasonKey('contract'), 'DOCS.REASON_CONTRACT');
+  assert.equal(reviewReasonKey('code'), 'DOCS.REASON_CODE');
+  // un endpoint nuevo NO es «cambió el código»: antes caía en ese texto por defecto
+  assert.equal(reviewReasonKey('new_endpoint'), 'DOCS.REVIEW_NEW_ENDPOINT');
+});
+test('la nota de módulo se reconoce por su slug', () => {
+  assert.equal(isModuleNoteSlug('billing/facturas--modulo'), true);
+  assert.equal(isModuleNoteSlug('billing/facturas--get-lista'), false);
+  assert.equal(isModuleNoteSlug('billing/modulo'), false);
+});
+test('las notas de un servicio se buscan por su slug', () => {
+  const states = { current: 0, pending_review: 0, unverified: 0, orphan: 0 };
+  const entry = {
+    service: 'billing',
+    modules: [],
+    without_module: 0,
+    without_module_states: states,
+    endpoint_notes: 0,
+    endpoint_note_states: states,
+    modules_total: 0,
+    modules_with_note: 0,
+    modules_without_note: 0,
+    other_notes: {},
+  };
+  const docStatus: DocStatus = { environment: 'dev', services: [], notes: { services: [entry], unserviced: {} } };
+  assert.equal(notesOf(docStatus, 'billing')?.service, 'billing');
+  assert.equal(notesOf(docStatus, 'otro'), undefined);
+  assert.equal(notesOf(null, 'billing'), undefined);
+  assert.equal(notesOf({ environment: 'dev', services: [] }, 'billing'), undefined);
+});
+test('confirmar vigente: quien escribe en el repo sí, quien solo lee no; sin login (hub abierto) sí', () => {
+  const all = ['billing', 'stripe'];
+  const writer: Me = {
+    authenticated: true,
+    services: { billing: ['SERVICE.READ', 'SERVICE.DOCUMENT'], stripe: ['SERVICE.READ'] },
+  };
+  assert.equal(canConfirmService(writer, 'billing', all), true);
+  assert.equal(canConfirmService(writer, 'stripe', all), false);
+  assert.equal(canConfirmService({ authenticated: true, permissions: ['HUB.ADMIN'] }, 'stripe', all), true);
+  assert.equal(canConfirmService(null, 'billing', all), true);
 });
 test('el motivo de desfase tiene su clave i18n y el commit se acorta', () => {
   assert.equal(staleReasonKey('contract'), 'DOCS.REASON_CONTRACT');

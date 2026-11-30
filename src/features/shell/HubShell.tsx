@@ -1,18 +1,24 @@
 /** SMART — arma la pantalla: miga de pan, ruta activa, panel de salud y paleta. */
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs, type Crumb } from '@/components/layout/Breadcrumbs';
+import { TableSkeleton } from '@/components/common/Skeleton';
 import { DocsPage } from '@/features/docs/DocsPage';
 import { EndpointDetailPage } from '@/features/endpoint-detail/EndpointDetailPage';
+import { GuideDetailPage } from '@/features/guides/GuideDetailPage';
+import { GuideRevisionPage } from '@/features/guides/GuideRevisionPage';
 import { HealthPanel } from '@/features/health/HealthPanel';
 import { SearchPalette } from '@/features/search/SearchPalette';
 import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
 import { ServicesPage } from '@/features/services/ServicesPage';
 import { StatesPage } from '@/features/system/StatesPage';
 import { SystemPage } from '@/features/system/SystemPage';
+import { canCreateService } from '@/utils/permissions';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
 import { useHub, useServiceName } from './HubContext';
 import type { Route, ThemeMode } from '@/types/ui';
+
+const TemplatePage = lazy(() => import('@/features/templates/TemplatePage'));
 
 interface HubShellProps {
   route: Route;
@@ -100,20 +106,51 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
     if (props.route.screen === 'docs') return <DocsPage />;
 
-    if (hub.isEnvironmentEmpty) {
+    // Solo en el catálogo: la ficha de un servicio recién creado (sin manifest
+    // todavía) tiene que poder abrirse para emitirle su token.
+    if (hub.isEnvironmentEmpty && props.route.screen === 'services') {
       return (
         <EnvironmentEmpty
           environment={env}
+          canCreate={canCreateService(hub.me)}
+          registered={hub.services.map((service) => service.reg_slug)}
           onBackToProd={() => props.navigate({ ...props.route, env: 'prod' })}
+          onOpenService={openService}
+          onServiceCreated={(slug) => {
+            hub.reload();
+            openService(slug);
+          }}
         />
       );
     }
 
-    if (props.route.screen === 'service' && props.route.slug) {
+    const { screen, slug, guideSlug, revision, templateScope, templateSlug, templateVersion } = props.route;
+    if (slug && (screen === 'templates' || screen === 'template')) {
+      return (
+        <Suspense fallback={<TableSkeleton rows={4} columns="1fr 1fr" />}>
+          <TemplatePage key={`${slug}/${templateScope}/${templateSlug}/${templateVersion}`}
+            service={slug} env={env}
+            template={templateScope && templateSlug
+              ? { scope: templateScope, slug: templateSlug, version: templateVersion } : undefined}
+            onOpenTemplate={(template) => go({ screen: 'template', slug,
+              templateScope: template.scope, templateSlug: template.slug, templateVersion: template.version })} />
+        </Suspense>
+      );
+    }
+    if (slug && guideSlug && screen === 'guideRevision' && revision !== undefined) {
+      return <GuideRevisionPage key={`${slug}/${guideSlug}/${revision}`}
+        service={slug} slug={guideSlug} number={revision} />;
+    }
+    if (slug && guideSlug && screen === 'guide') {
+      return <GuideDetailPage key={`${slug}/${guideSlug}`} service={slug} slug={guideSlug} env={env} />;
+    }
+    if (slug && (screen === 'service' || screen === 'guides')) {
       return (
         <ServiceDetailPage
-          key={props.route.slug}
-          slug={props.route.slug}
+          key={slug}
+          slug={slug}
+          showGuides={screen === 'guides'}
+          onChangeGuidesTab={(show) => go({ screen: show ? 'guides' : 'service', slug })}
           onOpenEndpoint={openEndpoint}
           onOpenService={openService}
         />
@@ -153,6 +190,21 @@ export function HubShell(props: HubShellProps): React.ReactElement {
 
     const slug = props.route.slug;
     list.push({ label: serviceName(slug), onClick: () => openService(slug) });
+
+    const { screen, guideSlug, revision, templateScope, templateSlug, templateVersion } = props.route;
+    if (screen === 'guides' || screen === 'guide' || screen === 'guideRevision') {
+      list.push({ label: t('GUIDES.TITLE'), onClick: () => go({ screen: 'guides', slug }) });
+      if (guideSlug) list.push({ label: guideSlug, onClick: () => go({ screen: 'guide', slug, guideSlug }) });
+      if (screen === 'guideRevision') list.push({ label: t('GUIDES.REVISION', { number: revision }) });
+    }
+    if (screen === 'templates' || screen === 'template') {
+      list.push({ label: t('GUIDES.TITLE'), onClick: () => go({ screen: 'guides', slug }) });
+      list.push({ label: t('TEMPLATES.TITLE'), onClick: () => go({ screen: 'templates', slug }) });
+      if (templateSlug) list.push({
+        label: templateSlug, onClick: () => go({ screen: 'template', slug, templateScope, templateSlug }),
+      });
+      if (templateVersion !== undefined) list.push({ label: t('TEMPLATES.VERSION', { count: templateVersion }) });
+    }
 
     if (props.route.endpointId) {
       const endpointId = props.route.endpointId;

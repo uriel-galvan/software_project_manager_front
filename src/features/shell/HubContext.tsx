@@ -6,6 +6,7 @@
  * cifra apareciera distinta según por dónde entraste.
  */
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { fetchMe } from '@/api/docs.api';
 import { useAsync } from '@/hooks/useAsync';
 import {
   fetchGraph,
@@ -20,6 +21,7 @@ import type {
   Environment,
   GraphPayload,
   HealthPayload,
+  Me,
   ServiceHealth,
   ServiceSummary,
   UnresolvedPayload,
@@ -37,6 +39,7 @@ interface HubBundle {
 
 export interface HubContextValue {
   environment: Environment;
+  me: Me | null;
   windowDays: number;
   setWindowDays: (days: number) => void;
   services: ServiceSummary[];
@@ -76,6 +79,8 @@ export function HubProvider({
   children,
 }: HubProviderProps): React.ReactElement {
   const [windowDays, setWindowDays] = useState<number>(DEFAULT_WINDOW_DAYS);
+
+  const session = useAsync<Me>(fetchMe, []);
 
   const bundle = useAsync<HubBundle>(
     async (signal) => {
@@ -126,6 +131,7 @@ export function HubProvider({
 
     return {
       environment,
+      me: session.error ? null : session.data,
       windowDays,
       setWindowDays,
       services,
@@ -141,11 +147,14 @@ export function HubProvider({
         (bundle.data?.unresolved.hosts.length ?? 0) === 0,
       isLoading: bundle.isLoading,
       error: bundle.error,
-      reload: bundle.reload,
+      reload: () => {
+        bundle.reload();
+        session.reload();
+      },
       openHealthPanel,
       notify,
     };
-  }, [bundle, environment, windowDays, openHealthPanel, notify]);
+  }, [bundle, session, environment, windowDays, openHealthPanel, notify]);
 
   return <HubContext.Provider value={value}>{children}</HubContext.Provider>;
 }

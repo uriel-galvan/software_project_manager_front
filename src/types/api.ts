@@ -16,6 +16,8 @@ export interface AscendError {
   message?: string;
   detail?: string;
   code?: string;
+  /** Motivos con estructura (guías y plantillas): textos o `{ruta, mensaje}`. */
+  errors?: unknown[];
 }
 
 export type AscendEnvelope<T> = AscendSuccess<T> | AscendError;
@@ -55,6 +57,8 @@ export interface ServiceSummary {
   reg_description: string;
   reg_owner_team: string;
   reg_repo_url: string;
+  /** Campos de la ficha editados a mano: el manifest ya no los pisa. */
+  reg_locked_fields: ServiceCardField[];
   endpoint_count: number;
   reg_created_at: string;
   reg_updated_at: string;
@@ -63,6 +67,54 @@ export interface ServiceSummary {
 /** `RegMstrDetailSerializer` — `/services/apis/services/{slug}/` */
 export interface ServiceDetail extends ServiceSummary {
   hosts: HostAlias[];
+}
+
+/* ── administración ───────────────────────────────────────── */
+
+/** Campos de la ficha que también escribe el manifest (`CARD_FIELDS`). */
+export type ServiceCardField =
+  | 'reg_name'
+  | 'reg_description'
+  | 'reg_owner_team'
+  | 'reg_repo_url';
+
+export type ServiceCardInput = Partial<Record<ServiceCardField, string>>;
+
+/** `RegMstrWriteSerializer` en alta: el slug solo se fija aquí. */
+export interface ServiceCreateInput extends ServiceCardInput {
+  reg_slug: string;
+}
+
+/** `HostWriteSerializer` */
+export interface HostInput {
+  service?: string;
+  regd1_environment?: string;
+  regd1_host?: string;
+  regd1_isexternal?: boolean;
+}
+
+/** `Regd4TokenSerializer` — nunca trae el secreto. */
+export interface ServiceToken {
+  regd4_index: number;
+  service: string;
+  regd4_environment: string;
+  regd4_label: string;
+  regd4_created_at: string;
+  regd4_last_used_at: string | null;
+  regd4_revoked_at: string | null;
+  is_active: boolean;
+  /** `false` en tokens emitidos antes de guardar el secreto cifrado. */
+  is_recoverable: boolean;
+}
+
+/** `Regd4TokenSecretSerializer` — lo devuelven emitir, rotar y revelar. */
+export interface ServiceTokenSecret extends ServiceToken {
+  token: string;
+}
+
+export interface TokenUpdateInput {
+  environment?: string;
+  label?: string;
 }
 
 /** `Regd3EndpointSerializer` */
@@ -343,16 +395,90 @@ export type DocStatusKind = 'missing' | 'current' | 'stale' | 'unverified';
 /** Por qué una nota quedó desfasada: cambió el contrato y/o el código. */
 export type StaleReason = 'contract' | 'code';
 
+/** Por qué el contador de cambios sin atribuir no trae un número (nunca es un cero inventado). */
+export type UnattributedReason = 'no_head' | 'no_diff' | 'no_reach' | 'outdated';
+
+/** Archivos `.py` cambiados desde lo documentado que ningún endpoint alcanza. */
+export type Unattributed =
+  | {
+      status: 'known';
+      count: number;
+      /** Una muestra (los primeros 50); `count` es el total. */
+      files: string[];
+      truncated: boolean;
+      documented_commit: string;
+      head_commit: string;
+    }
+  | { status: 'unknown'; reason: UnattributedReason; message: string };
+
 export interface DocServiceStatus {
   service: string;
+  /** Endpoints vigentes del servicio. */
   total: number;
+  /** Con nota, valga o no. */
   documented: number;
+  /** Sin nota (sin documentar). */
   pending: number;
+  /** Con nota cuyo contrato o código cambió: `pending_analysis` y `stale` son lo mismo. */
   stale: number;
   unverified: number;
+  /** Con nota que se pudo comprobar y sigue al día. */
   current: number;
   orphan_notes: number;
-  coverage_pct: number;
+  pending_analysis: number;
+  documented_pct: number;
+  current_pct: number;
+  unattributed: Unattributed;
+}
+
+/** Estado de una nota de endpoint vigente. */
+export type NoteState = 'current' | 'pending_review' | 'unverified' | 'orphan';
+export type NoteStates = Record<NoteState, number>;
+
+export interface DocModuleRow {
+  key: string;
+  name: string;
+  endpoint_notes: number;
+  states: NoteStates;
+  /** Slug de su nota de módulo; `null` si aún no tiene (obligatoria, pero no bloquea nada). */
+  module_note: string | null;
+  module_note_state: NoteState | null;
+}
+
+/** Una nota pendiente de revisión, con los endpoints que la vuelven pendiente. */
+export interface DocReviewItem {
+  slug: string;
+  /** Clave del módulo, o `null` si la nota no tiene módulo. */
+  module: string | null;
+  note_state: NoteState;
+  pending_endpoints?: {
+    id: number;
+    method: string;
+    path: string;
+    reasons: StaleReason[] | string[];
+    changed_functions: string[];
+  }[];
+}
+
+export interface DocNotesService {
+  service: string;
+  modules: DocModuleRow[];
+  without_module: number;
+  without_module_states: NoteStates;
+  endpoint_notes: number;
+  endpoint_note_states: NoteStates;
+  modules_total: number;
+  modules_with_note: number;
+  modules_without_note: number;
+  other_notes: Record<string, number>;
+  /** Solo con `?service=`. */
+  to_review?: DocReviewItem[];
+  to_review_total?: number;
+}
+
+export interface DocNotes {
+  services: DocNotesService[];
+  unserviced: Record<string, number>;
 }
 
 export interface DocStatusRow {
@@ -371,7 +497,46 @@ export interface DocStatusRow {
 export interface DocStatus {
   environment: string;
   services: DocServiceStatus[];
+  /** Las notas por módulo y por estado (qué notas pueden estar viejas). */
+  notes?: DocNotes;
   pending?: DocStatusRow[];
   stale?: DocStatusRow[];
   orphan_notes?: string[];
+}
+
+/** Un día de la tendencia (`GET /services/apis/doc-status/history/`). */
+export interface DocHistoryPoint {
+  service: string;
+  environment: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
+  total: number;
+  documented: number;
+  current: number;
+  pending_analysis: number;
+  unverified: number;
+  undocumented: number;
+  documented_pct: number;
+  current_pct: number;
+}
+
+export interface DocHistory {
+  service: string;
+  environment: string;
+  days: number;
+  points: DocHistoryPoint[];
+}
+
+/** `POST /services/apis/doc-status/confirm/`. */
+export interface DocConfirmResult {
+  service: string;
+  slug: string;
+  state_before: NoteState;
+  state: NoteState | null;
+  confirmed_endpoints: { id: number; method: string; path: string }[];
+  confirmed_by: string;
+  confirmed_at: string;
+  commit: string;
+  text_changed: false;
+  warning?: string;
 }
