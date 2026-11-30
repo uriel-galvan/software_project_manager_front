@@ -1,0 +1,11 @@
+{
+  "namespace": "RegistryHub",
+  "source": "software-manager-front@0.1.0",
+  "shape": "package",
+  "provider": null,
+  "componentCount": 15,
+  "skippedStoryIds": [],
+  "runtimeFontPrefixes": [
+    "Geneva"
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "global": "RegistryHub",
+  "pkg": "software-manager-front",
+  "pkgDir": "C:\\Users\\uriel.hernandez\\Documents\\codigo\\Repasos\\software_manager_front",
+  "extraEntries": [],
+  "exported": [],
+  "storybookStatic": null,
+  "keyRecipe": 7,
+  "cfgSliceGlobal": "a139d95ad8ab0a8ba08b44a258c54602e36090304087f48fe923c61aa5a8ae08",
+  "components": [
+    {
+      "name": "Breadcrumbs",
+      "group": "layout",
+      "srcSha": null,
+      "sourceKey": "9cfbed0511538e34",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "CallVolume",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "d004be4ac7d7fb65",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "EmptyState",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "b22d97fef481b651",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "ErrorState",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "de313fb194cf5073",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "HealthDot",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "19ac61849537c5de",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "Icon",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "d8725b6e9271e754",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "MethodBadge",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "e3c56f50c2e5d2b2",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "Modal",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "9b478948d8ec9611",
+      "cfgSlice": "642a02fd107fea3e228b5097b8ed532471090f772afd3546ff7cb8f31c69ed15",
+      "stories": []
+    },
+    {
+      "name": "Segmented",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "5c0a7725567b6375",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "ServiceRef",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "91c656f4d7f5189d",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "Skeleton",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "baa53bf8aa4512df",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "Snackbar",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "2549e03d9f9862d2",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "SortableHeader",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "b3a583a201eb5d6e",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "TableSkeleton",
+      "group": "common",
+      "srcSha": null,
+      "sourceKey": "4966ca5b05f7949a",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    },
+    {
+      "name": "TopBar",
+      "group": "layout",
+      "srcSha": null,
+      "sourceKey": "2f95e8fb0d0bb5be",
+      "cfgSlice": "5ff899b099eb6923833804cda955efdd69101524bec86f67dac5537cd81802e8",
+      "stories": []
+    }
+  ]
+}

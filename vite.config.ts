@@ -26,6 +26,9 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5174,
+      // Escucha en todas las interfaces: el login con GitHub vuelve a la IP del hub
+      // (HUB_FRONT_URL) y la web debe abrirse por esa misma IP para compartir la cookie de sesión.
+      host: true,
       proxy: {
         '/services/apis': { target, changeOrigin: true },
         '/healthz': { target, changeOrigin: true },

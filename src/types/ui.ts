@@ -80,6 +80,8 @@ export type ScreenName =
   | 'endpointDeps'
   | 'guides'
   | 'globalGuides'
+  | 'notes'
+  | 'note'
   | 'guide'
   | 'guideRevision'
   | 'templates'
@@ -97,6 +99,8 @@ export interface Route {
   guideSlug?: string;
   /** Número de revisión de una guía. */
   revision?: number;
+  /** Slug completo de una nota (`servicio/archivo`, lleva `/`). */
+  noteSlug?: string;
   templateScope?: TemplateScope;
   templateSlug?: string;
   templateVersion?: number;
