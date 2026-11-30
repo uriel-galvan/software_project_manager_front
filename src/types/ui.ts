@@ -79,6 +79,7 @@ export type ScreenName =
   | 'endpoint'
   | 'endpointDeps'
   | 'guides'
+  | 'globalGuides'
   | 'guide'
   | 'guideRevision'
   | 'templates'

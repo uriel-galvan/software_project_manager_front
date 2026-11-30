@@ -10,6 +10,7 @@ import type {
   FrontendInput,
   GuideDetail,
   GuideFilters,
+  GuideListPayload,
   GuideSearchHit,
   GuideSummary,
   RevisionDetail,
@@ -29,12 +30,12 @@ export async function fetchGuides(
   filters: GuideFilters = {},
   signal?: AbortSignal,
 ): Promise<Array<GuideSummary | GuideSearchHit>> {
-  const payload = await apiGet<{ guides: Array<GuideSummary | GuideSearchHit> }>(
-    '/guides/',
-    { ...filters },
-    signal,
-  );
+  const payload = await fetchGuidePage(filters, signal);
   return payload.guides;
+}
+
+export function fetchGuidePage(filters: GuideFilters, signal?: AbortSignal): Promise<GuideListPayload> {
+  return apiGet<GuideListPayload>('/guides/', { ...filters }, signal);
 }
 
 export function fetchGuide(id: number, signal?: AbortSignal): Promise<GuideDetail> {

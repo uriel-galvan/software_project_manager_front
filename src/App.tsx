@@ -38,7 +38,7 @@ export default function App(): React.ReactElement {
     const onKeyDown = (event: KeyboardEvent): void => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setIsSearchOpen(true);
+        if (!document.querySelector('[aria-modal="true"]')) setIsSearchOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);

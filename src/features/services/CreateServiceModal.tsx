@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createService } from '@/api/registry.api';
 import { Modal } from '@/components/common/Modal';
@@ -16,6 +16,7 @@ export function CreateServiceModal({
   onCreated,
 }: CreateServiceModalProps): React.ReactElement {
   const { t } = useTranslation();
+  const slugInput = useRef<HTMLInputElement>(null);
   const mutation = useAdminMutation();
   const [slug, setSlug] = useState<string>('');
   const [name, setName] = useState<string>('');
@@ -41,6 +42,7 @@ export function CreateServiceModal({
   return (
     <Modal
       size="sm"
+      initialFocusRef={slugInput}
       onClose={onClose}
       header={<h4>{t('ADMIN.NEW_SERVICE_TITLE')}</h4>}
       footer={
@@ -78,7 +80,7 @@ export function CreateServiceModal({
         <Field label={t('ADMIN.FIELD_SLUG')} hint={t('ADMIN.SLUG_HINT')}>
           <input
             className="cp-input cp-code"
-            autoFocus
+            ref={slugInput}
             placeholder={t('ADMIN.SLUG_PLACEHOLDER')}
             pattern="[a-zA-Z0-9_\-]+"
             value={slug}

@@ -3,6 +3,8 @@
  * Espejan `apis/guides/presenters.py` y `apis/guides/serializers.py` del hub.
  */
 
+import type { Environment } from './api';
+
 export type GuideStatus = 'draft' | 'published' | 'obsolete';
 
 /** `current` y `pending_review` solo aplican a una guía publicada; el resto repite `GuideStatus`. */
@@ -232,6 +234,7 @@ export interface FrontendCard {
 // --- Envíos y filtros ---------------------------------------------------------------------------
 
 export interface GuideFilters {
+  environment?: Environment;
   service?: string;
   slug?: string;
   status?: GuideStatus;
@@ -240,6 +243,12 @@ export interface GuideFilters {
   /** Objeto JSON ya serializado, p. ej. `{"rol":"facturista"}`. */
   metadata?: string;
   limit?: number;
+  offset?: number;
+}
+
+export interface GuideListPayload {
+  guides: Array<GuideSummary | GuideSearchHit>;
+  next_offset?: number | null;
 }
 
 export interface TemplateInput {

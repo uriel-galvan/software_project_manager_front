@@ -22,12 +22,18 @@ function initialLanguage(): Language {
   return navigator.language.startsWith('en') ? 'en' : 'es';
 }
 
+const language = initialLanguage();
+document.documentElement.lang = language;
+i18n.on('languageChanged', (nextLanguage) => {
+  document.documentElement.lang = nextLanguage;
+});
+
 void i18n.use(initReactI18next).init({
   resources: {
     es: { translation: es },
     en: { translation: en },
   },
-  lng: initialLanguage(),
+  lng: language,
   fallbackLng: 'es',
   interpolation: { escapeValue: false },
 });

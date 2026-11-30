@@ -8,10 +8,11 @@ export interface Crumb {
 
 interface BreadcrumbsProps {
   crumbs: Crumb[];
-  activeTab: 'states' | 'system' | 'docs' | null;
+  activeTab: 'states' | 'system' | 'docs' | 'globalGuides' | null;
   onGoStates: () => void;
   onGoSystem: () => void;
   onGoDocs: () => void;
+  onGoGuides: () => void;
 }
 
 export function Breadcrumbs(props: BreadcrumbsProps): React.ReactElement {
@@ -75,6 +76,14 @@ export function Breadcrumbs(props: BreadcrumbsProps): React.ReactElement {
       })}
 
       <div style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--cp-sp-1)' }}>
+        <button
+          type="button"
+          style={tabStyle(props.activeTab === 'globalGuides')}
+          aria-current={props.activeTab === 'globalGuides' ? 'page' : undefined}
+          onClick={props.onGoGuides}
+        >
+          {t('GUIDES.TITLE')}
+        </button>
         <button
           type="button"
           style={tabStyle(props.activeTab === 'docs')}

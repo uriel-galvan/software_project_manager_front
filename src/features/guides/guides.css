@@ -164,3 +164,9 @@
 .guide-missing-captures {
   overflow-wrap: anywhere;
 }
+.guide-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--cp-sp-3);
+}

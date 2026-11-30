@@ -257,4 +257,11 @@ input, select, button, textarea { font-family: var(--cp-ff); }
 .cp-modal--sm { width: 400px; }
 .cp-modal--md { width: 500px; }
 .cp-modal--lg { width: 800px; }
+.cp-modal-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-sp-3);
+  flex: 1;
+  min-width: 0;
+}
 .cp-modal-body { overflow-y: auto; padding: var(--cp-sp-4) var(--cp-sp-5); }

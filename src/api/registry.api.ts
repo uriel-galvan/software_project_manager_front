@@ -111,8 +111,9 @@ export function fetchSearch(
   environment: Environment,
   limit: number,
   signal?: AbortSignal,
+  service?: string,
 ): Promise<SearchPayload> {
-  return apiGet<SearchPayload>('/search/', { q: query, environment, limit }, signal);
+  return apiGet<SearchPayload>('/search/', { q: query, environment, limit, service }, signal);
 }
 
 /* ── administración ───────────────────────────────────────── */

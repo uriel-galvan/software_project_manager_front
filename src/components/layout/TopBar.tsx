@@ -105,7 +105,7 @@ export function TopBar(props: TopBarProps): React.ReactElement {
         style={{ flex: '0 0 auto' }}
       >
         <Icon name="search" size={15} />
-        {t('COMMON.SEARCH_ENDPOINTS')}
+        {t('SEARCH.TITLE')}
         <span
           className="cp-code"
           style={{
