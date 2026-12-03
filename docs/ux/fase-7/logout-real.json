@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-03T19:24:33.322Z",
+  "scope": "Cierre real de la sesión creada para validar; no incluye cookies, credenciales ni URL con id_token_hint.",
+  "passed": 1,
+  "failed": 1,
+  "results": [
+    {
+      "name": "L01 Logout real devuelve cierre de sesión del proveedor",
+      "status": "passed"
+    },
+    {
+      "name": "Cierre de sesión real",
+      "status": "failed",
+      "error": "Keycloak no regresó al frontend; revisar post_logout_redirect_uri",
+      "providerPage": {
+        "title": "Sign in to Grupo Serviacero",
+        "headings": [
+          "        We are sorry...\n"
+        ],
+        "buttons": []
+      }
+    }
+  ]
+}

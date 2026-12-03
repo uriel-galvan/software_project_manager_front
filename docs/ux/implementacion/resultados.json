@@ -1,0 +1,221 @@
+{
+  "generatedAt": "2026-12-03T19:02:20.870Z",
+  "scope": "Frontend real, API interceptada con fixtures; ninguna escritura al backend real.",
+  "passed": 53,
+  "failed": 0,
+  "errors": [],
+  "results": [
+    {
+      "name": "N01 Catálogo → servicio → endpoint y contrato, con enlaces anteriores",
+      "status": "passed"
+    },
+    {
+      "name": "N02 Regresión: filtros de catálogo y orden sobreviven a Atrás",
+      "status": "passed"
+    },
+    {
+      "name": "N03 Módulos separado de endpoints, notas desconocidas siguen disponibles",
+      "status": "passed"
+    },
+    {
+      "name": "N04 Manuales → lectura; plantillas y versiones en su propia área",
+      "status": "passed"
+    },
+    {
+      "name": "N05 Perfil de consulta no ofrece administración ni edición de plantillas",
+      "status": "passed"
+    },
+    {
+      "name": "N06 Error de métricas no se presenta como cero y ofrece reintento",
+      "status": "passed"
+    },
+    {
+      "name": "N07 Error de consumidores no bloquea documentación ni contrato",
+      "status": "passed"
+    },
+    {
+      "name": "N08 Detalle documentado sin resumen no se etiqueta como faltante",
+      "status": "passed"
+    },
+    {
+      "name": "N09 Carga, error y reintento de notas",
+      "status": "passed"
+    },
+    {
+      "name": "N10 Catálogo vacío no muestra resultados ficticios",
+      "status": "passed"
+    },
+    {
+      "name": "N11 Regresión: salir de dependencias abre directamente Contrato",
+      "status": "passed"
+    },
+    {
+      "name": "N12 Manuales conserva búsqueda y filtros al volver del detalle",
+      "status": "passed"
+    },
+    {
+      "name": "N13 Reintentar métricas recupera datos tras error",
+      "status": "passed"
+    },
+    {
+      "name": "N14 Catálogo sin resumen permite consultar documentación completa",
+      "status": "passed"
+    },
+    {
+      "name": "F01 Destino de ZIP sincronizado con selector global",
+      "status": "passed"
+    },
+    {
+      "name": "F02 Cambio de entorno con archivo pendiente: cancelar conserva y aceptar limpia",
+      "status": "passed"
+    },
+    {
+      "name": "F03 ZIP inválido visible y envío deshabilitado, sin escrituras",
+      "status": "passed"
+    },
+    {
+      "name": "F04 Cambiar sección documental conserva archivo pendiente",
+      "status": "passed"
+    },
+    {
+      "name": "F05 Modal protege borrador por Escape y devuelve foco",
+      "status": "passed"
+    },
+    {
+      "name": "F06 Error de creación permanece en formulario sin perder valores",
+      "status": "passed"
+    },
+    {
+      "name": "F07 Administración protege datos pendientes al cambiar de pestaña",
+      "status": "passed"
+    },
+    {
+      "name": "F08 Plantilla inválida explica error y protege borrador",
+      "status": "passed"
+    },
+    {
+      "name": "F09 ZIP: envío y seguimiento hasta completarse, con destino y modo originales",
+      "status": "passed"
+    },
+    {
+      "name": "F10 Fallo al entregar ZIP conserva archivo para reintentar",
+      "status": "passed"
+    },
+    {
+      "name": "A01 Búsqueda: Escape con texto y restauración del foco",
+      "status": "passed"
+    },
+    {
+      "name": "A02 Menú móvil mantiene acceso a Módulos",
+      "status": "passed"
+    },
+    {
+      "name": "A03 Inglés y tema oscuro conservan navegación",
+      "status": "passed"
+    },
+    {
+      "name": "A05 Regresión: fuente de iconos no disponible no desborda la página",
+      "status": "passed"
+    },
+    {
+      "name": "A06 Foco de teclado permanece dentro del modal",
+      "status": "passed"
+    },
+    {
+      "name": "A07 Selector de ZIP cabe dentro de su tarjeta en móvil",
+      "status": "passed"
+    },
+    {
+      "name": "A08 Módulos conserva indicador activo al seleccionar servicio",
+      "status": "passed"
+    },
+    {
+      "name": "V servicios 390px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V servicio 390px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V modulos 390px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V manuales 390px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V plantillas 390px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V gestion 390px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V endpoint 390px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V servicios 768px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V servicio 768px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V modulos 768px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V manuales 768px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V plantillas 768px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V gestion 768px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V endpoint 768px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V servicios 1440px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V servicio 1440px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V modulos 1440px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V manuales 1440px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V plantillas 1440px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V gestion 1440px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "V endpoint 1440px sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "A04 Sin excepciones JavaScript en recorridos",
+      "status": "passed"
+    }
+  ]
+}

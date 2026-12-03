@@ -1,0 +1,14 @@
+{
+  "note": "Archivos con cambios locales previos; conservar su funcionalidad.",
+  "hashes": {
+    "src/features/docs/WriterFormModal.tsx": "94cf3b43a19be3647558d327f925b97426f6dd91621f1d712cf857d773c9bbe4",
+    "src/features/docs/WritersCard.tsx": "9881163a863018253661b21343ba74be0c93cf5e856105e42f3fec48ce451e89",
+    "src/features/guides/guides.css": "03f7ab97ec5fc2fd8a93e24f952e989a6bca0d11edfe0e4ae3129c0a124cd4ee",
+    "src/features/service-detail/ServiceDetailPage.tsx": "fc6bf92b22ee047fa2c88e9137cdc98a13cc52fe8ce1da16605cd4e7df474a28",
+    "src/features/service-detail/ServiceHeader.tsx": "519e021ae13bb84f3d5cad4996339b27415f7c3c2e7a40aa16e0570df0872a16",
+    "src/features/shell/HubShell.tsx": "9d10ac5e44886f4b4c2185a6c4ac864269f6228d63a859fd8e697055b4f22fc7",
+    "src/i18n/locales/en.json": "995cbb719aa7963726ac73ed0476bf4e8281838b8c46b4e3a13224a4326908b4",
+    "src/i18n/locales/es.json": "a76ffed563db8816e8947c4921ab73e8101ea5fa95aa7b5ecaab6af8d1570a1f",
+    "src/types/api.ts": "065aed9a66eaf2e7525cd0c16cf72f9ffceadffa4bfc95f71aeb0d5c0895bc69"
+  }
+}

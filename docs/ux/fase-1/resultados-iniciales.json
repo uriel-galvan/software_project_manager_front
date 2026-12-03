@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-12-01T22:08:30.032Z",
+  "scope": "Prototipo aislado de fase 1; no valida el frontend de producción ni sus APIs.",
+  "passed": 16,
+  "failed": 12,
+  "results": [
+    {
+      "name": "F1-01 Encontrar API desde catálogo y consultar consumidores",
+      "status": "passed"
+    },
+    {
+      "name": "F1-02 Regresión: Atrás conserva búsqueda, equipo y ordenación",
+      "status": "failed",
+      "error": "locator.selectOption: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Equipo', { exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "F1-03 Enlace compartido reproduce filtro y pestaña",
+      "status": "passed"
+    },
+    {
+      "name": "F1-04 Buscar API desde diálogo, Escape y devolver foco",
+      "status": "failed",
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n"
+    },
+    {
+      "name": "F1-05 Encontrar conocimiento y leer antes de gestionar",
+      "status": "failed",
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('navigation', { name: 'Principal', exact: true }).getByRole('link', { name: 'Conocimiento' })\u001b[22m\n\u001b[2m    - locator resolved to <a data-route=\"knowledge\" href=\"#view=knowledge&env=dev\">Conocimiento</a>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    9 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+    },
+    {
+      "name": "F1-06 Regresión: entorno global y destino ZIP coinciden",
+      "status": "failed",
+      "error": "locator.selectOption: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Servicio', { exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "F1-07 ZIP inválido muestra error persistente y permite corregir",
+      "status": "failed",
+      "error": "locator.selectOption: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Servicio', { exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "F1-08 Administrar servicio y confirmar resultado simulado",
+      "status": "failed",
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('link', { name: 'Administrar servicio' })\u001b[22m\n\u001b[2m    - locator resolved to <a class=\"button\" href=\"#view=admin&env=dev\">Administrar servicio</a>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    9 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+    },
+    {
+      "name": "F1-09 Consulta no ofrece administración ni envío",
+      "status": "failed",
+      "error": "locator.selectOption: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Perfil', { exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "F1-10 Estados carga, vacío, error y permiso tienen salida",
+      "status": "failed",
+      "error": "locator.selectOption: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Vista', { exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "F1-11 Pestañas iniciales anuncian la sección activa",
+      "status": "failed",
+      "error": "locator.innerText: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.section-nav [aria-current=\"page\"]')\u001b[22m\n"
+    },
+    {
+      "name": "F1-12 Identidad del servicio seleccionado",
+      "status": "failed",
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('link', { name: 'Registry Hub', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <a class=\"\" href=\"#view=service&env=dev&q=Registry&team=&sort=name\">Registry Hub</a>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    9 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+    },
+    {
+      "name": "F1-13 Etiquetas, landmarks y salto al contenido",
+      "status": "failed",
+      "error": "Expected values to be strictly equal:\n\nfalse !== true\n"
+    },
+    {
+      "name": "F1-14 Contraste de tokens de texto en claro y oscuro",
+      "status": "failed",
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Tema oscuro' })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" id=\"theme-button\" aria-pressed=\"false\">Tema oscuro</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    9 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+    },
+    {
+      "name": "F1-layout services 390px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 390px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 390px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout docs 390px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout services 768px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 768px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 768px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout docs 768px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout services 1440px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 1440px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 1440px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout docs 1440px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-15 Texto ampliado al 200% sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "F1-16 Sin errores JavaScript ni llamadas de red externas",
+      "status": "passed"
+    }
+  ]
+}

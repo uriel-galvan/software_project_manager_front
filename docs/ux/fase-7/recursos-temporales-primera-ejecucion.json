@@ -1,0 +1,94 @@
+{
+  "prefix": "uxv-1203-78a5e8",
+  "service": "helpdesk",
+  "baseline": {
+    "prefix": "uxv-1203-78a5e8",
+    "service": "helpdesk",
+    "snapshot": {
+      "service": {
+        "count": 1,
+        "sha256": "979a87a1ea7f8cd40b685ef6b2f8cb1d9c9b48149544a02ac9d7d08de68846b0"
+      },
+      "endpoints": {
+        "count": 215,
+        "sha256": "3e76e03c0ac95275b758d6cfc4a1f03b2faf5e08faa4c2a92e65ac08e546c751"
+      },
+      "hosts": {
+        "count": 2,
+        "sha256": "263b981068570798c0b6bb07085b4e3ce6cd03276a14379a81dced7bf6345591"
+      },
+      "tokens": {
+        "count": 1,
+        "sha256": "b8b839a34dcab76105be6495c0d9d9bc5db6c356cf1f39f6b9e234b65d18468a"
+      },
+      "notes": {
+        "count": 7,
+        "sha256": "cbd6902618327de7a6ad114cf0b837f64a547ba38f3cb2f61ed7bd66b820d7c5"
+      },
+      "uploads": {
+        "count": 5,
+        "sha256": "3ce791de20c1e0aee82ef8c1cb8cb8074fba08fa95f3a23d7bd2a2eeb42a3b0a"
+      },
+      "templates": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "guides": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "cleanup": {
+    "prefix": "uxv-1203-78a5e8",
+    "deleted": {
+      "guides": 1,
+      "templates": 1,
+      "notes": 0,
+      "uploads": 0,
+      "tokens": 0
+    },
+    "remaining": {
+      "guides": 0,
+      "templates": 0,
+      "notes": 0,
+      "uploads": 0,
+      "tokens": 0
+    },
+    "snapshot": {
+      "service": {
+        "count": 1,
+        "sha256": "979a87a1ea7f8cd40b685ef6b2f8cb1d9c9b48149544a02ac9d7d08de68846b0"
+      },
+      "endpoints": {
+        "count": 215,
+        "sha256": "3e76e03c0ac95275b758d6cfc4a1f03b2faf5e08faa4c2a92e65ac08e546c751"
+      },
+      "hosts": {
+        "count": 2,
+        "sha256": "263b981068570798c0b6bb07085b4e3ce6cd03276a14379a81dced7bf6345591"
+      },
+      "tokens": {
+        "count": 1,
+        "sha256": "b8b839a34dcab76105be6495c0d9d9bc5db6c356cf1f39f6b9e234b65d18468a"
+      },
+      "notes": {
+        "count": 7,
+        "sha256": "cbd6902618327de7a6ad114cf0b837f64a547ba38f3cb2f61ed7bd66b820d7c5"
+      },
+      "uploads": {
+        "count": 5,
+        "sha256": "3ce791de20c1e0aee82ef8c1cb8cb8074fba08fa95f3a23d7bd2a2eeb42a3b0a"
+      },
+      "templates": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "guides": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "cleanupPending": false
+}

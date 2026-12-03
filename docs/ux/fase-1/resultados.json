@@ -1,0 +1,180 @@
+{
+  "generatedAt": "2026-12-01T22:29:16.883Z",
+  "scope": "Prototipo ASCEND de fase 1; no valida APIs, autenticación ni el frontend de producción.",
+  "passed": 43,
+  "failed": 0,
+  "results": [
+    {
+      "name": "F1-01 Encontrar API y consultar consumidores",
+      "status": "passed"
+    },
+    {
+      "name": "F1-02 Regresión: Atrás conserva búsqueda, equipo y orden",
+      "status": "passed"
+    },
+    {
+      "name": "F1-03 Enlace compartido restaura filtro y contrato",
+      "status": "passed"
+    },
+    {
+      "name": "F1-04 Regresión: Escape cierra búsqueda con texto y devuelve foco",
+      "status": "passed"
+    },
+    {
+      "name": "F1-05 Regresión: técnica separa módulos, notas y endpoints de manuales",
+      "status": "passed"
+    },
+    {
+      "name": "F1-06 Manuales y plantillas tienen recorrido independiente",
+      "status": "passed"
+    },
+    {
+      "name": "F1-07 Regresión: destino ZIP sigue entorno global",
+      "status": "passed"
+    },
+    {
+      "name": "F1-08 ZIP inválido muestra error y permite corregir",
+      "status": "passed"
+    },
+    {
+      "name": "F1-09 Acceso simulado usa permisos existentes; consulta no administra",
+      "status": "passed"
+    },
+    {
+      "name": "F1-10 Administrar servicio con resultado simulado",
+      "status": "passed"
+    },
+    {
+      "name": "F1-11 Estados carga, vacío, error y permiso",
+      "status": "passed"
+    },
+    {
+      "name": "F1-12 Regresión: identidad de cada servicio al seleccionarlo",
+      "status": "passed"
+    },
+    {
+      "name": "F1-13 Etiquetas, landmarks y salto al contenido",
+      "status": "passed"
+    },
+    {
+      "name": "F1-14 Regresión: idioma inglés en navegación y formularios",
+      "status": "passed"
+    },
+    {
+      "name": "F1-15 Estándares: claves ES/EN equivalentes y sin hex en componentes",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout services 390px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 390px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 390px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout technical 390px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout manuals 390px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout templates 390px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout manage 390px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout services 768px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 768px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 768px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout technical 768px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout manuals 768px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout templates 768px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout manage 768px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout services 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout technical 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout manuals 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout templates 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout manage 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "F1-16 Menú móvil accesible y navegación a módulos",
+      "status": "passed"
+    },
+    {
+      "name": "F1-17 Texto al 200% sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "F1-18 Modo oscuro y texto legible con tokens existentes",
+      "status": "passed"
+    },
+    {
+      "name": "F1-20 Regresión visual: texto de controles del header tiene contraste",
+      "status": "passed"
+    },
+    {
+      "name": "F1-21 Regresión: manuales y plantillas anuncian pestaña activa",
+      "status": "passed"
+    },
+    {
+      "name": "F1-22 Cambio de entorno respeta entrega pendiente y permite descartar",
+      "status": "passed"
+    },
+    {
+      "name": "F1-19 Sin errores JavaScript ni escrituras o llamadas API",
+      "status": "passed"
+    }
+  ]
+}

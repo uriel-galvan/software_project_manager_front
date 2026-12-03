@@ -1,0 +1,861 @@
+{
+  "generatedAt": "2026-12-03T18:58:59.205Z",
+  "scope": "Backend real y sesión corporativa de Keycloak; sólo consultas GET, sin modificar recursos ni permisos.",
+  "session": {
+    "authenticated": true,
+    "status": "approved",
+    "permissions": [
+      "HUB.ADMIN"
+    ],
+    "serviceCount": 8
+  },
+  "serviceCount": 8,
+  "endpointCount": 131,
+  "passed": 38,
+  "failed": 0,
+  "results": [
+    {
+      "name": "R01 Sesión real de Keycloak y perfil aprobado",
+      "status": "passed"
+    },
+    {
+      "name": "R02 Catálogo real autorizado",
+      "status": "passed"
+    },
+    {
+      "name": "R03 Grafo real",
+      "status": "passed"
+    },
+    {
+      "name": "R04 Salud real",
+      "status": "passed"
+    },
+    {
+      "name": "R05 Notas reales",
+      "status": "passed"
+    },
+    {
+      "name": "R06 Manuales reales",
+      "status": "passed"
+    },
+    {
+      "name": "R07 Plantillas reales",
+      "status": "passed"
+    },
+    {
+      "name": "R08 Historial real",
+      "status": "passed"
+    },
+    {
+      "name": "R09 Cobertura real",
+      "status": "passed"
+    },
+    {
+      "name": "R10 Escritores reales",
+      "status": "passed"
+    },
+    {
+      "name": "R11 Panel de accesos real",
+      "status": "passed"
+    },
+    {
+      "name": "R12 Detalle y consumidores reales",
+      "status": "passed"
+    },
+    {
+      "name": "R visual servicios 390px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual servicio 390px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual modulos 390px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual manuales 390px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual plantillas 390px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual gestion 390px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual accesos 390px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual endpoint 390px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual servicios 768px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual servicio 768px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual modulos 768px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual manuales 768px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual plantillas 768px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual gestion 768px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual accesos 768px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual endpoint 768px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual servicios 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual servicio 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual modulos 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual manuales 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual plantillas 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual gestion 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual accesos 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "R visual endpoint 1440px",
+      "status": "passed"
+    },
+    {
+      "name": "R13 Sin excepciones JavaScript",
+      "status": "passed"
+    },
+    {
+      "name": "R14 Sin fallos HTTP 5xx en pantallas reales",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "responses": [
+    {
+      "path": "/services/apis/health/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/unresolved/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/auth/me/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/graph/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/auth/me/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/endpoints/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/frontend/",
+      "status": 404
+    },
+    {
+      "path": "/services/apis/endpoints/96/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/95/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2368/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2367/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/97/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/99/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/100/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/101/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/98/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2369/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/102/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/103/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/104/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2377/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/105/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2378/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2383/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2379/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2382/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2380/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2381/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2384/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2385/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2372/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2371/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2376/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2373/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2374/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2375/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/106/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/107/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2393/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/108/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/110/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/109/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/111/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/120/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/112/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/113/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2387/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2386/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/114/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/115/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2388/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2389/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/116/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2370/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2390/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/117/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/119/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/notes/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/guides/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/guide-templates/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/auth/me/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/doc-uploads/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/mcp-writers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/access/users/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/endpoints/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/95/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/96/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2367/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2368/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/97/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/frontend/",
+      "status": 404
+    },
+    {
+      "path": "/services/apis/endpoints/2369/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/99/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/98/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/100/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/101/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/102/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/105/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/104/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/103/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2378/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2377/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2383/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2379/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2380/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2384/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2381/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2382/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2385/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2371/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2376/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2372/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2373/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2375/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2374/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/106/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2393/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/107/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/108/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/109/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/110/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/111/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/120/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/113/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/112/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/notes/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/guides/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/guide-templates/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/doc-uploads/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/auth/me/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/mcp-writers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/access/users/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/endpoints/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/96/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2368/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2367/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/95/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/97/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/helpdesk/frontend/",
+      "status": 404
+    },
+    {
+      "path": "/services/apis/endpoints/99/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/98/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/100/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/101/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/102/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2369/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/103/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/104/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/105/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2378/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2377/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2383/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2379/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2381/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2380/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2384/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2382/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2385/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2371/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2373/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2372/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2376/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2374/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2375/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/106/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/2393/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/107/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/108/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/109/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/110/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/111/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/120/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/112/consumers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/notes/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/guides/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/guide-templates/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/doc-uploads/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/auth/me/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/mcp-writers/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/access/users/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/endpoints/94/consumers/",
+      "status": 200
+    }
+  ]
+}

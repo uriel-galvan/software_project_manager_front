@@ -1,0 +1,21 @@
+Validación ejecutada el 3 de diciembre de 2026.
+
+Backend: software_manager-web-1, fuente montada de ../software_manager.
+Archivos de pytest:
+  apis/access/tests/test_keycloak.py
+  apis/access/tests/test_login_keycloak.py
+Resultado observado:
+  62 passed in 15.24s
+
+Se usó una base dedicada test_ux_phase7_20261203 y addopts vacío para no conservarla.
+Consulta posterior a pg_database: 0 bases con ese nombre.
+Las dependencias de prueba se instalaron en /tmp/ux-phase7-test-deps y se usaron
+únicamente mediante PYTHONPATH en el proceso de pruebas, sin cambiar requirements.
+La carpeta de dependencias temporales fue eliminada al terminar.
+
+Regresión aislada: scripts/ux-keycloak-clock-check.py, ejecutada por stdin en Django.
+Antes de leeway=5: 6 comprobaciones aprobadas y 1 fallo por ImmatureSignatureError.
+Después: 7 comprobaciones aprobadas, OK.
+
+La prueba aislada usa claves RSA y claims ficticios, sin base de datos ni red.
+No se conservaron JWT, secretos ni cookies en los registros de evidencia.

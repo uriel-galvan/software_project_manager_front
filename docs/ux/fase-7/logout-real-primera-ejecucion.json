@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-03T19:09:35.604Z",
+  "scope": "Cierre real de la sesión creada para validar; no incluye cookies, credenciales ni URL con id_token_hint.",
+  "passed": 0,
+  "failed": 1,
+  "results": [
+    {
+      "name": "Cierre de sesión real",
+      "status": "failed",
+      "error": "response.json: Protocol error (Network.getResponseBody): No resource with given identifier found\nResponse body is not available for a response that was navigated away from. Read response.body() before triggering any navigation."
+    }
+  ]
+}

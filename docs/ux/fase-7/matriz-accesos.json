@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-12-03T18:57:45.759Z",
+  "scope": "Frontend con API interceptada: perfiles y acciones de acceso; no modifica personas ni tokens reales.",
+  "passed": 14,
+  "failed": 0,
+  "results": [
+    {
+      "name": "P pending: rutas protegidas muestran estado",
+      "status": "passed"
+    },
+    {
+      "name": "P revoked: rutas protegidas muestran estado",
+      "status": "passed"
+    },
+    {
+      "name": "P Lectura: catálogo sin administración ni destino de escritura",
+      "status": "passed"
+    },
+    {
+      "name": "P write: alcance de documentación y administración",
+      "status": "passed"
+    },
+    {
+      "name": "P manage: alcance de documentación y administración",
+      "status": "passed"
+    },
+    {
+      "name": "P Administración: aprobar actualiza lista y estado",
+      "status": "passed"
+    },
+    {
+      "name": "P Administración: autorrevocación y rol del entorno protegidos",
+      "status": "passed"
+    },
+    {
+      "name": "P Administración: cancelar revocación no envía petición",
+      "status": "passed"
+    },
+    {
+      "name": "P Administración: payload de niveles, error y borrador protegido",
+      "status": "passed"
+    },
+    {
+      "name": "P Token personal: petición y aviso de una sola visualización",
+      "status": "passed"
+    },
+    {
+      "name": "P Logout: usa logout_url y suprime reingreso automático",
+      "status": "passed"
+    },
+    {
+      "name": "P Accesos: móvil sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "P Regresión: cuenta larga cabe en Gestión Documental a 375 px",
+      "status": "passed"
+    },
+    {
+      "name": "P Sin excepciones JavaScript",
+      "status": "passed"
+    }
+  ],
+  "errors": []
+}

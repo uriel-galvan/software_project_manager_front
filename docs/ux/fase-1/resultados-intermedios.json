@@ -1,0 +1,122 @@
+{
+  "generatedAt": "2026-12-01T22:10:06.627Z",
+  "scope": "Prototipo aislado de fase 1; no valida el frontend de producción ni sus APIs.",
+  "passed": 26,
+  "failed": 2,
+  "results": [
+    {
+      "name": "F1-01 Encontrar API desde catálogo y consultar consumidores",
+      "status": "passed"
+    },
+    {
+      "name": "F1-02 Regresión: Atrás conserva búsqueda, equipo y ordenación",
+      "status": "passed"
+    },
+    {
+      "name": "F1-03 Enlace compartido reproduce filtro y pestaña",
+      "status": "passed"
+    },
+    {
+      "name": "F1-04 Buscar API desde diálogo, Escape y devolver foco",
+      "status": "failed",
+      "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#search-dialog') to be hidden\u001b[22m\n\u001b[2m    14 × locator resolved to visible <dialog open=\"\" id=\"search-dialog\" aria-labelledby=\"search-title\">…</dialog>\u001b[22m\n"
+    },
+    {
+      "name": "F1-05 Encontrar conocimiento y leer antes de gestionar",
+      "status": "passed"
+    },
+    {
+      "name": "F1-06 Regresión: entorno global y destino ZIP coinciden",
+      "status": "passed"
+    },
+    {
+      "name": "F1-07 ZIP inválido muestra error persistente y permite corregir",
+      "status": "passed"
+    },
+    {
+      "name": "F1-08 Administrar servicio y confirmar resultado simulado",
+      "status": "passed"
+    },
+    {
+      "name": "F1-09 Consulta no ofrece administración ni envío",
+      "status": "passed"
+    },
+    {
+      "name": "F1-10 Estados carga, vacío, error y permiso tienen salida",
+      "status": "passed"
+    },
+    {
+      "name": "F1-11 Pestañas iniciales anuncian la sección activa",
+      "status": "passed"
+    },
+    {
+      "name": "F1-12 Identidad del servicio seleccionado",
+      "status": "failed",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Help Desk'\n- 'Registry Hub'\n"
+    },
+    {
+      "name": "F1-13 Etiquetas, landmarks y salto al contenido",
+      "status": "passed"
+    },
+    {
+      "name": "F1-14 Contraste de tokens de texto en claro y oscuro",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout services 390px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 390px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 390px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout docs 390px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout services 768px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 768px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 768px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout docs 768px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout services 1440px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout service 1440px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout endpoint 1440px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-layout docs 1440px sin desbordamiento",
+      "status": "passed"
+    },
+    {
+      "name": "F1-15 Texto ampliado al 200% sin desbordamiento global",
+      "status": "passed"
+    },
+    {
+      "name": "F1-16 Sin errores JavaScript ni llamadas de red externas",
+      "status": "passed"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "scope": "Consulta sin sesión. Sólo GET. Se suprime redirección automática con la preferencia existente de cierre de sesión; no se concede acceso.",
+  "responses": [
+    {
+      "path": "/services/apis/auth/me/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/health/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/unresolved/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/graph/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/services/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/auth/me/",
+      "status": 200
+    },
+    {
+      "path": "/services/apis/notes/",
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "name": "servicios",
+      "url": "http://localhost:5174/#/dev/services",
+      "main": 1,
+      "overflow": false
+    },
+    {
+      "name": "notas",
+      "url": "http://localhost:5174/#/dev/notes",
+      "main": 1,
+      "overflow": false
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-03T19:00:07.500Z",
+  "scope": "Backend real sin sesión. Sólo GET y handshake de login en contexto aislado, sin completar credenciales.",
+  "passed": 10,
+  "failed": 0,
+  "results": [
+    {
+      "name": "B01 Sesión anónima identificada sin acceso",
+      "status": "passed"
+    },
+    {
+      "name": "B Denegación anónima /services/",
+      "status": "passed"
+    },
+    {
+      "name": "B Denegación anónima /notes/",
+      "status": "passed"
+    },
+    {
+      "name": "B Denegación anónima /guides/",
+      "status": "passed"
+    },
+    {
+      "name": "B Denegación anónima /guide-templates/",
+      "status": "passed"
+    },
+    {
+      "name": "B Denegación anónima /doc-uploads/",
+      "status": "passed"
+    },
+    {
+      "name": "B Denegación anónima /mcp-writers/",
+      "status": "passed"
+    },
+    {
+      "name": "B Denegación anónima /access/users/",
+      "status": "passed"
+    },
+    {
+      "name": "B02 Callback sin estado válido no crea sesión",
+      "status": "passed"
+    },
+    {
+      "name": "B03 Login web redirige al proveedor configurado",
+      "status": "passed"
+    }
+  ]
+}

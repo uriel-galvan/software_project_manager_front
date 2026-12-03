@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-03T19:26:14.235Z",
+  "results": [
+    {
+      "uri": "http://10.44.1.196:5174/",
+      "status": 400,
+      "invalidRedirect": true
+    },
+    {
+      "uri": "http://10.44.1.196:5174",
+      "status": 400,
+      "invalidRedirect": true
+    }
+  ]
+}

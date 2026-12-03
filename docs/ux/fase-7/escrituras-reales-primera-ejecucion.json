@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-03T19:06:11.910Z",
+  "scope": "Backend y worker reales. Cuenta administradora autorizada por el usuario; sólo nuevos recursos identificados por prefijo en helpdesk. No se rota el token personal ni tokens preexistentes.",
+  "prefix": "uxv-1203-78a5e8",
+  "passed": 5,
+  "failed": 1,
+  "results": [
+    {
+      "name": "W01 Crear plantilla temporal desde la interfaz real",
+      "status": "passed"
+    },
+    {
+      "name": "W02 Añadir versión real de la plantilla temporal",
+      "status": "passed"
+    },
+    {
+      "name": "W03 Borrador válido de prueba y lectura de su revisión",
+      "status": "passed"
+    },
+    {
+      "name": "W04 Publicar únicamente el manual temporal desde la interfaz",
+      "status": "passed"
+    },
+    {
+      "name": "W Manual temporal: pending",
+      "status": "failed",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Marcar pendiente', exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "W07 Limpieza completa y datos preexistentes sin cambios",
+      "status": "passed"
+    }
+  ],
+  "cleanupComplete": true
+}

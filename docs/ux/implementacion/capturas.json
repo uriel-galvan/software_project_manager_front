@@ -1,0 +1,257 @@
+{
+  "scope": "HEAD 12870982e4a9831660270244ec3de06b1385502d; no incluye cambios locales previos del usuario. Fixtures idénticas, no datos reales.",
+  "captures": [
+    {
+      "stage": "antes-head",
+      "width": 390,
+      "route": "/dev/services",
+      "file": "docs/ux/implementacion/antes-head/servicios-390.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 390,
+      "route": "/dev/services/helpdesk",
+      "file": "docs/ux/implementacion/antes-head/servicio-390.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 390,
+      "route": "/dev/notes",
+      "file": "docs/ux/implementacion/antes-head/modulos-390.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 390,
+      "route": "/dev/guides",
+      "file": "docs/ux/implementacion/antes-head/manuales-390.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 390,
+      "route": "/dev/services/helpdesk/templates",
+      "file": "docs/ux/implementacion/antes-head/plantillas-390.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 390,
+      "route": "/dev/_documentacion",
+      "file": "docs/ux/implementacion/antes-head/gestion-390.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 390,
+      "route": "/dev/services/helpdesk/endpoints/1",
+      "file": "docs/ux/implementacion/antes-head/endpoint-390.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 768,
+      "route": "/dev/services",
+      "file": "docs/ux/implementacion/antes-head/servicios-768.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 768,
+      "route": "/dev/services/helpdesk",
+      "file": "docs/ux/implementacion/antes-head/servicio-768.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 768,
+      "route": "/dev/notes",
+      "file": "docs/ux/implementacion/antes-head/modulos-768.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 768,
+      "route": "/dev/guides",
+      "file": "docs/ux/implementacion/antes-head/manuales-768.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 768,
+      "route": "/dev/services/helpdesk/templates",
+      "file": "docs/ux/implementacion/antes-head/plantillas-768.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 768,
+      "route": "/dev/_documentacion",
+      "file": "docs/ux/implementacion/antes-head/gestion-768.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 768,
+      "route": "/dev/services/helpdesk/endpoints/1",
+      "file": "docs/ux/implementacion/antes-head/endpoint-768.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 1440,
+      "route": "/dev/services",
+      "file": "docs/ux/implementacion/antes-head/servicios-1440.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 1440,
+      "route": "/dev/services/helpdesk",
+      "file": "docs/ux/implementacion/antes-head/servicio-1440.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 1440,
+      "route": "/dev/notes",
+      "file": "docs/ux/implementacion/antes-head/modulos-1440.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 1440,
+      "route": "/dev/guides",
+      "file": "docs/ux/implementacion/antes-head/manuales-1440.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 1440,
+      "route": "/dev/services/helpdesk/templates",
+      "file": "docs/ux/implementacion/antes-head/plantillas-1440.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 1440,
+      "route": "/dev/_documentacion",
+      "file": "docs/ux/implementacion/antes-head/gestion-1440.png"
+    },
+    {
+      "stage": "antes-head",
+      "width": 1440,
+      "route": "/dev/services/helpdesk/endpoints/1",
+      "file": "docs/ux/implementacion/antes-head/endpoint-1440.png"
+    },
+    {
+      "stage": "despues",
+      "width": 390,
+      "route": "/dev/services",
+      "file": "docs/ux/implementacion/despues/servicios-390.png"
+    },
+    {
+      "stage": "despues",
+      "width": 390,
+      "route": "/dev/services/helpdesk",
+      "file": "docs/ux/implementacion/despues/servicio-390.png"
+    },
+    {
+      "stage": "despues",
+      "width": 390,
+      "route": "/dev/technical?section=modules",
+      "file": "docs/ux/implementacion/despues/modulos-390.png"
+    },
+    {
+      "stage": "despues",
+      "width": 390,
+      "route": "/dev/guides",
+      "file": "docs/ux/implementacion/despues/manuales-390.png"
+    },
+    {
+      "stage": "despues",
+      "width": 390,
+      "route": "/dev/templates?service=helpdesk",
+      "file": "docs/ux/implementacion/despues/plantillas-390.png"
+    },
+    {
+      "stage": "despues",
+      "width": 390,
+      "route": "/dev/_documentacion",
+      "file": "docs/ux/implementacion/despues/gestion-390.png"
+    },
+    {
+      "stage": "despues",
+      "width": 390,
+      "route": "/dev/services/helpdesk/endpoints/1",
+      "file": "docs/ux/implementacion/despues/endpoint-390.png"
+    },
+    {
+      "stage": "despues",
+      "width": 768,
+      "route": "/dev/services",
+      "file": "docs/ux/implementacion/despues/servicios-768.png"
+    },
+    {
+      "stage": "despues",
+      "width": 768,
+      "route": "/dev/services/helpdesk",
+      "file": "docs/ux/implementacion/despues/servicio-768.png"
+    },
+    {
+      "stage": "despues",
+      "width": 768,
+      "route": "/dev/technical?section=modules",
+      "file": "docs/ux/implementacion/despues/modulos-768.png"
+    },
+    {
+      "stage": "despues",
+      "width": 768,
+      "route": "/dev/guides",
+      "file": "docs/ux/implementacion/despues/manuales-768.png"
+    },
+    {
+      "stage": "despues",
+      "width": 768,
+      "route": "/dev/templates?service=helpdesk",
+      "file": "docs/ux/implementacion/despues/plantillas-768.png"
+    },
+    {
+      "stage": "despues",
+      "width": 768,
+      "route": "/dev/_documentacion",
+      "file": "docs/ux/implementacion/despues/gestion-768.png"
+    },
+    {
+      "stage": "despues",
+      "width": 768,
+      "route": "/dev/services/helpdesk/endpoints/1",
+      "file": "docs/ux/implementacion/despues/endpoint-768.png"
+    },
+    {
+      "stage": "despues",
+      "width": 1440,
+      "route": "/dev/services",
+      "file": "docs/ux/implementacion/despues/servicios-1440.png"
+    },
+    {
+      "stage": "despues",
+      "width": 1440,
+      "route": "/dev/services/helpdesk",
+      "file": "docs/ux/implementacion/despues/servicio-1440.png"
+    },
+    {
+      "stage": "despues",
+      "width": 1440,
+      "route": "/dev/technical?section=modules",
+      "file": "docs/ux/implementacion/despues/modulos-1440.png"
+    },
+    {
+      "stage": "despues",
+      "width": 1440,
+      "route": "/dev/guides",
+      "file": "docs/ux/implementacion/despues/manuales-1440.png"
+    },
+    {
+      "stage": "despues",
+      "width": 1440,
+      "route": "/dev/templates?service=helpdesk",
+      "file": "docs/ux/implementacion/despues/plantillas-1440.png"
+    },
+    {
+      "stage": "despues",
+      "width": 1440,
+      "route": "/dev/_documentacion",
+      "file": "docs/ux/implementacion/despues/gestion-1440.png"
+    },
+    {
+      "stage": "despues",
+      "width": 1440,
+      "route": "/dev/services/helpdesk/endpoints/1",
+      "file": "docs/ux/implementacion/despues/endpoint-1440.png"
+    }
+  ]
+}
