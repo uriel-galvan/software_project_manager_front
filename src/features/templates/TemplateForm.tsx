@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiErrorBanner } from '@/components/common/ApiErrorBanner';
 import { Modal } from '@/components/common/Modal';
@@ -28,13 +28,15 @@ export function TemplateForm({ title, definition, save, onClose, onSaved }: {
   const [json, setJson] = useState(() => JSON.stringify(definition ?? {
     secciones: [{ id: 'objetivo', titulo: t('TEMPLATES.EXAMPLE_TITLE'), bloques_permitidos: ['texto'], obligatoria: true }],
   }, null, 2));
+  const initialJson = useRef(json);
   const [parseError, setParseError] = useState('');
   const mutation = useMutation(save);
   const creating = definition === undefined;
   const canSave = !mutation.isRunning && (!creating || Boolean(name.trim() && slug.trim()));
 
   const close = (): void => {
-    if (!mutation.isRunning) onClose();
+    const dirty = Boolean(name || slug || description || json !== initialJson.current);
+    if (!mutation.isRunning && (!dirty || window.confirm(t('UX.DISCARD_CHANGES')))) onClose();
   };
 
   return (

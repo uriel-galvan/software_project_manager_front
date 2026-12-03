@@ -2,7 +2,7 @@
  * Routing por hash. La URL es el estado compartible: `#/prod/services/crm`
  * se pega en Slack y abre exactamente la misma vista.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Environment } from '@/types/api';
 import type { Route, ScreenName } from '@/types/ui';
 
@@ -13,15 +13,21 @@ export function isEnvironment(value: string): value is Environment {
   return (ENVIRONMENTS as readonly string[]).includes(value);
 }
 
-export function routeToHash(route: Route): string {
+function routePath(route: Route): string {
   const base = `/${route.env}`;
   switch (route.screen) {
+    case 'technical':
+      return `${base}/technical`;
+    case 'globalTemplates':
+      return `${base}/templates`;
     case 'states':
       return `${base}/_estados`;
     case 'system':
       return `${base}/_sistema`;
     case 'docs':
       return `${base}/_documentacion`;
+    case 'access':
+      return `${base}/_accesos`;
     case 'globalGuides':
       return `${base}/guides`;
     case 'notes':
@@ -54,6 +60,10 @@ export function routeToHash(route: Route): string {
   }
 }
 
+export function routeToHash(route: Route): string {
+  return routePath(route) + (route.search ? `?${route.search}` : '');
+}
+
 /** Un hash pegado a mano puede traer un `%` suelto: no debe romper el router. */
 function safeDecode(value: string): string {
   try {
@@ -63,13 +73,17 @@ function safeDecode(value: string): string {
   }
 }
 
-export function parseHash(hash: string): Route {
+function parsePath(hash: string): Route {
   const parts = hash.replace(/^#?\/?/, '').split('/').filter(Boolean);
   const env = parts[0] && isEnvironment(parts[0]) ? parts[0] : DEFAULT_ENV;
+
+  if (parts[1] === 'technical') return { screen: 'technical', env };
+  if (parts[1] === 'templates') return { screen: 'globalTemplates', env };
 
   if (parts[1] === '_estados') return { screen: 'states', env };
   if (parts[1] === '_sistema') return { screen: 'system', env };
   if (parts[1] === '_documentacion') return { screen: 'docs', env };
+  if (parts[1] === '_accesos') return { screen: 'access', env };
   if (parts[1] === 'guides' && parts.length === 2) return { screen: 'globalGuides', env };
   if (parts[1] === 'notes') {
     // El slug de una nota lleva `/` (`servicio/archivo`): es todo lo que sigue a `notes`.
@@ -114,6 +128,18 @@ export function parseHash(hash: string): Route {
   return { screen: 'services', env };
 }
 
+export function parseHash(hash: string): Route {
+  const queryStart = hash.indexOf('?');
+  const route = parsePath(queryStart < 0 ? hash : hash.slice(0, queryStart));
+  const search = queryStart < 0 ? '' : hash.slice(queryStart + 1);
+  return search ? { ...route, search } : route;
+}
+
+/** Los formularios pueden cancelar la navegación sin cambiar permisos ni contratos. */
+function allowNavigation(next: Route): boolean {
+  return window.dispatchEvent(new CustomEvent<Route>('hub:before-navigate', { cancelable: true, detail: next }));
+}
+
 export interface HashRouter {
   route: Route;
   navigate: (route: Route) => void;
@@ -122,6 +148,7 @@ export interface HashRouter {
 
 export function useHashRoute(): HashRouter {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const current = useRef(route);
 
   useEffect(() => {
     // Entrar sin hash deja una URL que no dice nada: se estampa la ruta
@@ -129,13 +156,23 @@ export function useHashRoute(): HashRouter {
     if (!window.location.hash) {
       window.history.replaceState(null, '', `#${routeToHash(route)}`);
     }
-    const onHashChange = (): void => setRoute(parseHash(window.location.hash));
+    const onHashChange = (): void => {
+      const next = parseHash(window.location.hash);
+      if (routeToHash(next) !== routeToHash(current.current) && !allowNavigation(next)) {
+        window.history.replaceState(null, '', `#${routeToHash(current.current)}`);
+        return;
+      }
+      current.current = next;
+      setRoute(next);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const navigate = useCallback((next: Route): void => {
+    if (!allowNavigation(next)) return;
+    current.current = next;
     window.location.hash = routeToHash(next);
     setRoute(next);
     window.scrollTo(0, 0);

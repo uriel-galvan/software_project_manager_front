@@ -9,6 +9,8 @@ import { TableSkeleton } from '@/components/common/Skeleton';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
+import { useRouteQuery } from '@/hooks/useRouteQuery';
+import { filterTechnicalNotes } from '@/utils/noteFilters';
 import type { Environment } from '@/types/api';
 import './notes.css';
 
@@ -16,45 +18,52 @@ interface NotesPageProps {
   env: Environment;
   /** Servicio con el que abre el filtro (desde la ficha de documentación). */
   initialService?: string;
+  initialType?: string;
   onServiceChange: (service: string) => void;
 }
 
-export function NotesPage({ env, initialService = '', onServiceChange }: NotesPageProps): React.ReactElement {
+export function NotesPage({ env, initialService = '', initialType = '', onServiceChange }: NotesPageProps): React.ReactElement {
   const { t } = useTranslation();
-  const { rows } = useHub();
+  const { services } = useHub();
   const serviceName = useServiceName();
-  const [service, setService] = useState(initialService);
-  const [type, setType] = useState('');
+  const [params, patch] = useRouteQuery();
+  const service = initialService;
+  const type = params.get('type') === 'all' ? '' : params.get('type') ?? initialType;
+  const query = params.get('q') || '';
+  const [limit, setLimit] = useState(50);
   const request = useAsync((signal) => fetchNotes({ service: service || undefined }, signal), [service]);
 
   const data = request.data;
-  const visible = (data?.notes ?? []).filter((note) => !type || note.type === type);
+  const filtered = filterTechnicalNotes(data?.notes ?? [], type, query);
+  const visible = filtered.slice(0, limit);
   const types = Object.entries(data?.types ?? {});
 
   return (
-    <main className="note-page">
-      <h1>{t('NOTES.TITLE')}</h1>
+    <section className="note-page">
+      <h1>{t(initialType === 'modulo' ? 'UX.MODULES' : 'UX.TECHNICAL_NOTES')}</h1>
       <p className="note-muted">{t('NOTES.INTRO')}</p>
 
       <div className="note-filters">
-        <ServiceFilter services={rows} value={service} onChange={(value) => {
-          setService(value);
-          setType('');
+        <label className="hub-note-search">{t('UX.SEARCH_NOTES')}<input className="cp-input" type="search" value={query} placeholder={t('UX.SEARCH_HINT')} onChange={event => { patch({ q: event.target.value }); setLimit(50); }} /></label>
+        <ServiceFilter services={services.map(item => ({ slug: item.reg_slug, name: item.reg_name || item.reg_slug }))} value={service} onChange={(value) => {
+          patch({ type: undefined });
+          setLimit(50);
           onServiceChange(value);
         }} />
         <div className="note-types" role="group" aria-label={t('NOTES.TYPE_FILTER')}>
           <button type="button" className={`cp-chip${type === '' ? ' note-chip--on' : ''}`}
-            aria-pressed={type === ''} onClick={() => setType('')}>
+            aria-pressed={type === ''} onClick={() => { patch({ type: 'all' }); setLimit(50); }}>
             {t('NOTES.ALL_TYPES')}{data ? ` (${data.total})` : ''}
           </button>
           {types.map(([kind, count]) => (
             <button key={kind} type="button" className={`cp-chip${type === kind ? ' note-chip--on' : ''}`}
-              aria-pressed={type === kind} onClick={() => setType(kind)}>
+              aria-pressed={type === kind} onClick={() => { patch({ type: kind }); setLimit(50); }}>
               {t(`NOTES.TYPE.${kind}`, { defaultValue: kind })} ({count})
             </button>
           ))}
         </div>
       </div>
+      <p className="hub-note-results" role="status">{t('UX.SHOWING', { visible: visible.length, total: filtered.length })}</p>
 
       <div className="cp-card" aria-busy={request.isLoading}>
         {request.isLoading ? <TableSkeleton columns="1fr 1fr" rows={4} /> : request.error ? (
@@ -77,7 +86,8 @@ export function NotesPage({ env, initialService = '', onServiceChange }: NotesPa
           </ul>
         ) : <EmptyState icon="description" title={t('NOTES.EMPTY')} />}
       </div>
+      {visible.length < filtered.length && <button className="cp-btn cp-btn--ghost" type="button" onClick={() => setLimit(value => value + 50)}>{t('UX.SHOW_MORE')}</button>}
       {data?.truncated ? <p className="note-muted">{t('NOTES.TRUNCATED', { shown: data.notes.length, total: data.total })}</p> : null}
-    </main>
+    </section>
   );
 }

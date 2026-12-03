@@ -30,6 +30,12 @@ export function Modal({
   const dialog = useRef<HTMLDivElement>(null);
   const headerId = useId();
 
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, []);
+
   useLayoutEffect(() => {
     const trigger = document.activeElement;
     (initialFocusRef?.current ?? dialog.current)?.focus();

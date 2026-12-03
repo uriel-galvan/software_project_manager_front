@@ -6,6 +6,20 @@ function roundTrip(route: Route): Route {
   return parseHash(`#${routeToHash(route)}`);
 }
 
+describe('navegación del rediseño', () => {
+  it('separa técnica y plantillas globales sin cambiar las rutas anteriores', () => {
+    for (const screen of ['technical', 'globalTemplates'] as const) {
+      const route: Route = { screen, env: 'dev' };
+      expect(roundTrip(route)).toEqual(route);
+    }
+  });
+  it('conserva filtros y pestañas al compartir, sin incorporarlos al slug', () => {
+    const route: Route = { screen: 'service', env: 'dev', slug: 'helpdesk', search: 'tab=admin&q=tickets' };
+    expect(roundTrip(route)).toEqual(route);
+    expect(parseHash('#/dev/notes/helpdesk/crear-ticket?q=solicitud')).toMatchObject({ noteSlug: 'helpdesk/crear-ticket', search: 'q=solicitud' });
+  });
+});
+
 describe('rutas de guías', () => {
   it('lista global por entorno, independiente de las guías de un servicio', () => {
     const route: Route = { screen: 'globalGuides', env: 'staging' };
@@ -77,6 +91,8 @@ describe('las rutas existentes siguen igual', () => {
 
   it('pantallas globales y valor por defecto', () => {
     expect(parseHash('#/prod/_documentacion').screen).toBe('docs');
+    expect(parseHash('#/prod/_accesos')).toEqual({ screen: 'access', env: 'prod' });
+    expect(routeToHash({ screen: 'access', env: 'dev' })).toBe('/dev/_accesos');
     expect(parseHash('').screen).toBe('services');
     expect(parseHash('#/staging/services')).toEqual({ screen: 'services', env: 'staging' });
   });

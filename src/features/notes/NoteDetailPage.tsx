@@ -27,7 +27,7 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
   const noteHref = (slug: string): string => `#${routeToHash({ screen: 'note', env, noteSlug: slug })}`;
 
   return (
-    <main className="note-page">
+    <section className="note-page">
       <header>
         <h1>{note.title || note.slug}</h1>
         <div className="note-meta">
@@ -53,6 +53,6 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
           <ul>{note.source_files.map((file) => <li key={file} className="cp-code">{file}</li>)}</ul>
         </section>
       ) : null}
-    </main>
+    </section>
   );
 }

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './i18n';
 import './styles/global.css';
+import './styles/layout.css';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('#root no existe en index.html');

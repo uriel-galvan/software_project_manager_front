@@ -16,16 +16,17 @@ import './serviceFrontend.css';
 const FRAMEWORKS: readonly FrontendFramework[] = ['angular', 'react', 'otro'];
 const BACKEND_MAX = 100;
 
-export function ServiceFrontendCard({ service, onOpenService }: {
+export function ServiceFrontendCard({ service, onOpenService, readOnly = false }: {
   service: string;
   onOpenService: (slug: string) => void;
+  readOnly?: boolean;
 }): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
   const serviceName = useServiceName();
   const id = useId();
   const [editing, setEditing] = useState(false);
-  const canEdit = canManageService(hub.me, service);
+  const canEdit = !readOnly && canManageService(hub.me, service);
   const request = useAsync(async (signal) => {
     try {
       return { card: await fetchFrontend(service, signal) };

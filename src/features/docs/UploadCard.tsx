@@ -1,6 +1,7 @@
 /** Entregar un zip de documentación: servicio por su repo, modo, y seguimiento. */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePendingChanges } from '@/hooks/usePendingChanges';
 import { ApiError } from '@/api/client';
 import { createUpload, fetchUpload } from '@/api/docs.api';
 import { Segmented } from '@/components/common/Segmented';
@@ -13,7 +14,6 @@ import type { SnackbarSeverity } from '@/types/ui';
 const POLL_MS = 2000;
 // Un zip grande tarda: pasado esto se deja de preguntar, no de procesar.
 const POLL_MAX_MS = 5 * 60 * 1000;
-const ENVIRONMENTS: readonly Environment[] = ['dev', 'staging', 'prod'];
 
 interface UploadCardProps {
   /** Los servicios donde esta sesión puede entregar. */
@@ -36,7 +36,9 @@ export function UploadCard({
 
   const [slug, setSlug] = useState<string>('');
   const [mode, setMode] = useState<UploadMode>('merge');
-  const [environment, setEnvironment] = useState<Environment>(defaultEnvironment);
+  const environment = defaultEnvironment;
+  const [isDragging, setIsDragging] = useState(false);
+  const [trackingMessage, setTrackingMessage] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [isSending, setIsSending] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
@@ -45,17 +47,15 @@ export function UploadCard({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const selected = withRepo.find((service) => service.reg_slug === slug);
-  const canSend = Boolean(selected && file) && !isSending;
+  const hasValidFile = Boolean(file && file.name.toLowerCase().endsWith('.zip'));
+  const canSend = Boolean(selected && hasValidFile) && !isSending;
+  usePendingChanges(Boolean(file), next => next.screen !== 'docs' || next.env !== defaultEnvironment);
+  useEffect(() => { setFile(null); if (inputRef.current) inputRef.current.value = ''; }, [defaultEnvironment]);
 
   const modeOptions: SegmentedOption<UploadMode>[] = [
     { value: 'merge', label: t('DOCS.MODE_MERGE') },
     { value: 'replace', label: t('DOCS.MODE_REPLACE') },
   ];
-  const envOptions: SegmentedOption<Environment>[] = ENVIRONMENTS.map((value) => ({
-    value,
-    label: value,
-  }));
-
   // Sigue la carga hasta que el worker termina (pending → processing → done|error).
   useEffect(() => {
     if (!current || !isUploadActive(current.regd17_status)) return undefined;
@@ -63,6 +63,7 @@ export function UploadCard({
     const timer = window.setInterval(() => {
       if (Date.now() - startedAt > POLL_MAX_MS) {
         window.clearInterval(timer);
+        setTrackingMessage(t('UX.UPLOAD_PENDING'));
         return;
       }
       fetchUpload(current.regd17_index)
@@ -76,16 +77,17 @@ export function UploadCard({
           );
           onFinished();
         })
-        .catch(() => undefined); // un tropiezo de red no cancela el seguimiento
+        .catch(() => setTrackingMessage(t('UX.UPLOAD_PENDING')));
     }, POLL_MS);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.regd17_index, current?.regd17_status]);
 
   const submit = (): void => {
-    if (!selected || !file) return;
+    if (!selected || !file || !hasValidFile || isSending) return;
     setIsSending(true);
     setError('');
+    setTrackingMessage('');
     createUpload(file, selected.reg_repo_url, mode, environment)
       .then((created) => {
         setCurrent(created);
@@ -115,6 +117,7 @@ export function UploadCard({
           <span style={{ fontWeight: 600 }}>{t('DOCS.FIELD_SERVICE')}</span>
           <select
             className="cp-select"
+            disabled={isSending}
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
           >
@@ -152,32 +155,26 @@ export function UploadCard({
           </div>
           <div style={{ display: 'grid', gap: 4, fontSize: 12 }}>
             <span style={{ fontWeight: 600 }}>{t('DOCS.FIELD_ENV')}</span>
-            <Segmented
-              options={envOptions}
-              value={environment}
-              onChange={setEnvironment}
-              ariaLabel={t('DOCS.FIELD_ENV')}
-            />
+            <input className="cp-input cp-code" aria-label={t('UX.UPLOAD_DESTINATION')} readOnly value={environment} />
             <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)', maxWidth: 300 }}>
-              {t('DOCS.ENV_HINT')}
+              {t('UX.UPLOAD_SCOPE')}
             </span>
           </div>
         </div>
 
-        <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-          <span style={{ fontWeight: 600 }}>{t('DOCS.FIELD_ZIP')}</span>
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".zip,application/zip"
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-          />
-          {file ? (
-            <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
-              {file.name} · {formatBytes(file.size)}
-            </span>
-          ) : null}
-        </label>
+        <div className={`hub-dropzone${isDragging ? ' hub-dropzone--active' : ''}`}
+          onDragOver={event => { event.preventDefault(); setIsDragging(true); }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={event => { event.preventDefault(); setIsDragging(false); if (!isSending) setFile(event.dataTransfer.files[0] || null); }}>
+          <label style={{ display: 'grid', gap: 8 }}><strong>{t('UX.DROP_ZIP')}</strong>
+            <input ref={inputRef} type="file" accept=".zip,application/zip" aria-label={t('DOCS.FIELD_ZIP')} disabled={isSending}
+              onChange={event => setFile(event.target.files?.[0] || null)} />
+          </label>
+          {file && <div className="hub-read-actions"><span>{file.name} · {formatBytes(file.size)}</span><button type="button" className="cp-btn cp-btn--ghost" disabled={isSending} onClick={() => { setFile(null); if (inputRef.current) inputRef.current.value = ''; }}>{t('UX.REMOVE_FILE')}</button></div>}
+          {file && !hasValidFile && <p className="field-error" role="alert">{t('UX.ZIP_INVALID')}</p>}
+        </div>
+        <div className="hub-doc-destination"><strong>{t('UX.UPLOAD_DESTINATION')}: {selected?.reg_name || slug || t('UX.CHOOSE_SERVICE')} / {environment}</strong><p>{t('UX.UPLOAD_SCOPE')}</p></div>
+        {trackingMessage && <p className="cp-banner cp-banner--warning" role="status">{trackingMessage}</p>}
 
         {error ? (
           <div className="cp-banner cp-banner--error" role="alert">

@@ -113,7 +113,7 @@ export async function apiGet<T>(
     response = await fetch(buildUrl(path, params), {
       method: 'GET',
       headers: { Accept: 'application/json' },
-      // La sesión del login con GitHub viaja en cookie.
+      // La sesión del login con Keycloak viaja en cookie.
       credentials: 'include',
       signal,
     });
@@ -215,9 +215,9 @@ export async function apiSend<T>(
   return payload.data;
 }
 
-/** URL absoluta del login con GitHub; `next` es la ruta del front a la que volver. */
-export function githubLoginUrl(next = '/'): string {
-  return buildUrl('/auth/github/login/', { next });
+/** URL absoluta del login con Keycloak; `next` es la ruta del front a la que volver. */
+export function keycloakLoginUrl(next = '/'): string {
+  return buildUrl('/auth/keycloak/login/', { next });
 }
 
 /** `/healthz/` vive fuera de `/services/apis/`: es la sonda del proceso. */

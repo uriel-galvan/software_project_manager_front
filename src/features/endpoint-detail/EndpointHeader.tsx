@@ -3,7 +3,7 @@ import { Icon } from '@/components/common/Icon';
 import { MethodBadge } from '@/components/common/MethodBadge';
 import { ServiceRef } from '@/components/common/ServiceRef';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
-import { useEndpointMarks } from '@/hooks/useEndpointMarks';
+import { isDocumented, useEndpointMarks } from '@/hooks/useEndpointMarks';
 import { compactNumber, exactNumber, formatDate, percentage } from '@/utils/format';
 import type { EndpointDetail } from '@/types/api';
 import type { EndpointSection } from '@/types/ui';
@@ -21,6 +21,7 @@ interface EndpointHeaderProps {
   windowDays: number;
   section: EndpointSection;
   isPathCopied: boolean;
+  hasConsumerData?: boolean;
   onSectionChange: (section: EndpointSection) => void;
   onCopyPath: () => void;
   onOpenService: () => void;
@@ -33,21 +34,21 @@ export function EndpointHeader(props: EndpointHeaderProps): React.ReactElement {
 
   const marks = buildMarks({
     endpoint: props.endpoint,
-    consumers: props.stats.consumers,
-    calls: props.stats.calls,
+    consumers: props.hasConsumerData === false ? null : props.stats.consumers,
+    calls: props.hasConsumerData === false ? null : props.stats.calls,
   });
 
   const sections: { key: EndpointSection; label: string; badge: string }[] = [
     {
       key: 'doc',
       label: t('ENDPOINT.SECTION_DOC'),
-      badge: props.endpoint.regd3_summary ? '' : t('ENDPOINT.BADGE_MISSING'),
+      badge: isDocumented(props.endpoint) ? '' : t('ENDPOINT.BADGE_MISSING'),
     },
     { key: 'contract', label: t('ENDPOINT.SECTION_CONTRACT'), badge: t('ENDPOINT.BADGE_SCHEMA') },
     {
       key: 'deps',
       label: t('ENDPOINT.SECTION_DEPS'),
-      badge: String(props.stats.consumers),
+      badge: props.hasConsumerData === false ? '—' : String(props.stats.consumers),
     },
   ];
 
@@ -59,7 +60,7 @@ export function EndpointHeader(props: EndpointHeaderProps): React.ReactElement {
         borderBottom: '1px solid var(--cp-border)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--cp-sp-4)' }}>
+      <div className="hub-endpoint-title" style={{ display: 'flex', alignItems: 'center', gap: 'var(--cp-sp-4)' }}>
         <MethodBadge method={props.endpoint.regd3_method} size="md" />
         <span className="cp-code" style={{ fontSize: 18, fontWeight: 500 }}>
           {props.endpoint.regd3_path_template}
@@ -99,16 +100,16 @@ export function EndpointHeader(props: EndpointHeaderProps): React.ReactElement {
           }}
         >
           <Stat
-            label={t('ENDPOINT.CALLS_WINDOW', { days: props.windowDays })}
-            value={compactNumber(props.stats.calls)}
+            label={t('UX.API_WINDOW')}
+            value={props.hasConsumerData === false ? '—' : compactNumber(props.stats.calls)}
             title={t('COMMON.CALLS_EXACT', { count: exactNumber(props.stats.calls) })}
           />
           <Stat
             label={t('ENDPOINT.ERROR_WINDOW')}
-            value={percentage(props.stats.errorRate)}
+            value={props.hasConsumerData === false ? '—' : percentage(props.stats.errorRate)}
             tone={props.stats.errorRate > 0.01 ? 'var(--cp-error)' : undefined}
           />
-          <Stat label={t('ENDPOINT.CONSUMERS')} value={String(props.stats.consumers)} />
+          <Stat label={t('ENDPOINT.CONSUMERS')} value={props.hasConsumerData === false ? '—' : String(props.stats.consumers)} />
         </div>
       </div>
 
@@ -142,12 +143,13 @@ export function EndpointHeader(props: EndpointHeaderProps): React.ReactElement {
         </span>
       </div>
 
-      <div style={{ display: 'flex', gap: 2, marginTop: 'var(--cp-sp-4)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 2, marginTop: 'var(--cp-sp-4)' }}>
         {sections.map((section) => (
           <button
             key={section.key}
             type="button"
             onClick={() => props.onSectionChange(section.key)}
+            aria-current={props.section === section.key ? 'page' : undefined}
             style={{
               display: 'flex',
               alignItems: 'center',

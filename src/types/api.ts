@@ -311,7 +311,10 @@ export interface Me {
   authenticated: boolean;
   login?: string;
   name?: string;
-  avatar_url?: string;
+  email?: string;
+  /** `pending` espera a que un administrador la apruebe; `revoked`, le quitaron el acceso. */
+  status?: 'pending' | 'approved' | 'revoked';
+  has_token?: boolean;
   /** Códigos globales: `HUB.ADMIN`. */
   permissions?: string[];
   /** Slug → códigos (`SERVICE.READ`, `SERVICE.MANAGE`) de los servicios que ve. */
@@ -323,7 +326,10 @@ export interface McpWriter {
   regd16_index: number;
   regd16_name: string;
   regd16_github_login: string;
+  /** Donde lee y escribe. */
   services: string[];
+  /** Donde solo lee. */
+  read_services: string[];
   regd16_created_by: string;
   regd16_created_at: string;
   regd16_last_used_at: string | null;
@@ -339,7 +345,10 @@ export interface McpWriterSecret extends McpWriter {
 export interface McpWriterInput {
   name: string;
   github_login: string;
+  /** Lectura y escritura. */
   services: string[];
+  /** Solo lectura. */
+  read_services: string[];
 }
 
 export type UploadMode = 'merge' | 'replace';

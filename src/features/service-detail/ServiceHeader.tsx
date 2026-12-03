@@ -9,7 +9,7 @@ import type { HealthView } from '@/types/ui';
 /** Un manifest de más de dos semanas ya merece una mirada. */
 const STALE_MANIFEST_DAYS = 14;
 
-export type ServiceTab = 'endpoints' | 'dependencies' | 'guides' | 'admin';
+export type ServiceTab = 'endpoints' | 'dependencies' | 'guides' | 'notes' | 'admin';
 
 interface ServiceHeaderProps {
   service: ServiceDetail;
@@ -19,6 +19,7 @@ interface ServiceHeaderProps {
   endpointCount: number;
   activeTab: ServiceTab;
   canManage: boolean;
+  technicalOnly?: boolean;
   onTabChange: (tab: ServiceTab) => void;
   onOpenHealth: () => void;
 }
@@ -53,7 +54,7 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
         borderBottom: '1px solid var(--cp-border)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--cp-sp-5)' }}>
+      <div className="hub-service-header-main">
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--cp-sp-3)' }}>
           <ServiceRef slug={props.service.reg_slug} size={30} iconOnly />
           <div>
@@ -103,7 +104,7 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
           </div>
         </div>
 
-        <div
+        <div className="hub-service-metadata"
           style={{
             marginLeft: 'auto',
             display: 'flex',
@@ -155,10 +156,11 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 2, marginTop: 'var(--cp-sp-5)' }}>
+      <div className="hub-service-tabs">
         <button
           type="button"
           style={tabStyle('endpoints')}
+          aria-current={props.activeTab === 'endpoints' ? 'page' : undefined}
           onClick={() => props.onTabChange('endpoints')}
         >
           {t('SERVICE.TAB_ENDPOINTS')}{' '}
@@ -169,22 +171,34 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
         <button
           type="button"
           style={tabStyle('dependencies')}
+          aria-current={props.activeTab === 'dependencies' ? 'page' : undefined}
           onClick={() => props.onTabChange('dependencies')}
         >
           {t('SERVICE.TAB_DEPENDENCIES')}
         </button>
+        {!props.technicalOnly && <>
         <button
           type="button"
           style={tabStyle('guides')}
           aria-current={props.activeTab === 'guides' ? 'page' : undefined}
           onClick={() => props.onTabChange('guides')}
         >
-          {t('GUIDES.TITLE')}
+          {t('UX.MANUALS')}
         </button>
-        {props.canManage ? (
+        <button
+          type="button"
+          style={tabStyle('notes')}
+          aria-current={props.activeTab === 'notes' ? 'page' : undefined}
+          onClick={() => props.onTabChange('notes')}
+        >
+          {t('UX.MODULES')}
+        </button>
+        </>}
+        {props.canManage && !props.technicalOnly ? (
           <button
             type="button"
             style={{ ...tabStyle('admin'), marginLeft: 'auto' }}
+            aria-current={props.activeTab === 'admin' ? 'page' : undefined}
             onClick={() => props.onTabChange('admin')}
           >
             {t('SERVICE.TAB_ADMIN')}

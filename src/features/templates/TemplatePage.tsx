@@ -15,6 +15,7 @@ import { templateSectionDetails } from '@/utils/templateDefinition';
 import { TemplateForm } from './TemplateForm';
 import '../guides/guides.css';
 import './templates.css';
+import { ManualAreaNav } from '@/features/guides/ManualAreaNav';
 
 interface TemplateLocation {
   scope: TemplateScope;
@@ -27,6 +28,7 @@ interface TemplatePageProps {
   env: Environment;
   template?: TemplateLocation;
   onOpenTemplate: (template: TemplateLocation) => void;
+  hideNavigation?: boolean;
 }
 
 function templateHref(env: Environment, service: string, template: TemplateLocation): string {
@@ -40,7 +42,7 @@ export default function TemplatePage(props: TemplatePageProps): React.ReactEleme
     : <TemplateListPage {...props} />;
 }
 
-function TemplateListPage({ service, env, onOpenTemplate }: TemplatePageProps): React.ReactElement {
+function TemplateListPage({ service, env, onOpenTemplate, hideNavigation }: TemplatePageProps): React.ReactElement {
   const { t } = useTranslation();
   const { me, notify } = useHub();
   const [createScope, setCreateScope] = useState<TemplateScope | null>(null);
@@ -50,7 +52,8 @@ function TemplateListPage({ service, env, onOpenTemplate }: TemplatePageProps): 
   const href = ({ scope, slug }: TemplateSummary): string => templateHref(env, service, { scope, slug });
 
   return (
-    <main className="guide-page">
+    <section className="guide-page">
+      {!hideNavigation && <ManualAreaNav env={env} active="templates" service={service} />}
       <h1>{t('TEMPLATES.TITLE')}</h1>
       {request.error ? <ErrorState error={request.error} onRetry={request.reload} />
         : !request.data ? <TableSkeleton rows={4} columns="1fr 1fr" />
@@ -74,7 +77,7 @@ function TemplateListPage({ service, env, onOpenTemplate }: TemplatePageProps): 
             onOpenTemplate({ scope: saved.scope, slug: saved.slug });
           }} />
       ) : null}
-    </main>
+    </section>
   );
 }
 
@@ -138,7 +141,8 @@ function TemplateDetailPage({ template, service, env, onOpenTemplate }: Template
   const versions = detail.versions ?? [detail.version];
 
   return (
-    <main className="guide-page">
+    <section className="guide-page">
+      <ManualAreaNav env={env} active="templates" service={service} />
       <header>
         <div className="guide-list-heading">
           <h1>{detail.name}</h1>
@@ -209,6 +213,6 @@ function TemplateDetailPage({ template, service, env, onOpenTemplate }: Template
             }
           }} />
       ) : null}
-    </main>
+    </section>
   );
 }

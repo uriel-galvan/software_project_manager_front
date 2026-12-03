@@ -41,7 +41,7 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
     isGraphOpen,
   );
 
-  const emptyBody = `${t('ENDPOINT.NO_INCOMING_BASE', { days: hub.windowDays })} ${
+  const emptyBody = `${t('UX.API_WINDOW')} ${
     hub.unreliable.length
       ? t('ENDPOINT.NO_INCOMING_UNRELIABLE', {
           count: hub.unreliable.length,
@@ -68,7 +68,7 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
         );
       })}
 
-      <div
+      <div className="hub-graph-toolbar"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -85,7 +85,7 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
             color: 'var(--cp-text-secondary)',
           }}
         >
-          {t('ENDPOINT.WINDOW')}
+          {t('UX.API_WINDOW')}
         </span>
         <div className="cp-seg">
           {WINDOW_OPTIONS.map((days) => (
@@ -100,7 +100,7 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
           ))}
         </div>
         <span style={{ fontSize: 12, color: 'var(--cp-text-secondary)' }}>
-          {t('ENDPOINT.WINDOW_HINT')}
+          {t('UX.WINDOW_SCOPE')}
         </span>
         <button
           type="button"
@@ -122,7 +122,7 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
         </button>
       </div>
 
-      <div
+      <div className="hub-two-column"
         style={{
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
@@ -134,7 +134,7 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
           consumers={observed}
           serviceName={serviceName}
           emptyTitle={t('ENDPOINT.NO_INCOMING_TITLE', {
-            window: t('COMMON.DAYS_SHORT', { count: hub.windowDays }),
+            window: t('UX.API_WINDOW'),
           })}
           emptyBody={emptyBody}
         />

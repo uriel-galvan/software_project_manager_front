@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/ErrorState';
 import { useHub } from '@/features/shell/HubContext';
+import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { canCreateService } from '@/utils/permissions';
 import { CreateServiceModal } from './CreateServiceModal';
 import { ServicesFilters } from './ServicesFilters';
@@ -15,7 +16,6 @@ import type {
   SortDirection,
 } from '@/types/ui';
 
-const EMPTY_FILTERS: ServiceFilters = { query: '', team: '', health: '' };
 
 function compare(a: ServiceRow, b: ServiceRow, key: ServiceSortKey): number {
   if (key === 'name') return a.name.localeCompare(b.name);
@@ -30,9 +30,12 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
   const { t } = useTranslation();
   const hub = useHub();
   const canCreate = canCreateService(hub.me);
-  const [filters, setFilters] = useState<ServiceFilters>(EMPTY_FILTERS);
-  const [sortKey, setSortKey] = useState<ServiceSortKey>('consumerCount');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [query, patch] = useRouteQuery();
+  const filters: ServiceFilters = { query: query.get('q') || '', team: query.get('team') || '', health: (query.get('health') || '') as ServiceFilters['health'] };
+  const setFilters = (next: ServiceFilters): void => patch({ q: next.query, team: next.team, health: next.health });
+  const sortKeys: ServiceSortKey[] = ['name', 'endpointCount', 'consumerCount', 'dependencyCount', 'callsInbound'];
+  const sortKey = sortKeys.find(key => key === query.get('sort')) || 'consumerCount';
+  const sortDirection: SortDirection = query.get('dir') === 'asc' ? 'asc' : 'desc';
   const [isCreating, setIsCreating] = useState<boolean>(false);
 
   // Dados de alta pero sin manifest ni tráfico en este entorno: no tienen fila
@@ -60,14 +63,7 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
       .sort((a, b) => (sortDirection === 'desc' ? -1 : 1) * compare(a, b, sortKey));
   }, [hub.rows, filters, sortKey, sortDirection]);
 
-  const onSort = (key: ServiceSortKey): void => {
-    if (key === sortKey) {
-      setSortDirection((current) => (current === 'desc' ? 'asc' : 'desc'));
-      return;
-    }
-    setSortKey(key);
-    setSortDirection('desc');
-  };
+  const onSort = (key: ServiceSortKey): void => patch({ sort: key, dir: key === sortKey && sortDirection === 'desc' ? 'asc' : 'desc' });
 
   if (hub.error) return <ErrorState error={hub.error} onRetry={hub.reload} />;
 
@@ -75,14 +71,7 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
 
   return (
     <div style={{ flex: 1, padding: '20px var(--cp-sp-5) 48px' }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-end',
-          gap: 'var(--cp-sp-4)',
-          marginBottom: 'var(--cp-sp-4)',
-        }}
-      >
+      <div className="hub-catalog-heading">
         <div>
           <h1>{t('SERVICES.TITLE')}</h1>
           <div style={{ fontSize: 12, color: 'var(--cp-text-secondary)', marginTop: 3 }}>
@@ -93,7 +82,7 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
             })}
           </div>
         </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--cp-sp-3)' }}>
+        <div className="hub-catalog-actions">
           <ServicesFilters filters={filters} teams={teams} onChange={setFilters} />
           {canCreate ? (
             <button
@@ -144,7 +133,9 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
         />
       ) : null}
 
+      {(filters.query || filters.team || filters.health) && <button className="cp-btn cp-btn--ghost" type="button" onClick={() => setFilters({ query: '', team: '', health: '' })}>{t('COMMON.CLEAR_FILTERS')}</button>}
       <ServicesTable
+        environment={hub.environment}
         rows={visibleRows}
         isLoading={hub.isLoading}
         windowDays={hub.windowDays}

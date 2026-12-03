@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { unlockService, updateService } from '@/api/registry.api';
 import { useAdminMutation } from '@/features/service-admin/useAdminMutation';
+import { usePendingChanges } from '@/hooks/usePendingChanges';
 import { AdminCard, Field } from './AdminCard';
 import type { ServiceCardField, ServiceCardInput, ServiceDetail } from '@/types/api';
 
@@ -40,6 +41,7 @@ export function ServiceCardForm({ service, canEditRepository, onSaved }: Service
     if (draft[key].trim() !== original[key]) changes[key] = draft[key].trim();
   }
   const isDirty = Object.keys(changes).length > 0;
+  usePendingChanges(isDirty);
   const locked = new Set(service.reg_locked_fields);
 
   const save = async (): Promise<void> => {
@@ -91,6 +93,7 @@ export function ServiceCardForm({ service, canEditRepository, onSaved }: Service
           padding: 'var(--cp-sp-4)',
         }}
       >
+        {mutation.error && <p className="cp-banner cp-banner--error" role="alert" style={{ gridColumn: '1 / -1' }}>{mutation.error}</p>}
         <Field label={t('ADMIN.FIELD_SLUG')} hint={t('ADMIN.SLUG_HINT')}>
           <input className="cp-input cp-code" value={service.reg_slug} disabled />
         </Field>

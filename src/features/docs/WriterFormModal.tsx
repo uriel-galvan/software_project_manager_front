@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { createWriter, updateWriter } from '@/api/docs.api';
+import { useConfirmClose } from '@/hooks/useConfirmClose';
 import { Modal } from '@/components/common/Modal';
 import type { McpWriter, McpWriterSecret, ServiceSummary } from '@/types/api';
+import { levelsOf, splitLevels, WriterServiceLevels, type WriterLevels } from './WriterServiceLevels';
 
 interface WriterFormModalProps {
   /** `undefined` = alta. */
@@ -25,21 +27,22 @@ export function WriterFormModal({
   const { t } = useTranslation();
   const [name, setName] = useState<string>(writer?.regd16_name ?? '');
   const [login, setLogin] = useState<string>(writer?.regd16_github_login ?? '');
-  const [chosen, setChosen] = useState<string[]>(writer?.services ?? []);
+  const [levels, setLevels] = useState<WriterLevels>(() => levelsOf(writer));
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
-  const canSave = name.trim() !== '' && chosen.length > 0 && !isSaving;
+  const isDirty = name !== (writer?.regd16_name || '') || login !== (writer?.regd16_github_login || '') || JSON.stringify(splitLevels(levels)) !== JSON.stringify(splitLevels(levelsOf(writer)));
+  const requestClose = useConfirmClose(onClose, isDirty);
+  const close = (): void => { if (!isSaving) requestClose(); };
+  const split = splitLevels(levels);
+  const hasAccess = split.services.length + split.read_services.length > 0;
+  const canSave = name.trim() !== '' && hasAccess && !isSaving;
 
-  const toggle = (slug: string): void =>
-    setChosen((current) =>
-      current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug],
-    );
 
   const save = (): void => {
     setIsSaving(true);
     setError('');
-    const input = { name: name.trim(), github_login: login.trim(), services: chosen };
+    const input = { name: name.trim(), github_login: login.trim(), ...split };
     const request = writer
       ? updateWriter(writer.regd16_index, input)
       : createWriter(input);
@@ -53,7 +56,7 @@ export function WriterFormModal({
 
   return (
     <Modal
-      onClose={onClose}
+      onClose={close}
       header={
         <div style={{ fontSize: 14, fontWeight: 600 }}>
           {t(writer ? 'DOCS.WRITER_EDIT' : 'DOCS.WRITER_NEW')}
@@ -61,7 +64,7 @@ export function WriterFormModal({
       }
       footer={
         <>
-          <button type="button" className="cp-btn cp-btn--ghost" onClick={onClose}>
+          <button type="button" className="cp-btn cp-btn--ghost" onClick={close}>
             {t('DOCS.CANCEL')}
           </button>
           <button
@@ -99,32 +102,11 @@ export function WriterFormModal({
             {t('DOCS.WRITER_GITHUB_HINT')}
           </span>
         </label>
-        <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 4 }}>
-          <legend style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-            {t('DOCS.WRITER_SERVICES')}
-          </legend>
-          <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
-            {t('DOCS.WRITER_SERVICES_HINT')}
-          </span>
-          <div style={{ maxHeight: 200, overflowY: 'auto', display: 'grid', gap: 2 }}>
-            {services.map((service) => (
-              <label
-                key={service.reg_slug}
-                style={{ display: 'flex', gap: 'var(--cp-sp-3)', fontSize: 12, alignItems: 'center' }}
-              >
-                <input
-                  type="checkbox"
-                  checked={chosen.includes(service.reg_slug)}
-                  onChange={() => toggle(service.reg_slug)}
-                />
-                <span>{service.reg_name || service.reg_slug}</span>
-                <span className="cp-code" style={{ color: 'var(--cp-text-secondary)' }}>
-                  {service.reg_slug}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <WriterServiceLevels
+          services={services}
+          levels={levels}
+          onChange={(slug, level) => setLevels((current) => ({ ...current, [slug]: level }))}
+        />
         {error ? (
           <div className="cp-banner cp-banner--error" role="alert">
             {error}

@@ -1,5 +1,5 @@
 /** SMART — ficha de servicio: catálogo de endpoints y dependencias gruesas. */
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchService, fetchServiceEndpoints } from '@/api/registry.api';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -11,6 +11,7 @@ import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useEndpointTraffic } from '@/hooks/useEndpointTraffic';
+import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { isDocumented } from '@/hooks/useEndpointMarks';
 import { neighboursOf } from '@/utils/graph';
 import { canCreateService, canManageService } from '@/utils/permissions';
@@ -35,7 +36,10 @@ const EMPTY_FILTERS: EndpointFilters = {
 interface ServiceDetailPageProps {
   slug: string;
   showGuides: boolean;
-  onChangeGuidesTab: (show: boolean) => void;
+  technicalOnly?: boolean;
+  onChangeGuidesTab: (show: boolean, tab?: string) => void;
+  /** Las notas viven en su propia pantalla, ya filtrada por este servicio. */
+  onOpenNotes: (slug: string) => void;
   onOpenEndpoint: (slug: string, endpointId: number) => void;
   onOpenService: (slug: string) => void;
 }
@@ -51,18 +55,24 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
   const copy = useHealthCopy();
   const serviceName = useServiceName();
 
-  const [selectedTab, setTab] = useState<Exclude<ServiceTab, 'guides'>>('endpoints');
+  const [query, patch] = useRouteQuery();
+  const requestedTab = query.get('tab');
+  const selectedTab = requestedTab === 'dependencies' || requestedTab === 'admin' ? requestedTab : 'endpoints';
   const canManage = canManageService(hub.me, props.slug);
-  const serviceTab = selectedTab === 'admin' && !canManage ? 'endpoints' : selectedTab;
-  const tab = props.showGuides ? 'guides' : serviceTab;
-
+  const tab = props.showGuides ? 'guides' : selectedTab === 'admin' && !canManage ? 'endpoints' : selectedTab;
   const onTabChange = (next: ServiceTab): void => {
-    if (next !== 'guides') setTab(next);
-    if ((next === 'guides') !== props.showGuides) props.onChangeGuidesTab(next === 'guides');
+    if (next === 'notes') { props.onOpenNotes(props.slug); return; }
+    if (!props.technicalOnly || next === 'guides' || props.showGuides) props.onChangeGuidesTab(next === 'guides', next);
+    else patch({ tab: next === 'endpoints' ? undefined : next });
   };
-  const [filters, setFilters] = useState<EndpointFilters>(EMPTY_FILTERS);
-  const [sortKey, setSortKey] = useState<EndpointSortKey>('consumers');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const filters: EndpointFilters = {
+    ...EMPTY_FILTERS, query: query.get('q') || '', tag: query.get('tag') || '',
+    methods: (query.get('methods') || '').split(',').filter((method): method is EndpointFilters['methods'][number] => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].includes(method)),
+    onlyDeprecated: query.get('deprecated') === '1', onlyUndocumented: query.get('undocumented') === '1', includeRetired: query.get('retired') === '1',
+  };
+  const setFilters = (next: EndpointFilters): void => patch({ q: next.query, tag: next.tag, methods: next.methods.join(','), deprecated: next.onlyDeprecated ? '1' : undefined, undocumented: next.onlyUndocumented ? '1' : undefined, retired: next.includeRetired ? '1' : undefined });
+  const sortKey: EndpointSortKey = query.get('sort') === 'path' ? 'path' : query.get('sort') === 'calls' ? 'calls' : 'consumers';
+  const sortDirection: SortDirection = query.get('dir') === 'asc' ? 'asc' : 'desc';
 
   const bundle = useAsync<ServiceBundle>(
     async (signal) => {
@@ -135,14 +145,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
     [hub.graph, props.slug],
   );
 
-  const onSort = (key: EndpointSortKey): void => {
-    if (key === sortKey) {
-      setSortDirection((current) => (current === 'desc' ? 'asc' : 'desc'));
-      return;
-    }
-    setSortKey(key);
-    setSortDirection('desc');
-  };
+  const onSort = (key: EndpointSortKey): void => patch({ sort: key, dir: key === sortKey && sortDirection === 'desc' ? 'asc' : 'desc' });
 
   if (bundle.error) return <ErrorState error={bundle.error} onRetry={bundle.reload} />;
   if (!bundle.data) {
@@ -173,6 +176,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         health={health}
         endpointCount={allEndpoints.length}
         activeTab={tab}
+        technicalOnly={props.technicalOnly}
         canManage={canManage}
         onTabChange={onTabChange}
         onOpenHealth={() => hub.openHealthPanel(props.slug)}
@@ -192,7 +196,8 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
 
       {tab === 'endpoints' ? (
         <div style={{ padding: 'var(--cp-sp-4) var(--cp-sp-5) 0' }}>
-          <ServiceFrontendCard service={props.slug} onOpenService={props.onOpenService} />
+          {!props.technicalOnly && <details><summary>{t('FRONTEND.TITLE')}</summary><ServiceFrontendCard service={props.slug} onOpenService={props.onOpenService} readOnly /></details>}
+
           <EndpointFiltersBar
             filters={filters}
             methodCounts={methodCounts}
@@ -240,6 +245,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             ) : null}
           </div>
           <EndpointsTable
+            environment={hub.environment}
             endpoints={sorted}
             traffic={traffic.byEndpoint}
             isLoading={bundle.isLoading}
@@ -248,6 +254,8 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             sortKey={sortKey}
             sortDirection={sortDirection}
             onSort={onSort}
+            failedIds={traffic.failedIds}
+            onRetryTraffic={traffic.retry}
             onOpenEndpoint={(id) => props.onOpenEndpoint(props.slug, id)}
             emptyHint={t(
               filters.includeRetired
@@ -261,6 +269,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
       ) : tab === 'admin' ? (
         <ServiceAdminTab
           service={service}
+          onOpenService={props.onOpenService}
           canEditRepository={canCreateService(hub.me)}
           onServiceChanged={() => {
             bundle.reload();

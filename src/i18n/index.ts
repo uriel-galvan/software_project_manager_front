@@ -6,6 +6,8 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import es from './locales/es.json';
 import en from './locales/en.json';
+import uxEs from './locales/ux.es.json';
+import uxEn from './locales/ux.en.json';
 
 export const SUPPORTED_LANGUAGES = ['es', 'en'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -30,8 +32,8 @@ i18n.on('languageChanged', (nextLanguage) => {
 
 void i18n.use(initReactI18next).init({
   resources: {
-    es: { translation: es },
-    en: { translation: en },
+    es: { translation: { ...es, UX: uxEs } },
+    en: { translation: { ...en, UX: uxEn } },
   },
   lng: language,
   fallbackLng: 'es',

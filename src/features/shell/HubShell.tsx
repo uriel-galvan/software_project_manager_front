@@ -1,8 +1,13 @@
 /** SMART — arma la pantalla: miga de pan, ruta activa, panel de salud y paleta. */
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppNavigation } from '@/components/layout/AppNavigation';
+import { Modal } from '@/components/common/Modal';
 import { Breadcrumbs, type Crumb } from '@/components/layout/Breadcrumbs';
 import { TableSkeleton } from '@/components/common/Skeleton';
+import { AccessPage } from '@/features/access/AccessPage';
+import { PendingAccessPage } from '@/features/access/PendingAccessPage';
+import { useLogout } from '@/features/access/useLogout';
 import { DocsPage } from '@/features/docs/DocsPage';
 import { EndpointDetailPage } from '@/features/endpoint-detail/EndpointDetailPage';
 import { GuideDetailPage } from '@/features/guides/GuideDetailPage';
@@ -16,15 +21,20 @@ import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
 import { ServicesPage } from '@/features/services/ServicesPage';
 import { StatesPage } from '@/features/system/StatesPage';
 import { SystemPage } from '@/features/system/SystemPage';
-import { canCreateService } from '@/utils/permissions';
+import { TechnicalPage } from '@/features/technical/TechnicalPage';
+import { GlobalTemplatesPage } from '@/features/templates/GlobalTemplatesPage';
+import { isAwaitingAccess } from '@/utils/access';
+import { canCreateService, isHubAdmin } from '@/utils/permissions';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
 import { useHub, useServiceName } from './HubContext';
-import type { Route, ThemeMode } from '@/types/ui';
+import type { EndpointSection, Route, ThemeMode } from '@/types/ui';
 
 const TemplatePage = lazy(() => import('@/features/templates/TemplatePage'));
 
 interface HubShellProps {
   route: Route;
+  isMenuOpen: boolean;
+  onCloseMenu: () => void;
   theme: ThemeMode;
   healthFor: string | null;
   isSearchOpen: boolean;
@@ -37,6 +47,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
   const serviceName = useServiceName();
+  const logout = useLogout(hub.notify);
   const [endpointLabel, setEndpointLabel] = useState<string>('');
 
   const env = props.route.env;
@@ -44,17 +55,21 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     props.navigate({ env, screen: 'services', ...partial });
 
   const openService = (slug: string): void => go({ screen: 'service', slug });
-  const openEndpoint = (slug: string, endpointId: number): void =>
-    go({ screen: 'endpoint', slug, endpointId });
+  const openEndpoint = (slug: string, endpointId: number, section?: EndpointSection): void =>
+    go({ screen: 'endpoint', slug, endpointId, search: section === 'contract' ? 'tab=contract' : undefined });
   const openDeps = (slug: string, endpointId: number): void =>
     go({ screen: 'endpointDeps', slug, endpointId });
   const openGuide = (slug: string, guideSlug: string): void =>
     go({ screen: 'guide', slug, guideSlug });
 
   const crumbs = buildCrumbs();
-  const screen = props.route.screen;
-  const activeTab = screen === 'states' || screen === 'system' || screen === 'docs'
-    || screen === 'globalGuides' ? screen : screen === 'notes' || screen === 'note' ? 'notes' : null;
+  const mainRef = useRef<HTMLElement>(null);
+  const locationKey = `${props.route.screen}/${props.route.slug}/${props.route.endpointId}/${props.route.guideSlug}/${props.route.revision}`;
+  const previousLocation = useRef(locationKey);
+  useEffect(() => {
+    if (previousLocation.current !== locationKey) mainRef.current?.focus();
+    previousLocation.current = locationKey;
+  }, [locationKey]);
 
   const healthService = props.healthFor
     ? hub.services.find((service) => service.reg_slug === props.healthFor)
@@ -62,17 +77,16 @@ export function HubShell(props: HubShellProps): React.ReactElement {
 
   return (
     <>
-      <Breadcrumbs
-        crumbs={crumbs}
-        activeTab={activeTab}
-        onGoStates={() => go({ screen: 'states' })}
-        onGoSystem={() => go({ screen: 'system' })}
-        onGoDocs={() => go({ screen: 'docs' })}
-        onGoGuides={() => go({ screen: 'globalGuides' })}
-        onGoNotes={() => go({ screen: 'notes' })}
-      />
-
-      {renderScreen()}
+      <div className="hub-workspace">
+        <aside className="hub-sidebar"><AppNavigation route={props.route} canManageAccess={isHubAdmin(hub.me)} /></aside>
+        <div className="hub-content">
+          <Breadcrumbs crumbs={crumbs} />
+          <main ref={mainRef} id="hub-main" tabIndex={-1}>{renderScreen()}</main>
+        </div>
+      </div>
+      {props.isMenuOpen ? <Modal size="sm" ariaLabel={t('UX.MENU')} header={<strong>{t('COMMON.APP_NAME')}</strong>} onClose={props.onCloseMenu}>
+        <AppNavigation route={props.route} onNavigate={props.onCloseMenu} canManageAccess={isHubAdmin(hub.me)} />
+      </Modal> : null}
 
       {props.healthFor ? (
         <HealthPanel
@@ -108,6 +122,11 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   );
 
   function renderScreen(): React.ReactElement {
+    // Entró con Keycloak pero el administrador aún no le da acceso (o se lo quitó): nada más tiene sentido.
+    if (hub.me && isAwaitingAccess(hub.me)) return <PendingAccessPage me={hub.me} onLogout={logout} />;
+    if (props.route.screen === 'access') return isHubAdmin(hub.me) ? <AccessPage /> : <DocsPage />;
+    if (props.route.screen === 'technical') return <TechnicalPage route={props.route} navigate={props.navigate} />;
+    if (props.route.screen === 'globalTemplates') return <GlobalTemplatesPage env={env} navigate={props.navigate} />;
     if (props.route.screen === 'states') return <StatesPage />;
     if (props.route.screen === 'system') return <SystemPage theme={props.theme} />;
     // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
@@ -165,7 +184,8 @@ export function HubShell(props: HubShellProps): React.ReactElement {
           key={slug}
           slug={slug}
           showGuides={screen === 'guides'}
-          onChangeGuidesTab={(show) => go({ screen: show ? 'guides' : 'service', slug })}
+          onChangeGuidesTab={(show, tab) => go({ screen: show ? 'guides' : 'service', slug, search: !show && tab ? new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(props.route.search)), tab }).toString() : undefined })}
+          onOpenNotes={(serviceSlug) => go({ screen: 'technical', search: new URLSearchParams({ section: 'modules', service: serviceSlug }).toString() })}
           onOpenEndpoint={openEndpoint}
           onOpenService={openService}
         />
@@ -194,11 +214,13 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   }
 
   function buildCrumbs(): Crumb[] {
+    if (props.route.screen === 'technical') return [{ label: t('UX.TECHNICAL') }];
+    if (props.route.screen === 'globalTemplates') return [{ label: t('UX.MANUALS'), onClick: () => go({ screen: 'globalGuides' }) }, { label: t('UX.TEMPLATES') }];
     if (props.route.screen === 'states') return [{ label: t('NAV.STATES') }];
     if (props.route.screen === 'system') return [{ label: t('NAV.SYSTEM') }];
-    if (props.route.screen === 'docs') return [{ label: t('NAV.DOCS') }];
-    if (props.route.screen === 'globalGuides') return [{ label: t('GUIDES.TITLE') }];
-    if (props.route.screen === 'notes') return [{ label: t('NOTES.TITLE') }];
+    if (props.route.screen === 'docs') return [{ label: t('UX.MANAGEMENT') }];
+    if (props.route.screen === 'globalGuides') return [{ label: t('UX.MANUALS') }];
+    if (props.route.screen === 'notes') return [{ label: t('UX.TECHNICAL'), onClick: () => go({ screen: 'technical' }) }, { label: t('UX.TECHNICAL_NOTES') }];
     if (props.route.screen === 'note') {
       return [
         { label: t('NOTES.TITLE'), onClick: () => go({ screen: 'notes' }) },

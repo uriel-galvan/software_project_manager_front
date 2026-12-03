@@ -1,13 +1,15 @@
 /** SMART — entrega de documentación (zip) y administración de los escritores del MCP. */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchMe, logout } from '@/api/docs.api';
-import { ApiError } from '@/api/client';
+import { fetchMe } from '@/api/docs.api';
 import { useHub } from '@/features/shell/HubContext';
+import { useRouteQuery } from '@/hooks/useRouteQuery';
+import { routeToHash } from '@/hooks/useHashRoute';
 import { useAsync } from '@/hooks/useAsync';
 import { documentableServices, manageableServices } from '@/utils/docs';
-import { suppress } from '@/utils/autoLogin';
+import { useLogout } from '@/features/access/useLogout';
 import { ConnectCard } from './ConnectCard';
+import { PersonalTokenCard } from './PersonalTokenCard';
 import { SessionStrip } from './SessionStrip';
 import { StatusCard } from './StatusCard';
 import { UploadCard } from './UploadCard';
@@ -18,6 +20,9 @@ import type { Me } from '@/types/api';
 export function DocsPage(): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
+  const [query] = useRouteQuery();
+  const requestedTab = query.get('tab') || 'upload';
+  const tab = ['upload', 'coverage', 'history', 'mcp', 'writers'].includes(requestedTab) ? requestedTab : 'upload';
   // `me` también entrega la cookie CSRF que las escrituras necesitan.
   const me = useAsync<Me>((signal) => fetchMe(signal), []);
   const [refreshKey, setRefreshKey] = useState<number>(0);
@@ -29,27 +34,18 @@ export function DocsPage(): React.ReactElement {
   const uploadServices = hub.services.filter((service) => documentable.has(service.reg_slug));
   const writerServices = hub.services.filter((service) => managed.has(service.reg_slug));
 
-  const onLogout = (): void => {
-    logout()
-      .then(() => {
-        suppress(); // cerró sesión a propósito: no se vuelve a entrar solo en esta pestaña
-        window.location.reload();
-      })
-      .catch((cause: unknown) =>
-        hub.notify(cause instanceof ApiError ? cause.message : String(cause), 'error'),
-      );
-  };
+  const onLogout = useLogout(hub.notify);
 
   // El cliente MCP se conecta al hub, no al front: en desarrollo es el mismo
   // origen (el proxy de Vite); si el front apunta a otro, esa es la URL.
   const hubUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) || window.location.origin;
 
   return (
-    <div style={{ flex: 1, padding: '20px var(--cp-sp-5) 48px', maxWidth: 1180 }}>
+    <section className="hub-page">
       <div style={{ marginBottom: 'var(--cp-sp-4)' }}>
-        <h1>{t('DOCS.TITLE')}</h1>
+        <h1>{t('UX.MANAGEMENT')}</h1>
         <div style={{ fontSize: 12, color: 'var(--cp-text-secondary)', marginTop: 3 }}>
-          {t('DOCS.SUBTITLE')}
+          {t('UX.MANAGEMENT_INTRO')}
         </div>
       </div>
 
@@ -61,8 +57,17 @@ export function DocsPage(): React.ReactElement {
         onLogout={onLogout}
       />
 
-      <ConnectCard hubUrl={hubUrl} notify={hub.notify} />
+      <nav className="hub-section-nav" aria-label={t('UX.MANAGEMENT')}>
+        {(['upload', 'coverage', 'history', 'mcp', 'writers'] as const).map(value => <a key={value} href={`#${routeToHash({ screen: 'docs', env: hub.environment, search: `tab=${value}` })}`} aria-current={tab === value ? 'page' : undefined}>{t(`UX.${value.toUpperCase()}`)}</a>)}
+      </nav>
+      <div className="hub-doc-panel" hidden={tab !== 'mcp'}>
+        <ConnectCard hubUrl={hubUrl} notify={hub.notify} />
+        {me.data?.status === 'approved' ? (
+          <PersonalTokenCard hubUrl={hubUrl} hasToken={me.data.has_token ?? false} notify={hub.notify} />
+        ) : null}
+      </div>
 
+      <div className="hub-doc-panel" hidden={tab !== 'upload'}>
       <UploadCard
         services={uploadServices}
         defaultEnvironment={hub.environment}
@@ -72,14 +77,17 @@ export function DocsPage(): React.ReactElement {
           hub.reload();
         }}
       />
+      </div>
+      <div className="hub-doc-panel" hidden={tab !== 'coverage'}>
       <StatusCard
         environment={hub.environment}
         refreshKey={refreshKey}
         documentable={documentable}
         notify={hub.notify}
       />
-      <UploadsTable refreshKey={refreshKey} />
-      <WritersCard services={writerServices} hubUrl={hubUrl} notify={hub.notify} />
-    </div>
+      </div>
+      <div className="hub-doc-panel" hidden={tab !== 'history'}><UploadsTable refreshKey={refreshKey} /></div>
+      <div className="hub-doc-panel" hidden={tab !== 'writers'}><WritersCard services={writerServices} hubUrl={hubUrl} notify={hub.notify} /></div>
+    </section>
   );
 }

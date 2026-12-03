@@ -69,7 +69,7 @@ export function documentableServices(me: Me | null, allSlugs: readonly string[])
   return allSlugs.filter((slug) => caps[slug]?.includes(PERMISSION.SERVICE_DOCUMENT));
 }
 
-/** El comando para conectar un cliente MCP SIN token: la persona autoriza con GitHub. */
+/** El comando para conectar un cliente MCP con la cuenta del hub: la persona inicia sesión con Keycloak. */
 export function mcpConnectCommand(hubUrl: string): string {
   const base = hubUrl.replace(/\/+$/, '');
   return `claude mcp add --transport http --scope user registry-hub ${base}/services/apis/mcp/`;

@@ -108,7 +108,10 @@
   min-height: 65vh;
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-r-sm);
-  background: var(--cp-bg-inset);
+  /* El documento trae sus propios colores (texto oscuro, pensados para el PDF) y no fondo: se
+     muestra como una hoja clara aunque la app esté en tema oscuro. */
+  color-scheme: light;
+  background: Canvas;
 }
 
 .guide-break {

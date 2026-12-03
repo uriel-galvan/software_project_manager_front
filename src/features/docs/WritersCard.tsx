@@ -129,8 +129,13 @@ export function WritersCard({ services, hubUrl, notify }: WritersCardProps): Rea
           </span>
           <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {writer.services.map((slug) => (
-              <span key={slug} className="cp-tag cp-code">
+              <span key={slug} className="cp-tag cp-code" title={t('DOCS.WRITER_LEVEL.write')}>
                 {slug}
+              </span>
+            ))}
+            {writer.read_services.map((slug) => (
+              <span key={slug} className="cp-tag cp-code" title={t('DOCS.WRITER_LEVEL.read')}>
+                {slug} · {t('DOCS.WRITER_LEVEL_SHORT_READ')}
               </span>
             ))}
           </span>

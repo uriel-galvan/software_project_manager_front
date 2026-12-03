@@ -33,13 +33,13 @@ export function EndpointFiltersBar({
 
   const toggles: { key: keyof EndpointFilters; labelKey: string }[] = [
     { key: 'onlyDeprecated', labelKey: 'ENDPOINTS.ONLY_DEPRECATED' },
-    { key: 'onlyUndocumented', labelKey: 'ENDPOINTS.ONLY_UNDOCUMENTED' },
+    { key: 'onlyUndocumented', labelKey: 'UX.SUMMARY_MISSING' },
     { key: 'includeRetired', labelKey: 'ENDPOINTS.INCLUDE_RETIRED' },
   ];
 
   return (
     <div
-      className="cp-card"
+      className="cp-card hub-endpoint-filters"
       style={{
         display: 'flex',
         flexWrap: 'wrap',

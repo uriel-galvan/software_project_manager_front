@@ -18,7 +18,7 @@ export function GuideRevisionPage({ service, slug, number }: GuideRevisionPagePr
   const title = request.data?.title || slug;
   const label = t('GUIDES.PREVIEW_TITLE', { title, number });
   return (
-    <main className="guide-page">
+    <section className="guide-page">
       <header className="guide-list-heading">
         <h1>{label}</h1>
         <button className="cp-btn cp-btn--ghost" type="button" disabled={request.isLoading}
@@ -37,7 +37,7 @@ export function GuideRevisionPage({ service, slug, number }: GuideRevisionPagePr
             srcDoc={request.data.html} title={label} />
         </>
       )}
-    </main>
+    </section>
   );
 }
 

@@ -19,20 +19,17 @@ export function SortableHeader<K extends string>({
 }: SortableHeaderProps<K>): React.ReactElement {
   const isActive = activeKey === sortKey;
   return (
-    <div
+    <button
+      type="button"
       className="cp-sortable"
       onClick={() => onSort(sortKey)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') onSort(sortKey);
-      }}
       style={{
+        font: 'inherit', border: 0, padding: 0, background: 'transparent', width: '100%',
         textAlign: align,
-        color: isActive ? 'var(--cp-primary-500)' : undefined,
+        color: isActive ? 'var(--cp-primary-500)' : 'var(--cp-text-primary)',
       }}
     >
       {label} {isActive ? (direction === 'desc' ? '↓' : '↑') : ''}
-    </div>
+    </button>
   );
 }

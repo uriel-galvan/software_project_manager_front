@@ -79,10 +79,10 @@ export function useEndpointMarks(): (input: MarksInput) => EndpointMark[] {
       if (!isDocumented(endpoint)) {
         marks.push({
           id: 'undocumented',
-          label: t('ENDPOINTS.MARK_UNDOCUMENTED'),
+          label: t('regd3_description' in endpoint ? 'ENDPOINTS.MARK_UNDOCUMENTED' : 'UX.SUMMARY_MISSING'),
           fg: 'var(--cp-text-secondary)',
           bg: 'var(--cp-n-200)',
-          tip: t('ENDPOINTS.TIP_UNDOCUMENTED'),
+          tip: t('regd3_description' in endpoint ? 'ENDPOINTS.TIP_UNDOCUMENTED' : 'UX.DOCUMENTATION_PARTIAL'),
         });
       }
 

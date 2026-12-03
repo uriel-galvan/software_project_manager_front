@@ -34,7 +34,7 @@ export function DocSection({ endpoint, repoUrl }: DocSectionProps): React.ReactE
   ];
 
   return (
-    <div
+    <div className="hub-two-column"
       style={{
         padding: 'var(--cp-sp-5)',
         display: 'grid',

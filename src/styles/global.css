@@ -24,6 +24,8 @@ h4 { font-size: 14px; font-weight: 600; line-height: 1.2; margin: 0; }
 p  { margin: 0; line-height: 1.6; }
 
 input, select, button, textarea { font-family: var(--cp-ff); }
+:focus-visible { outline: 3px solid var(--cp-primary-600); outline-offset: 3px; }
+.cp-btn:disabled { opacity: .6; cursor: not-allowed; }
 
 /* Datos técnicos: misma familia, tracking abierto (§6 — sin fuentes mono). */
 .cp-code { font-family: var(--cp-ff-code); letter-spacing: var(--cp-ls-code); }

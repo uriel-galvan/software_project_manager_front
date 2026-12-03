@@ -1,6 +1,6 @@
-/** Quién eres para el hub y qué puedes administrar; o cómo entrar con GitHub. */
+/** Quién eres para el hub y qué puedes administrar; o cómo entrar con Keycloak. */
 import { useTranslation } from 'react-i18next';
-import { githubLoginUrl } from '@/api/client';
+import { keycloakLoginUrl } from '@/api/client';
 import { Icon } from '@/components/common/Icon';
 import { unsuppress } from '@/utils/autoLogin';
 import { PERMISSION } from '@/utils/permissions';
@@ -28,7 +28,7 @@ export function SessionStrip({
 
   return (
     <div
-      className="cp-banner"
+      className="cp-banner hub-session-strip"
       style={{
         alignItems: 'center',
         marginBottom: 'var(--cp-sp-4)',
@@ -65,7 +65,7 @@ export function SessionStrip({
           <a
             className="cp-btn cp-btn--primary"
             style={{ marginLeft: 'auto', textDecoration: 'none' }}
-            href={githubLoginUrl(`/${window.location.hash}`)}
+            href={keycloakLoginUrl(`/${window.location.hash}`)}
             onClick={unsuppress}
           >
             {t('DOCS.LOGIN')}

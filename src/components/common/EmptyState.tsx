@@ -6,6 +6,8 @@ interface EmptyStateProps {
   body?: string;
   action?: React.ReactNode;
   compact?: boolean;
+  /** Un estado que ocupa toda la pantalla necesita un encabezado semántico. */
+  headingLevel?: 1 | 2 | 3;
 }
 
 export function EmptyState({
@@ -14,7 +16,9 @@ export function EmptyState({
   body,
   action,
   compact = false,
+  headingLevel,
 }: EmptyStateProps): React.ReactElement {
+  const Title = headingLevel === 1 ? 'h1' : headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'div';
   return (
     <div
       style={{
@@ -26,9 +30,9 @@ export function EmptyState({
     >
       <div style={{ maxWidth: 520 }}>
         <Icon name={icon} size={compact ? 22 : 30} color="var(--cp-text-muted)" />
-        <div style={{ fontSize: 14, fontWeight: 600, marginTop: 'var(--cp-sp-3)' }}>
+        <Title style={{ fontSize: 14, fontWeight: 600, margin: 'var(--cp-sp-3) 0 0' }}>
           {title}
-        </div>
+        </Title>
         {body ? (
           <p
             style={{

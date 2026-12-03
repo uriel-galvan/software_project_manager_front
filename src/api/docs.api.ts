@@ -19,8 +19,9 @@ export function fetchMe(signal?: AbortSignal): Promise<Me> {
   return apiGet<Me>('/auth/me/', undefined, signal);
 }
 
-export function logout(): Promise<void> {
-  return apiSend<void>('POST', '/auth/logout/');
+/** Cierra la sesión del hub; `logout_url` cierra también la de Keycloak (hay que navegar a ella). */
+export function logout(): Promise<{ logout_url: string }> {
+  return apiSend<{ logout_url: string }>('POST', '/auth/logout/');
 }
 
 export function fetchWriters(

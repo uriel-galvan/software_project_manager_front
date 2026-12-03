@@ -6,7 +6,7 @@
  * con el catálogo y estas dos columnas se rellenan después, de seis en seis,
  * para no abrir cuarenta peticiones de golpe.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchConsumers } from '@/api/registry.api';
 import type { EndpointTraffic } from '@/types/ui';
 
@@ -31,6 +31,8 @@ async function mapWithLimit<T>(
 export interface TrafficState {
   byEndpoint: Map<number, EndpointTraffic>;
   isLoading: boolean;
+  failedIds: ReadonlySet<number>;
+  retry: () => void;
 }
 
 export function useEndpointTraffic(endpointIds: number[]): TrafficState {
@@ -38,11 +40,15 @@ export function useEndpointTraffic(endpointIds: number[]): TrafficState {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   // La caché sobrevive a los cambios de filtro: un endpoint ya medido no se vuelve a pedir.
   const cache = useRef<Map<number, EndpointTraffic>>(new Map());
+  const failed = useRef(new Set<number>());
+  const [failedIds, setFailedIds] = useState<ReadonlySet<number>>(new Set());
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback((): void => { failed.current.clear(); setFailedIds(new Set()); setAttempt(value => value + 1); }, []);
 
   const signature = endpointIds.join(',');
 
   useEffect(() => {
-    const pending = endpointIds.filter((id) => !cache.current.has(id));
+    const pending = endpointIds.filter((id) => !cache.current.has(id) && !failed.current.has(id));
     if (pending.length === 0) {
       setByEndpoint(new Map(cache.current));
       setIsLoading(false);
@@ -65,8 +71,10 @@ export function useEndpointTraffic(endpointIds: number[]): TrafficState {
         cache.current.set(id, traffic);
         if (alive) setByEndpoint(new Map(cache.current));
       } catch {
-        // Un endpoint que falla deja su celda en «—»; no tumba la tabla.
-        cache.current.set(id, { consumers: 0, calls: 0, callsTotal: 0, errors: 0 });
+        // Una cancelación no es un resultado ni un fallo permanente.
+        if (!alive || controller.signal.aborted) return;
+        failed.current.add(id);
+        setFailedIds(new Set(failed.current));
       }
     }).finally(() => {
       if (alive) setIsLoading(false);
@@ -77,7 +85,7 @@ export function useEndpointTraffic(endpointIds: number[]): TrafficState {
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signature]);
+  }, [signature, attempt]);
 
-  return { byEndpoint, isLoading };
+  return { byEndpoint, isLoading, failedIds, retry };
 }

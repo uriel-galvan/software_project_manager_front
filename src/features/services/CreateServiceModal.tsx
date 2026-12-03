@@ -4,6 +4,7 @@ import { createService } from '@/api/registry.api';
 import { Modal } from '@/components/common/Modal';
 import { Field } from '@/features/service-admin/AdminCard';
 import { useAdminMutation } from '@/features/service-admin/useAdminMutation';
+import { useConfirmClose } from '@/hooks/useConfirmClose';
 
 interface CreateServiceModalProps {
   onClose: () => void;
@@ -23,6 +24,7 @@ export function CreateServiceModal({
   const [team, setTeam] = useState<string>('');
   const [repoUrl, setRepoUrl] = useState<string>('');
   const [description, setDescription] = useState<string>('');
+  const close = useConfirmClose(onClose, Boolean(slug || name || team || repoUrl || description));
 
   const submit = async (): Promise<void> => {
     const result = await mutation.run(
@@ -43,7 +45,7 @@ export function CreateServiceModal({
     <Modal
       size="sm"
       initialFocusRef={slugInput}
-      onClose={onClose}
+      onClose={close}
       header={<h4>{t('ADMIN.NEW_SERVICE_TITLE')}</h4>}
       footer={
         <>
@@ -59,7 +61,7 @@ export function CreateServiceModal({
             type="button"
             className="cp-btn cp-btn--ghost"
             style={{ marginLeft: 'auto' }}
-            onClick={onClose}
+            onClick={close}
           >
             {t('ADMIN.CANCEL')}
           </button>
@@ -77,6 +79,7 @@ export function CreateServiceModal({
         <p style={{ fontSize: 12, color: 'var(--cp-text-secondary)' }}>
           {t('ADMIN.NEW_SERVICE_HINT')}
         </p>
+        {mutation.error && <p className="cp-banner cp-banner--error" role="alert">{mutation.error}</p>}
         <Field label={t('ADMIN.FIELD_SLUG')} hint={t('ADMIN.SLUG_HINT')}>
           <input
             className="cp-input cp-code"

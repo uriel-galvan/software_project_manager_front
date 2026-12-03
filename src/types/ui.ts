@@ -75,6 +75,8 @@ export interface ServiceDependency {
 
 export type ScreenName =
   | 'services'
+  | 'technical'
+  | 'globalTemplates'
   | 'service'
   | 'endpoint'
   | 'endpointDeps'
@@ -88,11 +90,14 @@ export type ScreenName =
   | 'template'
   | 'states'
   | 'system'
-  | 'docs';
+  | 'docs'
+  | 'access';
 
 export interface Route {
   screen: ScreenName;
   env: Environment;
+  /** Estado de vista compartible; nunca se envía al API. */
+  search?: string;
   slug?: string;
   endpointId?: number;
   /** Slug de la guía dentro del servicio (no su id: el enlace del MCP lleva el slug). */

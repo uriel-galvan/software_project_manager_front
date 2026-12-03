@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
+import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { useAsync } from '@/hooks/useAsync';
 import { ContractSection } from './ContractSection';
 import { DepsSection } from './DepsSection';
@@ -16,7 +17,6 @@ import type { EndpointSection } from '@/types/ui';
 
 interface EndpointBundle {
   endpoint: EndpointDetail;
-  consumers: ConsumersPayload;
 }
 
 interface EndpointDetailPageProps {
@@ -27,7 +27,7 @@ interface EndpointDetailPageProps {
   onLabelResolved: (label: string) => void;
   onCopied: (messageKey: string) => void;
   onOpenService: (slug: string) => void;
-  onOpenEndpoint: (slug: string, endpointId: number) => void;
+  onOpenEndpoint: (slug: string, endpointId: number, section?: EndpointSection) => void;
   onOpenDepsScreen: (slug: string, endpointId: number) => void;
 }
 
@@ -36,19 +36,19 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
   const hub = useHub();
   const serviceName = useServiceName();
 
-  const [section, setSection] = useState<EndpointSection>(
-    props.isDepsScreen ? 'deps' : 'doc',
-  );
+  const [query, patch] = useRouteQuery();
+  const section: EndpointSection = query.get('tab') === 'contract' ? 'contract' : 'doc';
   const [isPathCopied, setIsPathCopied] = useState<boolean>(false);
 
   const bundle = useAsync<EndpointBundle>(
     async (signal) => {
       const endpoint = await fetchEndpoint(props.endpointId, signal);
-      const consumers = await fetchConsumers(props.endpointId, signal);
-      return { endpoint, consumers };
+      return { endpoint };
     },
-    [props.endpointId, hub.windowDays],
+    [props.endpointId],
   );
+
+  const consumers = useAsync<ConsumersPayload>(signal => fetchConsumers(props.endpointId, signal), [props.endpointId]);
 
   const endpointData = bundle.data?.endpoint ?? null;
   useEffect(() => {
@@ -60,7 +60,7 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
   }, [endpointData]);
 
   const stats = useMemo<EndpointStats>(() => {
-    const rows = bundle.data?.consumers.consumers ?? [];
+    const rows = consumers.data?.consumers ?? [];
     const callsTotal = rows.reduce((sum, row) => sum + row.calls_total, 0);
     const errors = rows.reduce((sum, row) => sum + row.errors, 0);
     return {
@@ -68,7 +68,7 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
       calls: rows.reduce((sum, row) => sum + row.calls_window, 0),
       errorRate: callsTotal > 0 ? errors / callsTotal : 0,
     };
-  }, [bundle.data]);
+  }, [consumers.data]);
 
   if (bundle.error) {
     if (bundle.error.status === 404) {
@@ -139,17 +139,17 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
         windowDays={hub.windowDays}
         section={activeSection}
         isPathCopied={isPathCopied}
+        hasConsumerData={Boolean(consumers.data) && !consumers.error}
         onSectionChange={(next) => {
           if (next === 'deps') {
             props.onOpenDepsScreen(endpoint.service, endpoint.regd3_index);
             return;
           }
-          setSection(next);
           // Salir de la pantalla completa de dependencias es un cambio de ruta,
           // no solo de pestaña: la URL tiene que dejar de decir /dependencies.
           if (props.isDepsScreen) {
-            props.onOpenEndpoint(endpoint.service, endpoint.regd3_index);
-          }
+            props.onOpenEndpoint(endpoint.service, endpoint.regd3_index, next);
+          } else patch({ tab: next });
         }}
         onCopyPath={copyPath}
         onOpenService={() => props.onOpenService(endpoint.service)}
@@ -159,10 +159,10 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
         <DocSection endpoint={endpoint} repoUrl={repoUrl} />
       ) : activeSection === 'contract' ? (
         <ContractSection schema={endpoint.regd3_schema} />
-      ) : (
+      ) : consumers.error ? <ErrorState error={consumers.error} onRetry={consumers.reload} /> : !consumers.data ? <TableSkeleton rows={4} columns="1fr 1fr" /> : (
         <DepsSection
           endpoint={endpoint}
-          consumers={bundle.data.consumers}
+          consumers={consumers.data}
           isFullScreen={props.isDepsScreen}
           onOpenFullScreen={() =>
             props.onOpenDepsScreen(endpoint.service, endpoint.regd3_index)

@@ -19,6 +19,7 @@ export default function App(): React.ReactElement {
   const [healthFor, setHealthFor] = useState<string | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isLinkCopied, setIsLinkCopied] = useState<boolean>(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const openHealthPanel = useCallback((slug: string): void => setHealthFor(slug), []);
 
@@ -58,7 +59,8 @@ export default function App(): React.ReactElement {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="hub-app">
+      <a className="hub-skip" href="#hub-main" onClick={event => { event.preventDefault(); document.getElementById('hub-main')?.focus(); }}>{t('UX.SKIP')}</a>
       <TopBar
         environment={route.env}
         onEnvironmentChange={setEnvironment}
@@ -69,6 +71,7 @@ export default function App(): React.ReactElement {
         theme={theme}
         onToggleTheme={toggleTheme}
         onGoHome={() => navigate({ screen: 'services', env: route.env })}
+        onOpenMenu={() => setIsMenuOpen(true)}
       />
 
       <HubProvider
@@ -84,6 +87,8 @@ export default function App(): React.ReactElement {
           onCloseHealth={() => setHealthFor(null)}
           onCloseSearch={() => setIsSearchOpen(false)}
           navigate={navigate}
+          isMenuOpen={isMenuOpen}
+          onCloseMenu={() => setIsMenuOpen(false)}
         />
       </HubProvider>
 

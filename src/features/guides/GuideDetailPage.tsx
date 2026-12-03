@@ -11,6 +11,7 @@ import { GuideActions } from './GuideActions';
 import { GuideRevisionsSummary, GuideStatus } from './GuideStatus';
 import { GuideValidity } from './GuideValidity';
 import './guides.css';
+import { ManualAreaNav } from './ManualAreaNav';
 
 interface GuideDetailPageProps {
   service: string;
@@ -19,24 +20,27 @@ interface GuideDetailPageProps {
 }
 
 export function GuideDetailPage({ service, slug, env }: GuideDetailPageProps): React.ReactElement {
+  const { t } = useTranslation();
   const request = useAsync((signal) => readGuide(service, slug, signal), [service, slug]);
   if (request.error) return <ErrorState error={request.error} onRetry={request.reload} />;
   if (!request.data) return <TableSkeleton rows={4} columns="1fr 1fr" />;
   const guide = request.data;
 
   return (
-    <main className="guide-page">
+    <section className="guide-page">
+      <ManualAreaNav env={env} active="manuals" service={service} />
       <header>
         <h1>{guide.title || slug}</h1>
         <GuideStatus guide={guide} />
         <GuideRevisionsSummary guide={guide} draftValid={guide.draft_review
           ? guide.draft_review.problems.length === 0 : guide.draft_valid} />
       </header>
+      {(guide.published_revision ?? guide.draft_revision) != null && <div className="hub-read-actions"><a className="cp-btn cp-btn--primary" href={guideHref(env, service, slug, (guide.published_revision ?? guide.draft_revision)!)}>{t(guide.published_revision != null ? 'UX.READ_MANUAL' : 'UX.REVIEW_DRAFT')}</a></div>}
       <GuideValidity detail={guide.vigencia_detalle} />
-      <GuideActions guide={guide} env={env} isLoading={request.isLoading} onReload={request.reload} />
       <Revisions guide={guide} env={env} />
+      <details className="cp-card guide-panel"><summary>{t('UX.MANUAL_ACTIONS')}</summary><GuideActions guide={guide} env={env} isLoading={request.isLoading} onReload={request.reload} /></details>
       <Events events={guide.events} />
-    </main>
+    </section>
   );
 }
 

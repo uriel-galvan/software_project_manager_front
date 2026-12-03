@@ -12,7 +12,7 @@ export function Icon({ name, size = 16, color, title }: IconProps): React.ReactE
       className="material-icons"
       aria-hidden={title ? undefined : true}
       title={title}
-      style={{ fontSize: size, color: color ?? 'inherit' }}
+      style={{ fontSize: size, color: color ?? 'inherit', width: size, height: size, flexShrink: 0, overflow: 'hidden' }}
     >
       {name}
     </span>
