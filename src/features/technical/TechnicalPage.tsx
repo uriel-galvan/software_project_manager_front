@@ -16,7 +16,9 @@ export function TechnicalPage({
 }): React.ReactElement {
   const { t } = useTranslation();
   const [query, patch] = useRouteQuery();
-  const section = query.get('section') || 'endpoints';
+  // `section=modules` es el enlace de antes: hoy es la lista de notas con el filtro "Módulo".
+  const rawSection = query.get('section') || 'endpoints';
+  const section = rawSection === 'modules' ? 'notes' : rawSection;
   const service = query.get('service') || '';
   const env = route.env;
   return (
@@ -27,7 +29,7 @@ export function TechnicalPage({
           <p>{t('UX.TECHNICAL_INTRO')}</p>
         </div>
         <nav className="hub-section-nav" aria-label={t('UX.TECHNICAL')}>
-          {['endpoints', 'modules', 'notes'].map((value) => (
+          {['endpoints', 'notes'].map((value) => (
             <a
               key={value}
               href={`#${routeToHash({ screen: 'technical', env, search: new URLSearchParams({ section: value, ...(service ? { service } : {}) }).toString() })}`}
@@ -52,7 +54,6 @@ export function TechnicalPage({
             showGuides={false}
             technicalOnly
             onChangeGuidesTab={() => navigate({ screen: 'guides', env, slug: service })}
-            onOpenNotes={(slug) => navigate({ screen: 'notes', env, slug })}
             onOpenService={(slug) => navigate({ screen: 'service', env, slug })}
             onOpenEndpoint={(slug, endpointId) =>
               navigate({ screen: 'endpoint', env, slug, endpointId })
@@ -63,9 +64,8 @@ export function TechnicalPage({
         )
       ) : (
         <NotesPage
-          key={section}
           env={env}
-          initialType={section === 'modules' ? 'modulo' : ''}
+          initialType={rawSection === 'modules' ? 'modulo' : ''}
           initialService={service}
           onServiceChange={(slug) => patch({ service: slug })}
         />

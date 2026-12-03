@@ -40,6 +40,8 @@
     "TYPE_FILTER": "Note type",
     "ALL_TYPES": "All",
     "EMPTY": "No notes match these filters.",
+    "EMPTY_TRUNCATED": "The hub did not deliver some notes of this type in its list.",
+    "TYPE_TRUNCATED": "The hub delivered {{shown}} of {{total}} notes and {{count}} of this type are not in that partial list. Choose a service to see them.",
     "TRUNCATED": "Showing {{shown}} of {{total}} notes. Filter by service to see the rest.",
     "MODULE": "Module: {{name}}",
     "NO_MODULE": "No module",
@@ -50,7 +52,8 @@
       "flujo": "Flow",
       "modulo": "Module",
       "endpoint": "Endpoint",
-      "glosario": "Glossary"
+      "glosario": "Glossary",
+      "indice": "Index"
     },
     "STATE": {
       "current": "Up to date",

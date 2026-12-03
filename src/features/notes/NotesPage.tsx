@@ -10,7 +10,7 @@ import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
-import { filterTechnicalNotes } from '@/utils/noteFilters';
+import { filterTechnicalNotes, notesOmittedByTruncation } from '@/utils/noteFilters';
 import type { Environment } from '@/types/api';
 import './notes.css';
 
@@ -19,10 +19,12 @@ interface NotesPageProps {
   /** Servicio con el que abre el filtro (desde la ficha de documentación). */
   initialService?: string;
   initialType?: string;
-  onServiceChange: (service: string) => void;
+  onServiceChange?: (service: string) => void;
+  /** Dentro de la ficha de un servicio la lista ya está acotada: no se ofrece cambiar de servicio. */
+  isServiceLocked?: boolean;
 }
 
-export function NotesPage({ env, initialService = '', initialType = '', onServiceChange }: NotesPageProps): React.ReactElement {
+export function NotesPage({ env, initialService = '', initialType = '', onServiceChange, isServiceLocked = false }: NotesPageProps): React.ReactElement {
   const { t } = useTranslation();
   const { services } = useHub();
   const serviceName = useServiceName();
@@ -37,19 +39,23 @@ export function NotesPage({ env, initialService = '', initialType = '', onServic
   const filtered = filterTechnicalNotes(data?.notes ?? [], type, query);
   const visible = filtered.slice(0, limit);
   const types = Object.entries(data?.types ?? {});
+  const omitted = notesOmittedByTruncation({
+    truncated: data?.truncated ?? false, type, query, types: data?.types ?? {}, matched: filtered.length,
+  });
+  const truncatedHint = omitted > 0 ? t('NOTES.TYPE_TRUNCATED', { count: omitted, shown: data?.notes.length ?? 0, total: data?.total ?? 0 }) : '';
 
   return (
     <section className="note-page">
-      <h1>{t(initialType === 'modulo' ? 'UX.MODULES' : 'UX.TECHNICAL_NOTES')}</h1>
+      <h2>{t('UX.TECHNICAL_NOTES')}</h2>
       <p className="note-muted">{t('NOTES.INTRO')}</p>
 
       <div className="note-filters">
         <label className="hub-note-search">{t('UX.SEARCH_NOTES')}<input className="cp-input" type="search" value={query} placeholder={t('UX.SEARCH_HINT')} onChange={event => { patch({ q: event.target.value }); setLimit(50); }} /></label>
-        <ServiceFilter services={services.map(item => ({ slug: item.reg_slug, name: item.reg_name || item.reg_slug }))} value={service} onChange={(value) => {
+        {isServiceLocked ? null : <ServiceFilter services={services.map(item => ({ slug: item.reg_slug, name: item.reg_name || item.reg_slug }))} value={service} onChange={(value) => {
           patch({ type: undefined });
           setLimit(50);
-          onServiceChange(value);
-        }} />
+          onServiceChange?.(value);
+        }} />}
         <div className="note-types" role="group" aria-label={t('NOTES.TYPE_FILTER')}>
           <button type="button" className={`cp-chip${type === '' ? ' note-chip--on' : ''}`}
             aria-pressed={type === ''} onClick={() => { patch({ type: 'all' }); setLimit(50); }}>
@@ -64,6 +70,7 @@ export function NotesPage({ env, initialService = '', initialType = '', onServic
         </div>
       </div>
       <p className="hub-note-results" role="status">{t('UX.SHOWING', { visible: visible.length, total: filtered.length })}</p>
+      {truncatedHint && visible.length > 0 ? <p className="note-muted" role="note">{truncatedHint}</p> : null}
 
       <div className="cp-card" aria-busy={request.isLoading}>
         {request.isLoading ? <TableSkeleton columns="1fr 1fr" rows={4} /> : request.error ? (
@@ -72,7 +79,7 @@ export function NotesPage({ env, initialService = '', initialType = '', onServic
           <ul className="note-list">
             {visible.map((note) => (
               <li key={note.slug} className="note-list-item">
-                <a className="note-link" href={`#${routeToHash({ screen: 'note', env, noteSlug: note.slug })}`}>
+                <a className="note-link" href={`#${routeToHash({ screen: 'note', env, noteSlug: note.slug, ...(isServiceLocked ? { search: new URLSearchParams({ from: service }).toString() } : {}) })}`}>
                   {note.title || note.slug}
                 </a>
                 <div className="note-meta">
@@ -84,7 +91,9 @@ export function NotesPage({ env, initialService = '', initialType = '', onServic
               </li>
             ))}
           </ul>
-        ) : <EmptyState icon="description" title={t('NOTES.EMPTY')} />}
+        ) : truncatedHint
+          ? <EmptyState icon="info" title={t('NOTES.EMPTY_TRUNCATED')} body={truncatedHint} />
+          : <EmptyState icon="description" title={t('NOTES.EMPTY')} />}
       </div>
       {visible.length < filtered.length && <button className="cp-btn cp-btn--ghost" type="button" onClick={() => setLimit(value => value + 50)}>{t('UX.SHOW_MORE')}</button>}
       {data?.truncated ? <p className="note-muted">{t('NOTES.TRUNCATED', { shown: data.notes.length, total: data.total })}</p> : null}

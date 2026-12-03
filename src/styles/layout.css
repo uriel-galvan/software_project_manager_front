@@ -8,6 +8,12 @@
 .hub-brand>span:last-child { font-size: 13px; }
 .hub-topbar-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
 .hub-topbar-tools :is(button,select) { color: var(--cp-text-primary); }
+/* El entorno cambia los datos de toda la app: se marca con color y no solo con el texto del selector. */
+.hub-topbar { border-bottom: 3px solid var(--hub-env-color, transparent); }
+.hub-topbar[data-env="dev"] { --hub-env-color: var(--cp-warning); }
+.hub-topbar[data-env="staging"] { --hub-env-color: var(--cp-info); }
+.hub-topbar[data-env="prod"] { --hub-env-color: var(--cp-success); }
+.hub-topbar-tools .hub-environment .cp-select { border: 2px solid var(--hub-env-color, var(--cp-border)); font-weight: 700; }
 .hub-topbar-tools label { display: flex; align-items: center; gap: 6px; }
 .hub-topbar-tools .cp-select { max-width: 130px; }
 .hub-menu-toggle { display: none; }
@@ -20,6 +26,8 @@
 .hub-nav-child { font-size: 13px; margin-left: 12px; }
 .hub-nav-parent[aria-current],.hub-nav-child[aria-current] { background: var(--cp-bg-tinted); color: var(--cp-primary-700); }
 .hub-nav-group a:hover { background: var(--cp-bg-inset); text-decoration: none; }
+.hub-nav-heading { display: block; padding: 4px 12px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--cp-text-secondary); }
+.hub-doc-text { font-size: 12px; color: var(--cp-text-secondary); max-width: 68ch; }
 .hub-nav-reference { margin-top: 32px; padding: 0 12px; }
 .hub-nav-reference summary { cursor: pointer; padding: 8px 0; }
 .hub-content { min-width: 0; }
@@ -92,3 +100,19 @@
   .cp-btn,.cp-chip,.cp-input,.cp-select { min-height: 44px; height: auto; }.cp-btn--icon { min-width: 44px; }.cp-seg { flex-wrap: wrap; }.cp-seg>button { min-height: 40px; }
   .cp-snackbar { width: calc(100% - 32px); max-width: 600px; bottom: 16px; }.cp-modal-backdrop { padding: 16px; }.cp-modal { max-height: calc(100dvh - 32px); }.cp-modal-body { padding: 16px; }
 }
+.hub-service-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; }
+.hub-stat { min-width: 0; background: var(--cp-bg-card); border: 1px solid var(--cp-border); border-radius: var(--cp-r); }
+.hub-stat-action { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 12px; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; }
+button.hub-stat-action { cursor: pointer; }
+button.hub-stat-action:hover { background: var(--cp-bg-inset); }
+.hub-stat-label { font-size: 11px; color: var(--cp-text-secondary); }
+.hub-stat-value { font-size: 20px; font-weight: 700; color: var(--cp-text-primary); }
+.hub-stat-value--warning { color: var(--cp-warning); }
+.hub-endpoint-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 11px 0 8px; font-size: 12px; color: var(--cp-text-secondary); }
+.hub-endpoint-toolbar-end { display: flex; flex-wrap: wrap; gap: 12px; margin-left: auto; }
+.hub-link-button { border: 0; background: transparent; padding: 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--cp-primary-500); cursor: pointer; }
+.hub-endpoint-group { border-top: 1px solid var(--cp-border); }
+.hub-data-table .hub-endpoint-group > tr:first-child > th { background: var(--cp-bg-inset); padding: 0; }
+.hub-group-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--cp-text-primary); text-align: left; cursor: pointer; }
+.hub-group-count { font-weight: 400; color: var(--cp-text-secondary); }
+@media(max-width:767px) { .hub-service-summary { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; } .hub-stat-action { padding: 6px 8px; } .hub-stat-value { font-size: 16px; } .hub-stat-label { overflow-wrap: anywhere; } .hub-endpoint-toolbar-end { margin-left: 0; } .hub-stat-action, .hub-link-button, .hub-group-toggle { min-height: 44px; } .hub-link-button { padding: 0 4px; } }

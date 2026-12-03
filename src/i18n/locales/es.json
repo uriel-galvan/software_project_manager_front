@@ -40,6 +40,8 @@
     "TYPE_FILTER": "Tipo de nota",
     "ALL_TYPES": "Todas",
     "EMPTY": "No hay notas con estos filtros.",
+    "EMPTY_TRUNCATED": "Hay notas de este tipo que el hub no entregó en la lista.",
+    "TYPE_TRUNCATED": "El hub entregó {{shown}} de {{total}} notas y {{count}} de este tipo no están en esa lista parcial. Elige un servicio para verlas.",
     "TRUNCATED": "Se muestran {{shown}} de {{total}} notas. Filtra por servicio para ver el resto.",
     "MODULE": "Módulo: {{name}}",
     "NO_MODULE": "Sin módulo",
@@ -50,7 +52,8 @@
       "flujo": "Flujo",
       "modulo": "Módulo",
       "endpoint": "Endpoint",
-      "glosario": "Glosario"
+      "glosario": "Glosario",
+      "indice": "Índice"
     },
     "STATE": {
       "current": "Vigente",

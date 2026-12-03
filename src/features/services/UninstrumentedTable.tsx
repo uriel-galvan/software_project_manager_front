@@ -72,7 +72,7 @@ export function UninstrumentedTable({
             <div className="cp-num">
               <CallVolume value={host.calls} />
             </div>
-            <div style={{ color: 'var(--cp-warning)', fontWeight: 600 }}>
+            <div style={{ color: 'var(--cp-warning)', fontWeight: 600, paddingLeft: 'var(--cp-sp-4)' }}>
               {t('SERVICES.UNINSTRUMENTED_MISSING')}
             </div>
           </div>

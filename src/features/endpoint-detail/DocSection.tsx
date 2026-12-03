@@ -1,9 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
+import { MarkdownView } from '@/features/notes/MarkdownView';
 import { isDocumented } from '@/hooks/useEndpointMarks';
 import { formatDate } from '@/utils/format';
 import type { EndpointDetail } from '@/types/api';
+
+/** El resumen del endpoint trae markdown, pero no resuelve `[[enlaces]]` de notas: se pintan como texto. */
+const NO_LINKS: readonly [] = [];
+const noteHref = (): string => '#';
 
 interface DocSectionProps {
   endpoint: EndpointDetail;
@@ -48,33 +53,18 @@ export function DocSection({ endpoint, repoUrl }: DocSectionProps): React.ReactE
           <>
             <h3>{endpoint.regd3_summary || endpoint.regd3_operation_id}</h3>
             {endpoint.regd3_description ? (
-              <p
-                style={{
-                  fontSize: 12,
-                  color: 'var(--cp-text-secondary)',
-                  margin: '8px 0 0',
-                  maxWidth: '68ch',
-                  textWrap: 'pretty',
-                }}
-              >
-                {endpoint.regd3_description}
-              </p>
+              <div className="hub-doc-text" style={{ margin: '8px 0 0' }}>
+                <MarkdownView source={endpoint.regd3_description} links={NO_LINKS} noteHref={noteHref} />
+              </div>
             ) : null}
 
             {endpoint.regd3_use_case ? (
               <>
                 <Divider />
                 <h4>{t('ENDPOINT.USE_CASE')}</h4>
-                <p
-                  style={{
-                    fontSize: 12,
-                    color: 'var(--cp-text-secondary)',
-                    margin: '6px 0 0',
-                    maxWidth: '68ch',
-                  }}
-                >
-                  {endpoint.regd3_use_case}
-                </p>
+                <div className="hub-doc-text" style={{ margin: '6px 0 0' }}>
+                  <MarkdownView source={endpoint.regd3_use_case} links={NO_LINKS} noteHref={noteHref} />
+                </div>
               </>
             ) : null}
 

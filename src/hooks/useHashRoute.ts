@@ -30,8 +30,6 @@ function routePath(route: Route): string {
       return `${base}/_accesos`;
     case 'globalGuides':
       return `${base}/guides`;
-    case 'notes':
-      return route.slug ? `${base}/services/${route.slug}/notes` : `${base}/notes`;
     case 'note':
       return `${base}/notes/${(route.noteSlug ?? '').split('/').map(encodeURIComponent).join('/')}`;
     case 'service':
@@ -73,6 +71,12 @@ function safeDecode(value: string): string {
   }
 }
 
+/** Ruta única de la lista global de notas: el enlace `/notes` cae aquí. */
+export function notesListRoute(env: Environment, service?: string): Route {
+  const search = new URLSearchParams({ section: 'notes', ...(service ? { service } : {}) }).toString();
+  return { screen: 'technical', env, search };
+}
+
 function parsePath(hash: string): Route {
   const parts = hash.replace(/^#?\/?/, '').split('/').filter(Boolean);
   const env = parts[0] && isEnvironment(parts[0]) ? parts[0] : DEFAULT_ENV;
@@ -87,7 +91,7 @@ function parsePath(hash: string): Route {
   if (parts[1] === 'guides' && parts.length === 2) return { screen: 'globalGuides', env };
   if (parts[1] === 'notes') {
     // El slug de una nota lleva `/` (`servicio/archivo`): es todo lo que sigue a `notes`.
-    if (parts.length === 2) return { screen: 'notes', env };
+    if (parts.length === 2) return notesListRoute(env);
     return { screen: 'note', env, noteSlug: parts.slice(2).map(safeDecode).join('/') };
   }
 
@@ -110,7 +114,8 @@ function parsePath(hash: string): Route {
       const screen: ScreenName = parts[5] === 'dependencies' ? 'endpointDeps' : 'endpoint';
       if (Number.isFinite(endpointId)) return { screen, env, slug, endpointId };
     }
-    if (parts[3] === 'notes') return { screen: 'notes', env, slug };
+    // Las notas de un servicio viven en su ficha (pestaña Notas).
+    if (parts[3] === 'notes' && parts.length === 4) return { screen: 'service', env, slug, search: 'tab=notes' };
     if (parts[3] === 'guides') {
       if (!parts[4]) return { screen: 'guides', env, slug };
       const guideSlug = safeDecode(parts[4]);
@@ -131,8 +136,33 @@ function parsePath(hash: string): Route {
 export function parseHash(hash: string): Route {
   const queryStart = hash.indexOf('?');
   const route = parsePath(queryStart < 0 ? hash : hash.slice(0, queryStart));
-  const search = queryStart < 0 ? '' : hash.slice(queryStart + 1);
+  // Los filtros del enlace mandan sobre los que trae la ruta de alias.
+  let search = queryStart < 0 ? '' : hash.slice(queryStart + 1);
+  if (route.search) {
+    const merged = new URLSearchParams(route.search);
+    new URLSearchParams(search).forEach((value, key) => merged.set(key, value));
+    search = merged.toString();
+  }
   return search ? { ...route, search } : route;
+}
+
+/**
+ * Lee la ruta del hash. Si era un alias de la lista de notas, reescribe la URL a su forma
+ * canónica (la página lee sus filtros de la URL, así que tienen que coincidir).
+ */
+function readRoute(): Route {
+  return canonicalize().route;
+}
+
+function canonicalize(): { route: Route; rewritten: boolean } {
+  const hash = window.location.hash;
+  const route = parseHash(hash);
+  const path = hash.split('?')[0];
+  const isAlias =
+    (route.screen === 'technical' && Boolean(hash) && !path.endsWith('/technical')) ||
+    (route.screen === 'service' && path.endsWith('/notes'));
+  if (isAlias) window.history.replaceState(null, '', `#${routeToHash(route)}`);
+  return { route, rewritten: isAlias };
 }
 
 /** Los formularios pueden cancelar la navegación sin cambiar permisos ni contratos. */
@@ -147,7 +177,7 @@ export interface HashRouter {
 }
 
 export function useHashRoute(): HashRouter {
-  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const [route, setRoute] = useState<Route>(readRoute);
   const current = useRef(route);
 
   useEffect(() => {
@@ -157,7 +187,12 @@ export function useHashRoute(): HashRouter {
       window.history.replaceState(null, '', `#${routeToHash(route)}`);
     }
     const onHashChange = (): void => {
-      const next = parseHash(window.location.hash);
+      const { route: next, rewritten } = canonicalize();
+      if (rewritten) {
+        // Quienes ya leyeron la URL vieja (filtros de la página) la releen en su forma canónica.
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        return;
+      }
       if (routeToHash(next) !== routeToHash(current.current) && !allowNavigation(next)) {
         window.history.replaceState(null, '', `#${routeToHash(current.current)}`);
         return;

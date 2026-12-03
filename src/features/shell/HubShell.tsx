@@ -15,7 +15,6 @@ import { GuideRevisionPage } from '@/features/guides/GuideRevisionPage';
 import { GlobalGuidesPage } from '@/features/guides/GlobalGuidesPage';
 import { HealthPanel } from '@/features/health/HealthPanel';
 import { NoteDetailPage } from '@/features/notes/NoteDetailPage';
-import { NotesPage } from '@/features/notes/NotesPage';
 import { SearchPalette } from '@/features/search/SearchPalette';
 import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
 import { ServicesPage } from '@/features/services/ServicesPage';
@@ -23,7 +22,9 @@ import { StatesPage } from '@/features/system/StatesPage';
 import { SystemPage } from '@/features/system/SystemPage';
 import { TechnicalPage } from '@/features/technical/TechnicalPage';
 import { GlobalTemplatesPage } from '@/features/templates/GlobalTemplatesPage';
+import { notesListRoute } from '@/hooks/useHashRoute';
 import { isAwaitingAccess } from '@/utils/access';
+import { serviceTabSearch } from '@/utils/navigation';
 import { canCreateService, isHubAdmin } from '@/utils/permissions';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
 import { useHub, useServiceName } from './HubContext';
@@ -78,14 +79,14 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   return (
     <>
       <div className="hub-workspace">
-        <aside className="hub-sidebar"><AppNavigation route={props.route} canManageAccess={isHubAdmin(hub.me)} /></aside>
+        <aside className="hub-sidebar"><AppNavigation route={props.route} isAdmin={isHubAdmin(hub.me)} /></aside>
         <div className="hub-content">
           <Breadcrumbs crumbs={crumbs} />
           <main ref={mainRef} id="hub-main" tabIndex={-1}>{renderScreen()}</main>
         </div>
       </div>
       {props.isMenuOpen ? <Modal size="sm" ariaLabel={t('UX.MENU')} header={<strong>{t('COMMON.APP_NAME')}</strong>} onClose={props.onCloseMenu}>
-        <AppNavigation route={props.route} onNavigate={props.onCloseMenu} canManageAccess={isHubAdmin(hub.me)} />
+        <AppNavigation route={props.route} onNavigate={props.onCloseMenu} isAdmin={isHubAdmin(hub.me)} />
       </Modal> : null}
 
       {props.healthFor ? (
@@ -132,10 +133,6 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
     if (props.route.screen === 'docs') return <DocsPage />;
     if (props.route.screen === 'globalGuides') return <GlobalGuidesPage key={`global-guides-${env}`} env={env} />;
-    if (props.route.screen === 'notes') {
-      return <NotesPage key={`notes-${env}-${props.route.slug ?? ''}`} env={env}
-        initialService={props.route.slug} onServiceChange={(slug) => go({ screen: 'notes', slug: slug || undefined })} />;
-    }
     if (props.route.screen === 'note' && props.route.noteSlug) {
       return <NoteDetailPage key={props.route.noteSlug} env={env} noteSlug={props.route.noteSlug} />;
     }
@@ -184,8 +181,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
           key={slug}
           slug={slug}
           showGuides={screen === 'guides'}
-          onChangeGuidesTab={(show, tab) => go({ screen: show ? 'guides' : 'service', slug, search: !show && tab ? new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(props.route.search)), tab }).toString() : undefined })}
-          onOpenNotes={(serviceSlug) => go({ screen: 'technical', search: new URLSearchParams({ section: 'modules', service: serviceSlug }).toString() })}
+          onChangeGuidesTab={(show, tab) => go({ screen: show ? 'guides' : 'service', slug, search: !show && tab ? serviceTabSearch(props.route.search, tab) : undefined })}
           onOpenEndpoint={openEndpoint}
           onOpenService={openService}
         />
@@ -219,11 +215,22 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     if (props.route.screen === 'states') return [{ label: t('NAV.STATES') }];
     if (props.route.screen === 'system') return [{ label: t('NAV.SYSTEM') }];
     if (props.route.screen === 'docs') return [{ label: t('UX.MANAGEMENT') }];
+    if (props.route.screen === 'access') return [{ label: t('UX.ADMINISTRATION') }, { label: t('NAV.ACCESS') }];
     if (props.route.screen === 'globalGuides') return [{ label: t('UX.MANUALS') }];
-    if (props.route.screen === 'notes') return [{ label: t('UX.TECHNICAL'), onClick: () => go({ screen: 'technical' }) }, { label: t('UX.TECHNICAL_NOTES') }];
     if (props.route.screen === 'note') {
+      // Una nota abierta desde la ficha de un servicio vuelve a esa ficha, no a la lista global.
+      const fromService = new URLSearchParams(props.route.search).get('from');
+      if (fromService) {
+        return [
+          { label: t('NAV.SERVICES'), onClick: () => go({ screen: 'services' }) },
+          { label: serviceName(fromService), onClick: () => openService(fromService) },
+          { label: t('UX.TECHNICAL_NOTES'), onClick: () => go({ screen: 'service', slug: fromService, search: 'tab=notes' }) },
+          { label: props.route.noteSlug ?? '', isCode: true },
+        ];
+      }
       return [
-        { label: t('NOTES.TITLE'), onClick: () => go({ screen: 'notes' }) },
+        { label: t('UX.TECHNICAL'), onClick: () => go({ screen: 'technical' }) },
+        { label: t('UX.TECHNICAL_NOTES'), onClick: () => go(notesListRoute(env)) },
         { label: props.route.noteSlug ?? '', isCode: true },
       ];
     }

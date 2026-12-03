@@ -1,26 +1,28 @@
 /** SMART — ficha de servicio: catálogo de endpoints y dependencias gruesas. */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchService, fetchServiceEndpoints } from '@/api/registry.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { ServiceGuides } from '@/features/guides/ServiceGuides';
 import { HealthBanner } from '@/features/health/HealthBanner';
+import { NotesPage } from '@/features/notes/NotesPage';
 import { ServiceAdminTab } from '@/features/service-admin/ServiceAdminTab';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
-import { useEndpointTraffic } from '@/hooks/useEndpointTraffic';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
-import { isDocumented } from '@/hooks/useEndpointMarks';
 import { neighboursOf } from '@/utils/graph';
 import { canCreateService, canManageService } from '@/utils/permissions';
 import { exactNumber } from '@/utils/format';
 import { EndpointFiltersBar } from './EndpointFiltersBar';
+import { EndpointListToolbar } from './EndpointListToolbar';
 import { EndpointsTable } from './EndpointsTable';
 import { ServiceDependencies } from './ServiceDependencies';
 import { ServiceFrontendCard } from './ServiceFrontendCard';
 import { ServiceHeader, type ServiceTab } from './ServiceHeader';
+import { ServiceSummary } from './ServiceSummary';
+import { useEndpointList } from './useEndpointList';
 import type { EndpointSummary, ServiceDetail } from '@/types/api';
 import type { EndpointFilters, EndpointSortKey, SortDirection } from '@/types/ui';
 
@@ -38,8 +40,6 @@ interface ServiceDetailPageProps {
   showGuides: boolean;
   technicalOnly?: boolean;
   onChangeGuidesTab: (show: boolean, tab?: string) => void;
-  /** Las notas viven en su propia pantalla, ya filtrada por este servicio. */
-  onOpenNotes: (slug: string) => void;
   onOpenEndpoint: (slug: string, endpointId: number) => void;
   onOpenService: (slug: string) => void;
 }
@@ -56,12 +56,13 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
   const serviceName = useServiceName();
 
   const [query, patch] = useRouteQuery();
+  const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(new Set());
+  const isGrouped = query.get('view') !== 'list';
   const requestedTab = query.get('tab');
-  const selectedTab = requestedTab === 'dependencies' || requestedTab === 'admin' ? requestedTab : 'endpoints';
+  const selectedTab: ServiceTab = requestedTab === 'dependencies' || requestedTab === 'admin' || (requestedTab === 'notes' && !props.technicalOnly) ? requestedTab : 'endpoints';
   const canManage = canManageService(hub.me, props.slug);
   const tab = props.showGuides ? 'guides' : selectedTab === 'admin' && !canManage ? 'endpoints' : selectedTab;
   const onTabChange = (next: ServiceTab): void => {
-    if (next === 'notes') { props.onOpenNotes(props.slug); return; }
     if (!props.technicalOnly || next === 'guides' || props.showGuides) props.onChangeGuidesTab(next === 'guides', next);
     else patch({ tab: next === 'endpoints' ? undefined : next });
   };
@@ -88,57 +89,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
   const allEndpoints = bundle.data?.endpoints ?? [];
   const health = hub.healthOf(props.slug);
 
-  const visible = useMemo<EndpointSummary[]>(() => {
-    const needle = filters.query.trim().toLowerCase();
-    return allEndpoints.filter((endpoint) => {
-      if (filters.onlyDeprecated && !endpoint.regd3_isdeprecated) return false;
-      if (filters.onlyUndocumented && isDocumented(endpoint)) return false;
-      if (filters.methods.length && !filters.methods.includes(endpoint.regd3_method)) {
-        return false;
-      }
-      if (filters.tag && !endpoint.regd3_tags.includes(filters.tag)) return false;
-      if (
-        needle &&
-        !`${endpoint.regd3_path_template} ${endpoint.regd3_summary}`
-          .toLowerCase()
-          .includes(needle)
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [allEndpoints, filters]);
-
-  const traffic = useEndpointTraffic(
-    useMemo(() => visible.map((endpoint) => endpoint.regd3_index), [visible]),
-  );
-
-  const sorted = useMemo<EndpointSummary[]>(() => {
-    const factor = sortDirection === 'desc' ? -1 : 1;
-    return [...visible].sort((a, b) => {
-      if (sortKey === 'path') {
-        return factor * a.regd3_path_template.localeCompare(b.regd3_path_template);
-      }
-      const statsA = traffic.byEndpoint.get(a.regd3_index);
-      const statsB = traffic.byEndpoint.get(b.regd3_index);
-      const valueA = sortKey === 'calls' ? (statsA?.calls ?? 0) : (statsA?.consumers ?? 0);
-      const valueB = sortKey === 'calls' ? (statsB?.calls ?? 0) : (statsB?.consumers ?? 0);
-      return factor * (valueA - valueB);
-    });
-  }, [visible, sortKey, sortDirection, traffic.byEndpoint]);
-
-  const methodCounts = useMemo<Record<string, number>>(() => {
-    const counts: Record<string, number> = {};
-    for (const endpoint of allEndpoints) {
-      counts[endpoint.regd3_method] = (counts[endpoint.regd3_method] ?? 0) + 1;
-    }
-    return counts;
-  }, [allEndpoints]);
-
-  const tags = useMemo<string[]>(
-    () => [...new Set(allEndpoints.flatMap((endpoint) => endpoint.regd3_tags))].sort(),
-    [allEndpoints],
-  );
+  const { sorted, groups, traffic, methodCounts, tags, undocumentedCount, deprecatedCount } = useEndpointList(allEndpoints, filters, sortKey, sortDirection);
 
   const neighbours = useMemo(
     () => neighboursOf(hub.graph, props.slug),
@@ -168,6 +119,9 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
     filters.onlyUndocumented ||
     filters.includeRetired;
 
+  // Con filtros activos o un solo grupo no hay nada que plegar: se muestra todo abierto.
+  const showAllGroups = hasFilters || groups.length <= 1;
+
   return (
     <div style={{ flex: 1, paddingBottom: 48 }}>
       <ServiceHeader
@@ -196,6 +150,15 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
 
       {tab === 'endpoints' ? (
         <div style={{ padding: 'var(--cp-sp-4) var(--cp-sp-5) 0' }}>
+          <ServiceSummary
+            endpointCount={allEndpoints.length}
+            undocumentedCount={undocumentedCount}
+            deprecatedCount={deprecatedCount}
+            consumerCount={neighbours.incoming.length}
+            dependencyCount={neighbours.outgoing.length}
+            onShowUndocumented={() => setFilters({ ...filters, onlyUndocumented: true })}
+            onOpenDependencies={() => onTabChange('dependencies')}
+          />
           {!props.technicalOnly && <details><summary>{t('FRONTEND.TITLE')}</summary><ServiceFrontendCard service={props.slug} onOpenService={props.onOpenService} readOnly /></details>}
 
           <EndpointFiltersBar
@@ -204,46 +167,18 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             tags={tags}
             onChange={setFilters}
           />
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--cp-sp-3)',
-              margin: '11px 0 8px',
-              fontSize: 12,
-              color: 'var(--cp-text-secondary)',
-            }}
-          >
-            <span>
-              {t('ENDPOINTS.COUNT_LABEL', {
-                visible: sorted.length,
-                total: allEndpoints.length,
-                sort: t(
-                  sortKey === 'consumers'
-                    ? 'ENDPOINTS.SORT_CONSUMERS'
-                    : sortKey === 'calls'
-                      ? 'ENDPOINTS.SORT_CALLS'
-                      : 'ENDPOINTS.SORT_PATH',
-                ),
-              })}
-            </span>
-            {hasFilters ? (
-              <button
-                type="button"
-                onClick={() => setFilters(EMPTY_FILTERS)}
-                style={{
-                  border: 0,
-                  background: 'transparent',
-                  color: 'var(--cp-primary-500)',
-                  fontWeight: 600,
-                  fontSize: 12,
-                  cursor: 'pointer',
-                }}
-              >
-                {t('COMMON.CLEAR_FILTERS')}
-              </button>
-            ) : null}
-          </div>
+          <EndpointListToolbar
+            visibleCount={sorted.length}
+            totalCount={allEndpoints.length}
+            sortKey={sortKey}
+            hasFilters={hasFilters}
+            isGrouped={isGrouped}
+            canCollapse={!showAllGroups}
+            onClearFilters={() => setFilters(EMPTY_FILTERS)}
+            onToggleGrouping={() => patch({ view: isGrouped ? 'list' : undefined })}
+            onExpandAll={() => setExpandedGroups(new Set(groups.map((group) => group.key)))}
+            onCollapseAll={() => setExpandedGroups(new Set())}
+          />
           <EndpointsTable
             environment={hub.environment}
             endpoints={sorted}
@@ -257,6 +192,13 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             failedIds={traffic.failedIds}
             onRetryTraffic={traffic.retry}
             onOpenEndpoint={(id) => props.onOpenEndpoint(props.slug, id)}
+            groups={isGrouped ? groups : undefined}
+            openGroups={showAllGroups ? new Set(groups.map((group) => group.key)) : expandedGroups}
+            onToggleGroup={(key) => setExpandedGroups((current) => {
+              const next = new Set(current);
+              if (!next.delete(key)) next.add(key);
+              return next;
+            })}
             emptyHint={t(
               filters.includeRetired
                 ? 'ENDPOINTS.NONE_MATCH_HINT_RETIRED'
@@ -266,6 +208,10 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         </div>
       ) : tab === 'guides' ? (
         <ServiceGuides service={props.slug} env={hub.environment} />
+      ) : tab === 'notes' ? (
+        <div style={{ padding: 'var(--cp-sp-4) var(--cp-sp-5) 0' }}>
+          <NotesPage env={hub.environment} initialService={props.slug} isServiceLocked />
+        </div>
       ) : tab === 'admin' ? (
         <ServiceAdminTab
           service={service}

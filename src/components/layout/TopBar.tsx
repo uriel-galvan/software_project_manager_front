@@ -21,7 +21,7 @@ export function TopBar(props: TopBarProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const language: Language = i18n.language.startsWith('en') ? 'en' : 'es';
   return (
-    <header className="hub-topbar">
+    <header className="hub-topbar" data-env={props.environment}>
       <button
         className="cp-btn cp-btn--ghost hub-menu-toggle"
         type="button"

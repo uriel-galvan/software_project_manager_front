@@ -16,6 +16,7 @@ import {
 } from '@/api/registry.api';
 import { healthIndex, healthViewOf, unreliableServices } from '@/utils/health';
 import { trafficIndex, trafficOf } from '@/utils/graph';
+import { cleanPlaceholder } from '@/utils/placeholder';
 import type { ApiError } from '@/api/client';
 import type {
   Environment,
@@ -119,7 +120,7 @@ export function HubProvider({
           slug: service.reg_slug,
           name: service.reg_name || service.reg_slug,
           description: service.reg_description,
-          team: service.reg_owner_team,
+          team: cleanPlaceholder(service.reg_owner_team),
           repoUrl: service.reg_repo_url,
           endpointCount: service.endpoint_count,
           consumerCount: traffic.consumerCount,

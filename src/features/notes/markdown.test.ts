@@ -66,3 +66,15 @@ describe('parseMarkdown', () => {
     expect(parseMarkdown('')).toEqual([]);
   });
 });
+
+describe('resumen de endpoint con markdown', () => {
+  it('el texto de /auth/config/ ya no deja asteriscos ni backticks visibles', () => {
+    const [block] = parseMarkdown('**Uso.** Informa el modo (`production`, `keycloak`). **Técnico.** GET /api/auth/config/.');
+    expect(block?.kind).toBe('paragraph');
+    const inline = (block as { inline: { kind: string }[] }).inline;
+    expect(inline.filter((node) => node.kind === 'strong')).toHaveLength(2);
+    expect(inline.filter((node) => node.kind === 'code')).toHaveLength(2);
+    expect(JSON.stringify(inline)).not.toContain('**');
+    expect(JSON.stringify(inline)).not.toContain('`');
+  });
+});

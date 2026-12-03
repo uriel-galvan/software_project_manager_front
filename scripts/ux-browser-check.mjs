@@ -200,9 +200,10 @@ await test('A01 Búsqueda: Escape con texto y restauración del foco', async pag
   await page.getByRole('dialog').getByRole('searchbox').fill('tickets'); await page.keyboard.press('Escape'); await page.getByRole('dialog').waitFor({ state: 'hidden' });
   assert.equal(await trigger.evaluate(element => document.activeElement === element), true);
 });
-await test('A02 Menú móvil mantiene acceso a Módulos', async page => {
+await test('A02 Menú móvil mantiene acceso a Notas y Módulos (pestaña dentro de Documentación Técnica)', async page => {
   await page.setViewportSize({ width: 390, height: 844 }); await open(page); await page.getByRole('button', { name: 'Abrir Menú' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'Módulos', exact: true }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Documentación Técnica', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Documentación Técnica' }).getByRole('link', { name: 'Notas Técnicas', exact: true }).click();
   await page.getByRole('link', { name: 'Módulo de Atención', exact: true }).waitFor(); assert.equal(await page.getByRole('dialog').count(), 0);
 });
 await test('A03 Inglés y tema oscuro conservan navegación', async page => {
@@ -233,9 +234,9 @@ await test('A07 Selector de ZIP cabe dentro de su tarjeta en móvil', async page
   }));
   assert.ok(dimensions.input <= dimensions.dropzone && dimensions.dropzone < dimensions.card, JSON.stringify(dimensions));
 });
-await test('A08 Módulos conserva indicador activo al seleccionar servicio', async page => {
-  await open(page, '/dev/technical?section=modules&service=helpdesk&q=atencion');
-  assert.equal(await page.locator('.hub-sidebar').getByRole('link', { name: 'Módulos', exact: true }).getAttribute('aria-current'), 'page');
+await test('A08 Documentación Técnica conserva indicador activo al filtrar notas por servicio', async page => {
+  await open(page, '/dev/technical?section=notes&type=modulo&service=helpdesk&q=atencion');
+  assert.equal(await page.locator('.hub-sidebar').getByRole('link', { name: 'Documentación Técnica', exact: true }).getAttribute('aria-current'), 'location');
 });
 for (const width of [390, 768, 1440]) for (const [name, route] of [
   ['servicios', '/dev/services'], ['servicio', '/dev/services/helpdesk'], ['modulos', '/dev/technical?section=modules'], ['manuales', '/dev/guides'], ['plantillas', '/dev/templates?service=helpdesk'], ['gestion', '/dev/_documentacion'], ['endpoint', '/dev/services/helpdesk/endpoints/1'],

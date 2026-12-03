@@ -6,6 +6,7 @@ import { Skeleton, TableSkeleton } from '@/components/common/Skeleton';
 import { SortableHeader } from '@/components/common/SortableHeader';
 import { useEndpointMarks } from '@/hooks/useEndpointMarks';
 import { routeToHash } from '@/hooks/useHashRoute';
+import { UNTAGGED_GROUP, type EndpointGroup } from '@/utils/endpointGroups';
 import type { EndpointSummary, Environment } from '@/types/api';
 import type { EndpointSortKey, EndpointTraffic, SortDirection } from '@/types/ui';
 
@@ -23,6 +24,10 @@ interface EndpointsTableProps {
   onSort: (key: EndpointSortKey) => void;
   onOpenEndpoint: (id: number) => void;
   emptyHint: string;
+  /** Si viene, los endpoints se muestran en grupos colapsables dentro de la misma tabla. */
+  groups?: EndpointGroup[];
+  openGroups?: ReadonlySet<string>;
+  onToggleGroup?: (key: string) => void;
 }
 
 export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
@@ -50,6 +55,79 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
       />
     </th>
   );
+  const renderRow = (endpoint: EndpointSummary): React.ReactElement => {
+    const stats = props.traffic.get(endpoint.regd3_index);
+    const marks = buildMarks({
+      endpoint,
+      consumers: stats?.consumers ?? null,
+      calls: stats?.calls ?? null,
+    });
+    const isHot = marks.some((mark) => mark.id === 'retired_hot');
+    return (
+      <tr
+        key={endpoint.regd3_index}
+        style={{
+          background: isHot ? 'var(--cp-error-surface)' : undefined,
+        }}
+      >
+        <td>
+          <MethodBadge method={endpoint.regd3_method} />
+        </td>
+        <td className="hub-path">
+          <a
+            className="cp-code"
+            href={`#${routeToHash({ screen: 'endpoint', env: props.environment, slug: endpoint.service, endpointId: endpoint.regd3_index })}`}
+            onClick={(event) => {
+              if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                event.preventDefault();
+                props.onOpenEndpoint(endpoint.regd3_index);
+              }
+            }}
+          >
+            {endpoint.regd3_path_template}
+          </a>
+        </td>
+        <td>{endpoint.regd3_summary || '—'}</td>
+        <td>
+          {endpoint.regd3_tags.map((tag) => (
+            <span className="cp-tag" key={tag}>
+              {tag}
+            </span>
+          ))}
+        </td>
+        <td className="cp-num">
+          {stats ? (
+            stats.consumers
+          ) : props.isTrafficLoading && !props.failedIds.has(endpoint.regd3_index) ? (
+            <Skeleton width={24} />
+          ) : (
+            '—'
+          )}
+        </td>
+        <td className="cp-num">
+          {stats ? (
+            <CallVolume value={stats.calls} />
+          ) : props.isTrafficLoading && !props.failedIds.has(endpoint.regd3_index) ? (
+            <Skeleton width={24} />
+          ) : (
+            '—'
+          )}
+        </td>
+        <td>
+          {marks.map((mark) => (
+            <span
+              key={mark.id}
+              title={mark.tip}
+              className="cp-tag"
+              style={{ background: mark.bg, color: mark.fg }}
+            >
+              {mark.label}
+            </span>
+          ))}
+        </td>
+      </tr>
+    );
+  };
   const hasFailures = props.endpoints.some((endpoint) => props.failedIds.has(endpoint.regd3_index));
   return (
     <>
@@ -78,88 +156,43 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
                 <th scope="col">{t('ENDPOINTS.COL_STATE')}</th>
               </tr>
             </thead>
-            <tbody>
-              {props.endpoints.map((endpoint) => {
-                const stats = props.traffic.get(endpoint.regd3_index);
-                const marks = buildMarks({
-                  endpoint,
-                  consumers: stats?.consumers ?? null,
-                  calls: stats?.calls ?? null,
-                });
-                const isHot = marks.some((mark) => mark.id === 'retired_hot');
+            {props.groups && props.endpoints.length > 0 ? (
+              props.groups.map((group) => {
+                const isOpen = props.openGroups?.has(group.key) ?? true;
+                const name = group.key === UNTAGGED_GROUP ? t('UX.UNTAGGED') : group.key;
                 return (
-                  <tr
-                    key={endpoint.regd3_index}
-                    style={{
-                      background: isHot ? 'var(--cp-error-surface)' : undefined,
-                    }}
-                  >
-                    <td>
-                      <MethodBadge method={endpoint.regd3_method} />
-                    </td>
-                    <td className="hub-path">
-                      <a
-                        className="cp-code"
-                        href={`#${routeToHash({ screen: 'endpoint', env: props.environment, slug: endpoint.service, endpointId: endpoint.regd3_index })}`}
-                        onClick={(event) => {
-                          if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-                            event.preventDefault();
-                            props.onOpenEndpoint(endpoint.regd3_index);
-                          }
-                        }}
-                      >
-                        {endpoint.regd3_path_template}
-                      </a>
-                    </td>
-                    <td>{endpoint.regd3_summary || '—'}</td>
-                    <td>
-                      {endpoint.regd3_tags.map((tag) => (
-                        <span className="cp-tag" key={tag}>
-                          {tag}
-                        </span>
-                      ))}
-                    </td>
-                    <td className="cp-num">
-                      {stats ? (
-                        stats.consumers
-                      ) : props.isTrafficLoading && !props.failedIds.has(endpoint.regd3_index) ? (
-                        <Skeleton width={24} />
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td className="cp-num">
-                      {stats ? (
-                        <CallVolume value={stats.calls} />
-                      ) : props.isTrafficLoading && !props.failedIds.has(endpoint.regd3_index) ? (
-                        <Skeleton width={24} />
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td>
-                      {marks.map((mark) => (
-                        <span
-                          key={mark.id}
-                          title={mark.tip}
-                          className="cp-tag"
-                          style={{ background: mark.bg, color: mark.fg }}
+                  <tbody key={group.key || '__untagged'} className="hub-endpoint-group">
+                    <tr>
+                      <th scope="rowgroup" colSpan={7}>
+                        <button
+                          type="button"
+                          className="hub-group-toggle"
+                          aria-expanded={isOpen}
+                          aria-label={t('UX.TOGGLE_GROUP', { group: name })}
+                          onClick={() => props.onToggleGroup?.(group.key)}
                         >
-                          {mark.label}
-                        </span>
-                      ))}
+                          <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                          <span>{name}</span>
+                          <span className="cp-code hub-group-count">{t('UX.GROUP_COUNT', { count: group.endpoints.length })}</span>
+                        </button>
+                      </th>
+                    </tr>
+                    {isOpen ? group.endpoints.map(renderRow) : null}
+                  </tbody>
+                );
+              })
+            ) : (
+              <tbody>
+                {props.endpoints.map(renderRow)}
+                {props.endpoints.length === 0 && (
+                  <tr>
+                    <td colSpan={7}>
+                      <EmptyState compact title={t('ENDPOINTS.NONE_MATCH')} body={props.emptyHint} />
                     </td>
                   </tr>
-                );
-              })}
-              {props.endpoints.length === 0 && (
-                <tr>
-                  <td colSpan={7}>
-                    <EmptyState compact title={t('ENDPOINTS.NONE_MATCH')} body={props.emptyHint} />
-                  </td>
-                </tr>
-              )}
-            </tbody>
+                )}
+              </tbody>
+            )}
           </table>
         </div>
       )}

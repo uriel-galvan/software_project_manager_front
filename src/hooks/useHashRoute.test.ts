@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseHash, routeToHash } from './useHashRoute';
+import { notesListRoute, parseHash, routeToHash } from './useHashRoute';
 import type { Route } from '@/types/ui';
 
 function roundTrip(route: Route): Route {
@@ -17,6 +17,34 @@ describe('navegación del rediseño', () => {
     const route: Route = { screen: 'service', env: 'dev', slug: 'helpdesk', search: 'tab=admin&q=tickets' };
     expect(roundTrip(route)).toEqual(route);
     expect(parseHash('#/dev/notes/helpdesk/crear-ticket?q=solicitud')).toMatchObject({ noteSlug: 'helpdesk/crear-ticket', search: 'q=solicitud' });
+  });
+});
+
+describe('una sola página de notas (B2)', () => {
+  it('/notes cae en la lista única dentro de Documentación Técnica', () => {
+    expect(parseHash('#/dev/notes')).toEqual({ screen: 'technical', env: 'dev', search: 'section=notes' });
+  });
+  it('/services/<slug>/notes abre la pestaña de notas de la ficha del servicio (B3)', () => {
+    expect(parseHash('#/prod/services/helpdesk/notes')).toEqual({ screen: 'service', env: 'prod', slug: 'helpdesk', search: 'tab=notes' });
+    expect(`#${routeToHash(parseHash('#/prod/services/helpdesk/notes'))}`).toBe('#/prod/services/helpdesk?tab=notes');
+  });
+  it('los filtros del enlace se suman al alias y mandan sobre él', () => {
+    expect(parseHash('#/dev/notes?q=ticket')).toMatchObject({ screen: 'technical', search: 'section=notes&q=ticket' });
+    expect(parseHash('#/dev/services/helpdesk/notes?q=ticket&type=modulo')).toMatchObject({ screen: 'service', search: 'tab=notes&q=ticket&type=modulo' });
+  });
+  it('la nota abierta desde una ficha conserva su origen', () => {
+    expect(parseHash('#/dev/notes/helpdesk/nota-0?from=helpdesk')).toMatchObject({ screen: 'note', noteSlug: 'helpdesk/nota-0', search: 'from=helpdesk' });
+  });
+  it('el enlace de Módulos de antes sigue siendo una ruta técnica válida', () => {
+    const route = parseHash('#/dev/technical?section=modules&service=helpdesk');
+    expect(route).toEqual({ screen: 'technical', env: 'dev', search: 'section=modules&service=helpdesk' });
+    expect(`#${routeToHash(route)}`).toBe('#/dev/technical?section=modules&service=helpdesk');
+  });
+  it('la nota individual conserva su ruta', () => {
+    expect(parseHash('#/dev/notes/helpdesk/crear-ticket')).toMatchObject({ screen: 'note', noteSlug: 'helpdesk/crear-ticket' });
+  });
+  it('notesListRoute produce la ruta canónica', () => {
+    expect(routeToHash(notesListRoute('dev', 'helpdesk'))).toBe('/dev/technical?section=notes&service=helpdesk');
   });
 });
 

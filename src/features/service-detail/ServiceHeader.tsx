@@ -3,6 +3,7 @@ import { HealthDot } from '@/components/common/HealthDot';
 import { ServiceRef } from '@/components/common/ServiceRef';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { daysSince, formatDate } from '@/utils/format';
+import { cleanPlaceholder } from '@/utils/placeholder';
 import type { ServiceDetail } from '@/types/api';
 import type { HealthView } from '@/types/ui';
 
@@ -114,7 +115,7 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
           }}
         >
           <MetaCell label={t('SERVICE.TEAM')}>
-            <span className="cp-code">{props.service.reg_owner_team || '—'}</span>
+            <span className="cp-code">{cleanPlaceholder(props.service.reg_owner_team) || '—'}</span>
           </MetaCell>
           <MetaCell label={t('SERVICE.MANIFEST')}>
             <span className="cp-code">{formatDate(manifestAt)}</span>
@@ -191,7 +192,7 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
           aria-current={props.activeTab === 'notes' ? 'page' : undefined}
           onClick={() => props.onTabChange('notes')}
         >
-          {t('UX.MODULES')}
+          {t('UX.TECHNICAL_NOTES')}
         </button>
         </>}
         {props.canManage && !props.technicalOnly ? (
