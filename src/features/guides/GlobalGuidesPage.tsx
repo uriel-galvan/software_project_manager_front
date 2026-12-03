@@ -50,7 +50,7 @@ export function GlobalGuidesPage({ env }: { env: Environment }): React.ReactElem
         }} />
         <div className="guide-field">
           <label htmlFor={statusId}>{t('GUIDES.STATUS_FILTER')}</label>
-          <select id={statusId} className="cp-select" value={search ? 'published' : status} disabled={Boolean(search)} onChange={(event) => {
+          <select id={statusId} className="cp-select" value={search ? '' : status} disabled={Boolean(search)} onChange={(event) => {
             patch({ status: STATUSES.find((option) => option === event.target.value), offset: undefined });
           }}>
             <option value="">{t('GUIDES.ALL_STATUSES')}</option>

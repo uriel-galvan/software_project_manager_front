@@ -45,7 +45,7 @@ export function SearchPalette({ environment, onClose, onOpenEndpoint, onOpenGuid
     return (await fetchSearch(debounced, environment, LIMIT, signal, service || undefined)).results;
   }, [debounced, environment, service]);
   const guides = useAsync((signal) => debounced
-    ? fetchGuides({ q: debounced, status: 'published', environment, service: service || undefined, limit: LIMIT }, signal)
+    ? fetchGuides({ q: debounced, environment, service: service || undefined, limit: LIMIT }, signal)
     : Promise.resolve([]),
   [debounced, environment, service]);
   const isDebouncing = query.trim() !== debounced;
@@ -93,7 +93,10 @@ export function SearchPalette({ environment, onClose, onOpenEndpoint, onOpenGuid
               empty={t('SEARCH.NO_GUIDES')} render={(guide) => (
                 <button key={guide.id} type="button" className="cp-trow cp-trow--clickable search-result search-guide-result"
                   onClick={() => onOpenGuide(guide.service, guide.slug)}>
-                  <span className="cp-ellipsis">{guide.title || guide.slug}</span>
+                  <span className="cp-ellipsis">
+                    {guide.title || guide.slug}
+                    {guide.status === 'draft' ? <span className="guide-muted"> · {t('GUIDES.STATUS.draft')}</span> : null}
+                  </span>
                   <ServiceRef slug={guide.service} name={serviceName(guide.service)} size={13} />
                 </button>
               )} />

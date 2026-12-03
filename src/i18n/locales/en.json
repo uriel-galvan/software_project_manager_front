@@ -345,11 +345,11 @@
   "SEARCH": {
     "TITLE": "Search endpoints and guides",
     "PLACEHOLDER": "Path, method, tag or topic…",
-    "HINT": "Type to search for endpoints or published guides.",
+    "HINT": "Type to search for endpoints or guides.",
     "ENDPOINTS": "Endpoints",
-    "PUBLISHED_GUIDES": "Published guides",
+    "PUBLISHED_GUIDES": "Guides",
     "NO_ENDPOINTS": "No endpoints found.",
-    "NO_GUIDES": "No published guides found.",
+    "NO_GUIDES": "No guides found.",
     "RESULTS_one": "{{count}} result",
     "RESULTS_other": "{{count}} results",
     "FOOTER": "environment {{env}} — results never mix across environments"
@@ -757,7 +757,7 @@
     "ALL_TEMPLATES": "All templates",
     "TEMPLATE_VALUE": "Template {{name}}",
     "TEMPLATE_ERROR": "Templates could not be loaded.",
-    "SEARCH_PUBLISHED": "Searching published guides for “{{query}}”.",
+    "SEARCH_PUBLISHED": "Searching guides (published and drafts) for “{{query}}”.",
     "CHANNELS": "Matched by {{names}}",
     "EMPTY": "This service has no guides yet.",
     "NO_MATCH": "No guides match these filters.",

@@ -345,11 +345,11 @@
   "SEARCH": {
     "TITLE": "Buscar endpoints y guías",
     "PLACEHOLDER": "Ruta, método, etiqueta o tema…",
-    "HINT": "Escribe para buscar endpoints o guías publicadas.",
+    "HINT": "Escribe para buscar endpoints o guías.",
     "ENDPOINTS": "Endpoints",
-    "PUBLISHED_GUIDES": "Guías publicadas",
+    "PUBLISHED_GUIDES": "Guías",
     "NO_ENDPOINTS": "No se encontraron endpoints.",
-    "NO_GUIDES": "No se encontraron guías publicadas.",
+    "NO_GUIDES": "No se encontraron guías.",
     "RESULTS_one": "{{count}} resultado",
     "RESULTS_other": "{{count}} resultados",
     "FOOTER": "entorno {{env}} — los resultados nunca se mezclan entre entornos"
@@ -757,7 +757,7 @@
     "ALL_TEMPLATES": "Todas las plantillas",
     "TEMPLATE_VALUE": "Plantilla {{name}}",
     "TEMPLATE_ERROR": "No se pudieron cargar las plantillas.",
-    "SEARCH_PUBLISHED": "Buscando «{{query}}» en guías publicadas.",
+    "SEARCH_PUBLISHED": "Buscando «{{query}}» en las guías (publicadas y borradores).",
     "CHANNELS": "Coincidencia por {{names}}",
     "EMPTY": "Este servicio aún no tiene guías.",
     "NO_MATCH": "No hay guías que coincidan con los filtros.",

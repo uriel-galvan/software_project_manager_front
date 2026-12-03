@@ -59,7 +59,7 @@ export function ServiceGuides({ service, env }: { service: string; env: Environm
         <button className="cp-btn cp-btn--primary" type="submit">{t('GUIDES.SEARCH')}</button>
         <div className="guide-field">
           <label htmlFor={`${id}-status`}>{t('GUIDES.STATUS_FILTER')}</label>
-          <select id={`${id}-status`} className="cp-select" value={search ? 'published' : status}
+          <select id={`${id}-status`} className="cp-select" value={search ? '' : status}
             disabled={Boolean(search)}
             onChange={(event) => {
               const value = event.target.value;
