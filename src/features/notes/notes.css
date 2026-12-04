@@ -67,12 +67,14 @@
   color: var(--cp-success);
 }
 
-.note-state--pending_review,
 .note-state--orphan {
   color: var(--cp-warning);
 }
 
-.note-state--unverified,
+.note-state--unverified {
+  color: var(--cp-warning);
+}
+
 .note-state--obsolete {
   color: var(--cp-text-secondary);
 }

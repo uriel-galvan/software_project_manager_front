@@ -3,7 +3,7 @@
  * Espejan `apis/knowledge/services/note_reader.py` del hub.
  */
 
-export type NoteState = 'current' | 'pending_review' | 'unverified' | 'orphan' | 'obsolete';
+export type NoteState = 'current' | 'unverified' | 'orphan' | 'obsolete';
 
 export interface NoteSummary {
   /** Identidad de la nota; lleva el servicio delante (`helpdesk/crear-ticket`). */
@@ -39,6 +39,8 @@ export interface NoteLink {
 export interface NoteDetail extends NoteSummary {
   /** Solo las notas de endpoint y de módulo se juzgan; el resto no trae estado. */
   note_state?: NoteState;
+  /** Sin verificar PORQUE el código o contrato de un endpoint suyo cambió desde que se validó. */
+  change_detected?: boolean;
   tags: string[];
   aliases: string[];
   source_files: string[];

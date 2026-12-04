@@ -35,7 +35,13 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
           {note.service ? <span>{serviceName(note.service)}</span> : null}
           {note.module ? <span>{t('NOTES.MODULE', { name: note.module })}</span> : <span className="note-muted">{t('NOTES.NO_MODULE')}</span>}
           {note.note_state ? (
-            <span className={`note-state note-state--${note.note_state}`}>{t(`NOTES.STATE.${note.note_state}`)}</span>
+            <span
+              className={`note-state note-state--${note.note_state}`}
+              title={note.change_detected ? t('NOTES.STATE_CHANGED') : undefined}
+            >
+              {t(`NOTES.STATE.${note.note_state}`)}
+              {note.change_detected ? ` · ${t('NOTES.STATE_CHANGED_SHORT')}` : ''}
+            </span>
           ) : null}
           {note.status ? <span className="note-muted">{note.status}</span> : null}
           <span className="note-muted">{t('NOTES.UPDATED', { date: formatDateTime(note.updated_at) })}</span>

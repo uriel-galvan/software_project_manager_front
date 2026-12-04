@@ -402,9 +402,12 @@ export interface DocUpload {
   regd17_finished_at: string | null;
 }
 
-/** Veredicto de un endpoint (`documentacion_pendiente` / `/doc-status/`). */
-export type DocStatusKind = 'missing' | 'current' | 'stale' | 'unverified';
-/** Por qué una nota quedó desfasada: cambió el contrato y/o el código. */
+/**
+ * Veredicto de un endpoint (`documentacion_pendiente` / `/doc-status/`): sin nota, validado por agente
+ * (`current`) o sin verificar (`unverified`; con `change_detected` si es porque cambió).
+ */
+export type DocStatusKind = 'missing' | 'current' | 'unverified';
+/** Por qué una nota quedó sin verificar por un cambio: cambió el contrato y/o el código. */
 export type StaleReason = 'contract' | 'code';
 
 /** Por qué el contador de cambios sin atribuir no trae un número (nunca es un cero inventado). */
@@ -427,24 +430,24 @@ export interface DocServiceStatus {
   service: string;
   /** Endpoints vigentes del servicio. */
   total: number;
-  /** Con nota, valga o no. */
+  /** Con nota, esté validada o no. */
   documented: number;
   /** Sin nota (sin documentar). */
   pending: number;
-  /** Con nota cuyo contrato o código cambió: `pending_analysis` y `stale` son lo mismo. */
-  stale: number;
+  /** Con nota que no se puede dar por validada (incluye los que cambiaron: `pending_analysis`). */
   unverified: number;
-  /** Con nota que se pudo comprobar y sigue al día. */
+  /** Con nota validada por agente cuyo código no ha cambiado. */
   current: number;
   orphan_notes: number;
   pending_analysis: number;
   documented_pct: number;
+  /** De los sin verificar, los que lo están porque su contrato o código cambió desde la validación. */
   current_pct: number;
   unattributed: Unattributed;
 }
 
 /** Estado de una nota de endpoint vigente. */
-export type NoteState = 'current' | 'pending_review' | 'unverified' | 'orphan';
+export type NoteState = 'current' | 'unverified' | 'orphan';
 export type NoteStates = Record<NoteState, number>;
 
 export interface DocModuleRow {
@@ -457,7 +460,7 @@ export interface DocModuleRow {
   module_note_state: NoteState | null;
 }
 
-/** Una nota pendiente de revisión, con los endpoints que la vuelven pendiente. */
+/** Una nota sin verificar por un cambio, con los endpoints que cambiaron. */
 export interface DocReviewItem {
   slug: string;
   /** Clave del módulo, o `null` si la nota no tiene módulo. */
@@ -465,6 +468,7 @@ export interface DocReviewItem {
   note_state: NoteState;
   pending_endpoints?: {
     id: number;
+  change_detected?: boolean;
     method: string;
     path: string;
     reasons: StaleReason[] | string[];
@@ -501,6 +505,7 @@ export interface DocStatusRow {
   doc_status: DocStatusKind;
   stale_reasons?: StaleReason[];
   changed_functions?: string[];
+  change_detected?: boolean;
   documented_commit?: string;
   head_commit?: string;
 }
@@ -512,7 +517,8 @@ export interface DocStatus {
   /** Las notas por módulo y por estado (qué notas pueden estar viejas). */
   notes?: DocNotes;
   pending?: DocStatusRow[];
-  stale?: DocStatusRow[];
+  /** Sin verificar PORQUE su código o contrato cambió desde la validación. */
+  changed?: DocStatusRow[];
   orphan_notes?: string[];
 }
 

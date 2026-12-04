@@ -202,7 +202,6 @@ const status = (over: Partial<DocServiceStatus> = {}): DocServiceStatus => ({
   total: 10,
   documented: 10,
   pending: 0,
-  stale: 0,
   unverified: 0,
   current: 10,
   orphan_notes: 0,
@@ -212,15 +211,15 @@ const status = (over: Partial<DocServiceStatus> = {}): DocServiceStatus => ({
   unattributed: { status: 'unknown', reason: 'no_head', message: '' },
   ...over,
 });
-test('lo que pide atención suma sin nota, desfasadas y huérfanas', () => {
+test('lo que pide atención suma sin nota, con cambios y huérfanas', () => {
   assert.equal(attentionCount(status()), 0);
-  assert.equal(attentionCount(status({ pending: 2, stale: 3, orphan_notes: 1 })), 6);
+  assert.equal(attentionCount(status({ pending: 2, unverified: 3, pending_analysis: 3, orphan_notes: 1 })), 6);
 });
-test('el tono de cobertura: lo desfasado pesa más que lo no documentado', () => {
+test('el tono de cobertura: lo que cambió pesa más que lo no documentado', () => {
   assert.equal(coverageTone(status()), 'ok');
   assert.equal(coverageTone(status({ pending: 1, documented_pct: 90 })), 'warn');
   assert.equal(coverageTone(status({ unverified: 4 })), 'warn');
-  assert.equal(coverageTone(status({ stale: 1 })), 'bad');
+  assert.equal(coverageTone(status({ unverified: 1, pending_analysis: 1 })), 'bad');
   assert.equal(coverageTone(status({ documented_pct: 40, pending: 6 })), 'bad');
 });
 
@@ -289,7 +288,7 @@ test('las notas por revisar se agrupan por módulo y «sin módulo» queda al fi
   const item = (slug: string, module: string | null): DocReviewItem => ({
     slug,
     module,
-    note_state: 'pending_review',
+    note_state: 'unverified',
   });
   const groups = groupReviewByModule([
     item('a', null),
@@ -303,8 +302,8 @@ test('las notas por revisar se agrupan por módulo y «sin módulo» queda al fi
   );
   assert.deepEqual(groupReviewByModule([]), []);
 });
-test('el total de notas suma los cuatro estados', () => {
-  assert.equal(noteTotal({ current: 1, pending_review: 2, unverified: 3, orphan: 4 }), 10);
+test('el total de notas suma los tres estados', () => {
+  assert.equal(noteTotal({ current: 1, unverified: 5, orphan: 4 }), 10);
 });
 test('cambios sin atribuir: desconocido nunca se muestra como cero', () => {
   const unknown: Unattributed = { status: 'unknown', reason: 'no_reach', message: 'x' };
@@ -337,7 +336,7 @@ test('la nota de módulo se reconoce por su slug', () => {
   assert.equal(isModuleNoteSlug('billing/modulo'), false);
 });
 test('las notas de un servicio se buscan por su slug', () => {
-  const states = { current: 0, pending_review: 0, unverified: 0, orphan: 0 };
+  const states = { current: 0, unverified: 0, orphan: 0 };
   const entry = {
     service: 'billing',
     modules: [],

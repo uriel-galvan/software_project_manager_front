@@ -33,16 +33,14 @@ import type {
   NoteStates,
 } from '@/types/api';
 
-const STATE_ORDER: NoteState[] = ['current', 'pending_review', 'unverified', 'orphan'];
+const STATE_ORDER: NoteState[] = ['current', 'unverified', 'orphan'];
 const STATE_LABEL: Record<NoteState, string> = {
   current: 'DOCS.NOTE_STATE_CURRENT',
-  pending_review: 'DOCS.NOTE_STATE_PENDING_REVIEW',
   unverified: 'DOCS.NOTE_STATE_UNVERIFIED',
   orphan: 'DOCS.NOTE_STATE_ORPHAN',
 };
 const STATE_COLOR: Record<NoteState, string> = {
   current: 'var(--cp-success)',
-  pending_review: 'var(--cp-error)',
   unverified: 'var(--cp-warning)',
   orphan: 'var(--cp-text-secondary)',
 };
@@ -83,7 +81,7 @@ export function ServiceDetail({
 
   const row: DocServiceStatus | undefined = status.services[0];
   const notes = notesOf(status, service);
-  const stale = status.stale ?? [];
+  const changed = status.changed ?? [];
   const pending = status.pending ?? [];
   const orphans = status.orphan_notes ?? [];
   const toReview = notes?.to_review ?? [];
@@ -201,10 +199,10 @@ export function ServiceDetail({
         <div style={MUTED}>{t('DOCS.REVIEW_MORE', { count: reviewTotal - REVIEW_LIMIT })}</div>
       ) : null}
 
-      {stale.length > 0 ? (
+      {changed.length > 0 ? (
         <>
           <div style={SECTION}>{t('DOCS.STATE_STALE_LIST')}</div>
-          {stale.map((endpoint) => (
+          {changed.map((endpoint) => (
             <div key={endpoint.id} style={{ padding: '3px 0' }}>
               <span className="cp-code">
                 {endpoint.method} {endpoint.path}
@@ -298,8 +296,8 @@ function ModuleBlock({ module }: { module: DocModuleRow }): React.ReactElement {
         {module.module_note ? (
           <span className="cp-tag" title={t('DOCS.MODULE_NOTE')}>
             <span className="cp-code">{module.module_note}</span>
-            {module.module_note_state === 'pending_review' ? (
-              <span style={{ color: 'var(--cp-error)', marginLeft: 6 }}>{t('DOCS.NOTE_STATE_PENDING_REVIEW')}</span>
+            {module.module_note_state === 'unverified' ? (
+              <span style={{ color: 'var(--cp-warning)', marginLeft: 6 }}>{t('DOCS.NOTE_STATE_UNVERIFIED')}</span>
             ) : null}
           </span>
         ) : (

@@ -104,12 +104,12 @@ export function mcpAddCommand(hubUrl: string, token: string): string {
 
 /** Lo que pide atención en un servicio: sin nota, desfasado o con notas huérfanas. */
 export function attentionCount(status: DocServiceStatus): number {
-  return status.pending + status.stale + status.orphan_notes;
+  return status.pending + status.pending_analysis + status.orphan_notes;
 }
 
 /** Tono del avance: lo desfasado pesa más que lo no documentado. */
 export function coverageTone(status: DocServiceStatus): 'ok' | 'warn' | 'bad' {
-  if (status.stale > 0 || status.documented_pct < 50) return 'bad';
+  if (status.pending_analysis > 0 || status.documented_pct < 50) return 'bad';
   if (status.pending > 0 || status.orphan_notes > 0 || status.unverified > 0) return 'warn';
   return 'ok';
 }
@@ -179,7 +179,7 @@ export function groupReviewByModule(
 
 /** Total de notas de un conteo por estado. */
 export function noteTotal(states: NoteStates): number {
-  return states.current + states.pending_review + states.unverified + states.orphan;
+  return states.current + states.unverified + states.orphan;
 }
 
 /** Clave i18n del motivo por el que los cambios sin atribuir no traen número. */
