@@ -681,6 +681,37 @@
     "NEW_SERVICE_HINT": "Then issue its token from the Administration tab. The service shows up in the catalog when it sends its first manifest.",
     "SERVICE_CREATED": "Service created"
   },
+  "SYSTEM_GROUP": {
+    "TITLE": "System",
+    "EDIT": "Edit system",
+    "CREATE": "Group into a system",
+    "MEMBERS": "Services in the system",
+    "ALONE": "It has no other services yet.",
+    "NONE": "This service stands alone: group it with its backend or frontend to see their guides in one place.",
+    "SEE_GUIDES": "See the system's guides",
+    "ROLE": {
+      "backend": "Backend",
+      "frontend": "Frontend",
+      "other": "Other"
+    },
+    "ROLE_OF": "Role of {{name}}",
+    "NAME": "System name",
+    "SLUG": "Identifier (slug)",
+    "REMOVE": "Remove {{name}}",
+    "ADD": "Add service",
+    "ADD_LABEL": "Service to add",
+    "CHOOSE_SERVICE": "Select a service",
+    "SAVE": "Save system",
+    "CREATED": "System created.",
+    "UPDATED": "System updated.",
+    "DISSOLVE": "Dissolve system",
+    "DISSOLVE_CONFIRM": "Dissolve “{{name}}”? Services are not deleted: they just stop being grouped.",
+    "DISSOLVE_YES": "Yes, dissolve",
+    "DISSOLVED": "System dissolved.",
+    "INCLUDE_LINKED": "Include the guides of the rest of the “{{system}}” system",
+    "FILTER": "System",
+    "ALL": "All systems"
+  },
   "FRONTEND": {
     "TITLE": "Frontend",
     "EDIT": "Edit frontend details",

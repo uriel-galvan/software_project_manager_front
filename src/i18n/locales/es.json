@@ -681,6 +681,37 @@
     "NEW_SERVICE_HINT": "Después emite su token desde la pestaña Administración. El servicio aparece en el catálogo cuando manda su primer manifest.",
     "SERVICE_CREATED": "Servicio creado"
   },
+  "SYSTEM_GROUP": {
+    "TITLE": "Sistema",
+    "EDIT": "Editar sistema",
+    "CREATE": "Agrupar en un sistema",
+    "MEMBERS": "Servicios del sistema",
+    "ALONE": "Aún no tiene otros servicios.",
+    "NONE": "Este servicio va suelto: agrúpalo con su backend o frontend para ver sus guías en un solo lugar.",
+    "SEE_GUIDES": "Ver las guías del sistema",
+    "ROLE": {
+      "backend": "Backend",
+      "frontend": "Frontend",
+      "other": "Otro"
+    },
+    "ROLE_OF": "Papel de {{name}}",
+    "NAME": "Nombre del sistema",
+    "SLUG": "Identificador (slug)",
+    "REMOVE": "Quitar {{name}}",
+    "ADD": "Agregar servicio",
+    "ADD_LABEL": "Servicio a agregar",
+    "CHOOSE_SERVICE": "Selecciona un servicio",
+    "SAVE": "Guardar sistema",
+    "CREATED": "Sistema creado.",
+    "UPDATED": "Sistema actualizado.",
+    "DISSOLVE": "Disolver sistema",
+    "DISSOLVE_CONFIRM": "¿Disolver «{{name}}»? Los servicios no se borran: solo dejan de estar agrupados.",
+    "DISSOLVE_YES": "Sí, disolver",
+    "DISSOLVED": "Sistema disuelto.",
+    "INCLUDE_LINKED": "Incluir las guías del resto del sistema «{{system}}»",
+    "FILTER": "Sistema",
+    "ALL": "Todos los sistemas"
+  },
   "FRONTEND": {
     "TITLE": "Frontend",
     "EDIT": "Editar ficha de frontend",

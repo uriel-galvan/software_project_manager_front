@@ -21,6 +21,7 @@ import { EndpointsTable } from './EndpointsTable';
 import { ServiceDependencies } from './ServiceDependencies';
 import { ServiceFrontendCard } from './ServiceFrontendCard';
 import { ServiceHeader, type ServiceTab } from './ServiceHeader';
+import { ServiceSystemCard } from './ServiceSystemCard';
 import { ServiceSummary } from './ServiceSummary';
 import { useEndpointList } from './useEndpointList';
 import type { EndpointSummary, ServiceDetail } from '@/types/api';
@@ -148,6 +149,15 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         </div>
       )}
 
+      {props.technicalOnly ? null : (
+        <>
+          <ServiceSystemCard service={service} onOpenService={props.onOpenService} onChanged={bundle.reload} />
+          <div className="service-frontend-slot">
+            <ServiceFrontendCard service={props.slug} onOpenService={props.onOpenService} readOnly />
+          </div>
+        </>
+      )}
+
       {tab === 'endpoints' ? (
         <div style={{ padding: 'var(--cp-sp-4) var(--cp-sp-5) 0' }}>
           <ServiceSummary
@@ -159,7 +169,6 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             onShowUndocumented={() => setFilters({ ...filters, onlyUndocumented: true })}
             onOpenDependencies={() => onTabChange('dependencies')}
           />
-          {!props.technicalOnly && <details><summary>{t('FRONTEND.TITLE')}</summary><ServiceFrontendCard service={props.slug} onOpenService={props.onOpenService} readOnly /></details>}
 
           <EndpointFiltersBar
             filters={filters}
@@ -207,7 +216,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
           />
         </div>
       ) : tab === 'guides' ? (
-        <ServiceGuides service={props.slug} env={hub.environment} />
+        <ServiceGuides service={props.slug} env={hub.environment} system={service.system} />
       ) : tab === 'notes' ? (
         <div style={{ padding: 'var(--cp-sp-4) var(--cp-sp-5) 0' }}>
           <NotesPage env={hub.environment} initialService={props.slug} isServiceLocked />

@@ -236,6 +236,10 @@ export interface FrontendCard {
 export interface GuideFilters {
   environment?: Environment;
   service?: string;
+  /** Guías de todos los servicios de un sistema (los que la persona puede leer). */
+  system?: string;
+  /** Con `service`: suma las de los demás servicios de su sistema. */
+  include_linked?: boolean;
   slug?: string;
   status?: GuideStatus;
   template?: string;

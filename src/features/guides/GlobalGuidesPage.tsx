@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchGuidePage } from '@/api/guides.api';
+import { fetchSystems } from '@/api/systems.api';
 import { ServiceFilter } from '@/components/common/ServiceFilter';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
@@ -21,6 +22,7 @@ export function GlobalGuidesPage({ env }: { env: Environment }): React.ReactElem
   const statusId = useId();
   const [query, patch] = useRouteQuery();
   const service = query.get('service') || '';
+  const system = query.get('system') || '';
   const status = STATUSES.find(value => value === query.get('status')) || '';
   const rawOffset = Number(query.get('offset'));
   const offset = Number.isSafeInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
@@ -28,12 +30,13 @@ export function GlobalGuidesPage({ env }: { env: Environment }): React.ReactElem
   const [draft, setDraft] = useState(search);
   useEffect(() => setDraft(search), [search]);
   const page = useAsync(
-    (signal) => fetchGuidePage({ environment: env, service: service || undefined,
+    (signal) => fetchGuidePage({ environment: env, service: service || undefined, system: system || undefined,
       status: search ? undefined : status || undefined, q: search || undefined, limit: PAGE_SIZE, offset }, signal),
-    [env, service, status, search, offset],
+    [env, service, system, status, search, offset],
   );
+  const systems = useAsync((signal) => fetchSystems(signal), []);
   const nextOffset = page.data?.next_offset;
-  const emptyKey = service || status || search ? 'GUIDES.NO_MATCH' : 'GUIDES.GLOBAL_EMPTY';
+  const emptyKey = service || system || status || search ? 'GUIDES.NO_MATCH' : 'GUIDES.GLOBAL_EMPTY';
 
   return (
     <section className="guide-page">
@@ -48,6 +51,16 @@ export function GlobalGuidesPage({ env }: { env: Environment }): React.ReactElem
         <ServiceFilter services={services.map(item => ({ slug: item.reg_slug, name: item.reg_name || item.reg_slug }))} value={service} onChange={(value) => {
           patch({ service: value, offset: undefined });
         }} />
+        {systems.data?.length ? (
+          <div className="guide-field">
+            <label htmlFor={`${statusId}-system`}>{t('SYSTEM_GROUP.FILTER')}</label>
+            <select id={`${statusId}-system`} className="cp-select" value={system}
+              onChange={(event) => patch({ system: event.target.value || undefined, offset: undefined })}>
+              <option value="">{t('SYSTEM_GROUP.ALL')}</option>
+              {systems.data.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+            </select>
+          </div>
+        ) : null}
         <div className="guide-field">
           <label htmlFor={statusId}>{t('GUIDES.STATUS_FILTER')}</label>
           <select id={statusId} className="cp-select" value={search ? '' : status} disabled={Boolean(search)} onChange={(event) => {

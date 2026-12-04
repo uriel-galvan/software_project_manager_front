@@ -1,0 +1,82 @@
+.service-system {
+  display: grid;
+  gap: var(--cp-sp-2);
+  padding: var(--cp-sp-3) var(--cp-sp-4);
+  margin: var(--cp-sp-4) var(--cp-sp-5) 0;
+}
+
+.service-frontend-slot {
+  margin: var(--cp-sp-4) var(--cp-sp-5) 0;
+}
+
+.service-frontend-slot .service-frontend {
+  margin-bottom: 0;
+}
+
+.service-system header,
+.service-system-members,
+.service-system-name,
+.service-system-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--cp-sp-2) var(--cp-sp-4);
+}
+
+.service-system h2,
+.service-system p,
+.service-system-members {
+  margin: 0;
+}
+
+.service-system-members {
+  padding: 0;
+  list-style: none;
+}
+
+.service-system-role {
+  color: var(--cp-text-secondary);
+}
+
+.service-system-guides {
+  justify-self: start;
+}
+
+.service-system-form,
+.service-system-form label,
+.service-system-form fieldset {
+  display: grid;
+  gap: var(--cp-sp-2);
+  min-width: 0;
+}
+
+.service-system-edit-members {
+  display: grid;
+  gap: var(--cp-sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-system-edit-members li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-2);
+}
+
+.service-system-edit-members li > span {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.service-system-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-2);
+  padding: var(--cp-sp-2);
+  border: 1px solid var(--cp-error);
+  border-radius: var(--cp-radius-md, 6px);
+}

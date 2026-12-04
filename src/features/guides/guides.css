@@ -173,3 +173,10 @@
   align-items: center;
   gap: var(--cp-sp-3);
 }
+
+.guide-linked-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-sp-2);
+  margin: var(--cp-sp-2) 0;
+}

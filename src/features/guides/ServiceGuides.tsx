@@ -1,17 +1,30 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchGuides, fetchTemplates } from '@/api/guides.api';
+import { useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import type { Environment } from '@/types/api';
 import type { GuideStatus as Status } from '@/types/guides';
+import type { ServiceSystemRef } from '@/types/systems';
 import { GuideList } from './GuideList';
 import './guides.css';
 
 const STATUSES: readonly Status[] = ['draft', 'published', 'obsolete'];
 
-export function ServiceGuides({ service, env }: { service: string; env: Environment }): React.ReactElement {
+interface ServiceGuidesProps {
+  service: string;
+  env: Environment;
+  /** Si el servicio pertenece a un sistema con más servicios, sus guías se muestran juntas. */
+  system?: ServiceSystemRef | null;
+}
+
+export function ServiceGuides({ service, env, system }: ServiceGuidesProps): React.ReactElement {
   const { t } = useTranslation();
+  const serviceName = useServiceName();
+  const hasLinked = Boolean(system?.members.length);
+  const [includeLinked, setIncludeLinked] = useState(true);
+  const showLinked = hasLinked && includeLinked;
   const id = useId();
   const [status, setStatus] = useState<Status | ''>('');
   const [template, setTemplate] = useState('');
@@ -22,9 +35,9 @@ export function ServiceGuides({ service, env }: { service: string; env: Environm
   const guides = useAsync(
     (signal) => fetchGuides({
       service, status: search ? undefined : status || undefined,
-      template: template || undefined, q: search || undefined,
+      template: template || undefined, q: search || undefined, include_linked: showLinked || undefined,
     }, signal),
-    [service, status, template, search],
+    [service, status, template, search, showLinked],
   );
   const templateOptions = new Map<string, string>();
   if (template) templateOptions.set(template, template);
@@ -82,6 +95,12 @@ export function ServiceGuides({ service, env }: { service: string; env: Environm
           </select>
         </div>
       </form>
+      {hasLinked && system ? (
+        <label className="guide-linked-toggle">
+          <input type="checkbox" checked={includeLinked} onChange={(event) => setIncludeLinked(event.target.checked)} />
+          {t('SYSTEM_GROUP.INCLUDE_LINKED', { system: system.name })}
+        </label>
+      ) : null}
       {search ? <p className="guide-muted">{t('GUIDES.SEARCH_PUBLISHED', { query: search })}</p> : null}
       {templates.error ? (
         <p className="guide-muted">
@@ -91,7 +110,7 @@ export function ServiceGuides({ service, env }: { service: string; env: Environm
           </button>
         </p>
       ) : null}
-      <GuideList request={guides} env={env}
+      <GuideList request={guides} env={env} serviceName={showLinked ? serviceName : undefined}
         emptyTitle={t(search || status || template ? 'GUIDES.NO_MATCH' : 'GUIDES.EMPTY')} />
     </section>
   );

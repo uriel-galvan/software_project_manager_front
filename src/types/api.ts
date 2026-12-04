@@ -1,3 +1,4 @@
+import type { ServiceSystemRef } from './systems';
 /**
  * Contratos de lectura del Registry Hub (`software_manager`).
  * Cada interfaz espeja un serializer o el payload literal de una vista DRF.
@@ -67,6 +68,8 @@ export interface ServiceSummary {
 /** `RegMstrDetailSerializer` — `/services/apis/services/{slug}/` */
 export interface ServiceDetail extends ServiceSummary {
   hosts: HostAlias[];
+  /** El sistema al que pertenece (backend + frontend juntos), o `null` si va suelto. */
+  system: ServiceSystemRef | null;
 }
 
 /* ── administración ───────────────────────────────────────── */
