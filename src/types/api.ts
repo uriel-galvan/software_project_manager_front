@@ -318,6 +318,8 @@ export interface Me {
   /** `pending` espera a que un administrador la apruebe; `revoked`, le quitaron el acceso. */
   status?: 'pending' | 'approved' | 'revoked';
   has_token?: boolean;
+  /** Clientes MCP (OAuth) con tokens vigentes de esta persona. */
+  mcp_clients?: number;
   /** Códigos globales: `HUB.ADMIN`. */
   permissions?: string[];
   /** Slug → códigos (`SERVICE.READ`, `SERVICE.MANAGE`) de los servicios que ve. */

@@ -896,5 +896,144 @@
       "obsolete": "Marked obsolete",
       "discard": "Draft discarded"
     }
+  },
+  "FINDINGS": {
+    "TITLE": "Findings",
+    "INTRO": "What the pipeline and the agents saw but could not fix: documentation that contradicts the code, bugs, risks. Mark each one as addressed or dismiss it.",
+    "FILTER_STATUS": "Filter by status",
+    "TAB": {
+      "open": "Open ({{n}})",
+      "addressed": "Addressed ({{n}})",
+      "dismissed": "Dismissed ({{n}})"
+    },
+    "FILTER_SERVICE": "Filter by service",
+    "ALL_SERVICES": "All services",
+    "FILTER_ORIGIN": "Filter by origin",
+    "ALL_ORIGINS": "All origins",
+    "FILTER_KIND": "Filter by type",
+    "ALL_KINDS": "All types",
+    "SEARCH": "Search the text, location or ref",
+    "ORIGIN": {
+      "mcp": "Agent (MCP)",
+      "pipeline": "Pipeline"
+    },
+    "KIND": {
+      "inconsistencia": "Inconsistency",
+      "bug": "Bug",
+      "riesgo": "Risk",
+      "documentacion": "Documentation"
+    },
+    "COL_SERVICE": "Service",
+    "COL_KIND": "Type",
+    "COL_TEXT": "Finding",
+    "COL_REF": "Reference",
+    "COL_REPORTER": "Reported by",
+    "COL_DATE": "Date",
+    "COL_STATUS": "Status",
+    "NO_SERVICE": "No service",
+    "STATUS": {
+      "open": "Open",
+      "addressed": "Addressed",
+      "dismissed": "Dismissed"
+    },
+    "ACTION": {
+      "addressed": "Addressed",
+      "dismissed": "Dismiss",
+      "open": "Reopen"
+    },
+    "DONE": {
+      "addressed": "Finding marked as addressed.",
+      "dismissed": "Finding dismissed.",
+      "open": "Finding reopened."
+    },
+    "EMPTY": "There are no findings in this status",
+    "EMPTY_BODY": "When the pipeline or an agent reports something they cannot fix, it will show up here.",
+    "LOAD_MORE": "Load more"
+  },
+  "MCP_ADMIN": {
+    "MY_CLIENTS_one": "You have {{count}} connected client.",
+    "MY_CLIENTS_other": "You have {{count}} connected clients.",
+    "CLIENTS_TITLE": "Connected MCP clients",
+    "ONLY_ACTIVE": "Only with active tokens",
+    "NAME_UNVERIFIED": "Each application declares its own name when it connects: the hub does not verify it. Trust the person's email, not the name.",
+    "COL_APP": "Application",
+    "COL_PEOPLE": "People",
+    "COL_TOKENS": "Active tokens",
+    "COL_CREATED": "Registered",
+    "COL_LAST_USE": "Last use",
+    "NO_PEOPLE": "Nobody has it connected",
+    "CLIENTS_EMPTY": "There are no connected clients",
+    "CLIENTS_EMPTY_BODY": "Clear the “Only with active tokens” checkbox to also see those that no longer have a connection.",
+    "REVOKE_TITLE": "Revoke the connection of {{name}}",
+    "REVOKE_BODY": "This cuts that client's connection: its tokens stop working immediately and it will have to sign in again. It does not remove the person's access or revoke their personal token.",
+    "REVOKED_OK_one": "{{count}} token revoked.",
+    "REVOKED_OK_other": "{{count}} tokens revoked.",
+    "ACTIVITY_TITLE": "MCP usage",
+    "ACTIVITY_NOTICE": "The log records who called, with which credential, which tool, the service or ref and the IP. It does not record the text of the queries or what the hub returned. It is kept for 90 days.",
+    "VIEW": "View",
+    "VIEW_WHO": "Who uses it",
+    "VIEW_DETAIL": "Detail",
+    "WINDOW": "Window in days",
+    "ONLY_UNLISTED": "Only those not on the list",
+    "UNLISTED_TAG": "not on the list",
+    "ANON_TAG": "no identity",
+    "UNKNOWN_TAG": "unknown token",
+    "COL_WHO": "Who",
+    "COL_IP": "IP",
+    "COL_CALLS": "Calls",
+    "COL_WRITES": "Writes",
+    "COL_DENIED": "Denied",
+    "COL_LAST_AT": "Last call",
+    "COL_TOOLS": "Tools",
+    "COL_DATE": "Date",
+    "COL_CREDENTIAL": "Credential",
+    "COL_TOOL": "Tool",
+    "COL_ACCESS": "Access",
+    "COL_TARGET": "Service / ref",
+    "COL_OUTCOME": "Outcome",
+    "WHO_EMPTY": "Nobody has used the MCP in this window",
+    "WHO_EMPTY_UNLISTED": "All usage comes from people on the list",
+    "WHO_EMPTY_BODY": "Window checked: last {{days}} days.",
+    "ACTIVITY_EMPTY": "There are no calls with these filters",
+    "ACTIVITY_EMPTY_BODY": "Window checked: last {{days}} days.",
+    "LOAD_MORE": "Load more",
+    "FILTER_PERSON": "Person (email)",
+    "FILTER_TOOL": "Tool",
+    "FILTER_SERVICE": "Filter by service",
+    "ALL_SERVICES": "All services",
+    "FILTER_OUTCOME": "Filter by outcome",
+    "ALL_OUTCOMES": "All outcomes",
+    "FILTER_ACCESS": "Filter by read or write",
+    "ALL_ACCESS": "Read and write",
+    "ACCESS": {
+      "read": "Read",
+      "write": "Write"
+    },
+    "OUTCOME": {
+      "ok": "Succeeded",
+      "error": "Failed",
+      "denied": "Denied"
+    },
+    "ACTOR": {
+      "person": "Person",
+      "writer": "Writer",
+      "anonymous": "Anonymous",
+      "unknown": "Unknown"
+    },
+    "CREDENTIAL": {
+      "oauth": "Sign-in (OAuth)",
+      "personal": "Personal token",
+      "writer": "Writer token",
+      "none": "None"
+    },
+    "REASON": {
+      "no_identity": "Did not identify itself",
+      "bad_header": "Malformed authorization header",
+      "token_unknown": "Token the hub does not recognise",
+      "token_expired": "Expired token",
+      "person_revoked": "The person was revoked",
+      "auth_required": "The tool requires signing in",
+      "other": "Other reason"
+    }
   }
 }

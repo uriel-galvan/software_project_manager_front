@@ -71,5 +71,9 @@
   "UNTAGGED": "Sin Etiqueta",
   "TOGGLE_GROUP": "Mostrar u ocultar los endpoints de {{group}}",
   "GROUP_COUNT_one": "{{count}} endpoint",
-  "GROUP_COUNT_other": "{{count}} endpoints"
+  "GROUP_COUNT_other": "{{count}} endpoints",
+  "FINDINGS": "Hallazgos",
+  "PEOPLE": "Personas",
+  "CONNECTIONS": "Conexiones MCP",
+  "ACTIVITY": "Actividad MCP"
 }

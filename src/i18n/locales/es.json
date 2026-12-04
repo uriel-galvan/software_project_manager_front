@@ -896,5 +896,144 @@
       "obsolete": "Marcada como obsoleta",
       "discard": "Borrador descartado"
     }
+  },
+  "FINDINGS": {
+    "TITLE": "Hallazgos",
+    "INTRO": "Lo que el pipeline y los agentes vieron y no pudieron arreglar: documentación que contradice el código, bugs, riesgos. Marca cada uno como atendido o descártalo.",
+    "FILTER_STATUS": "Filtrar por estado",
+    "TAB": {
+      "open": "Abiertos ({{n}})",
+      "addressed": "Atendidos ({{n}})",
+      "dismissed": "Descartados ({{n}})"
+    },
+    "FILTER_SERVICE": "Filtrar por servicio",
+    "ALL_SERVICES": "Todos los servicios",
+    "FILTER_ORIGIN": "Filtrar por origen",
+    "ALL_ORIGINS": "Todos los orígenes",
+    "FILTER_KIND": "Filtrar por tipo",
+    "ALL_KINDS": "Todos los tipos",
+    "SEARCH": "Buscar en el texto, la ubicación o la ref",
+    "ORIGIN": {
+      "mcp": "Agente (MCP)",
+      "pipeline": "Pipeline"
+    },
+    "KIND": {
+      "inconsistencia": "Inconsistencia",
+      "bug": "Bug",
+      "riesgo": "Riesgo",
+      "documentacion": "Documentación"
+    },
+    "COL_SERVICE": "Servicio",
+    "COL_KIND": "Tipo",
+    "COL_TEXT": "Hallazgo",
+    "COL_REF": "Referencia",
+    "COL_REPORTER": "Reportado por",
+    "COL_DATE": "Fecha",
+    "COL_STATUS": "Estado",
+    "NO_SERVICE": "Sin servicio",
+    "STATUS": {
+      "open": "Abierto",
+      "addressed": "Atendido",
+      "dismissed": "Descartado"
+    },
+    "ACTION": {
+      "addressed": "Atendido",
+      "dismissed": "Descartar",
+      "open": "Reabrir"
+    },
+    "DONE": {
+      "addressed": "Hallazgo marcado como atendido.",
+      "dismissed": "Hallazgo descartado.",
+      "open": "Hallazgo reabierto."
+    },
+    "EMPTY": "No hay hallazgos en este estado",
+    "EMPTY_BODY": "Cuando el pipeline o un agente reporten algo que no puedan arreglar, aparecerá aquí.",
+    "LOAD_MORE": "Ver más"
+  },
+  "MCP_ADMIN": {
+    "MY_CLIENTS_one": "Tienes {{count}} cliente conectado.",
+    "MY_CLIENTS_other": "Tienes {{count}} clientes conectados.",
+    "CLIENTS_TITLE": "Clientes MCP conectados",
+    "ONLY_ACTIVE": "Solo con tokens vigentes",
+    "NAME_UNVERIFIED": "El nombre de cada aplicación lo declara ella misma al conectarse: el hub no lo verifica. Fíate del correo de la persona, no del nombre.",
+    "COL_APP": "Aplicación",
+    "COL_PEOPLE": "Personas",
+    "COL_TOKENS": "Tokens vigentes",
+    "COL_CREATED": "Registrada",
+    "COL_LAST_USE": "Último uso",
+    "NO_PEOPLE": "Nadie la tiene conectada",
+    "CLIENTS_EMPTY": "No hay clientes conectados",
+    "CLIENTS_EMPTY_BODY": "Quita la casilla «Solo con tokens vigentes» para ver también los que ya no tienen conexión.",
+    "REVOKE_TITLE": "Revocar la conexión de {{name}}",
+    "REVOKE_BODY": "Corta la conexión de ese cliente: sus tokens dejan de servir al instante y tendrá que volver a iniciar sesión. No quita el acceso a la persona ni revoca su token personal.",
+    "REVOKED_OK_one": "{{count}} token revocado.",
+    "REVOKED_OK_other": "{{count}} tokens revocados.",
+    "ACTIVITY_TITLE": "Uso del MCP",
+    "ACTIVITY_NOTICE": "La bitácora guarda quién llamó, con qué credencial, qué herramienta, el servicio o ref y la IP. No guarda el texto de las consultas ni lo que el hub devolvió. Se conserva 90 días.",
+    "VIEW": "Vista",
+    "VIEW_WHO": "Quién lo usa",
+    "VIEW_DETAIL": "Detalle",
+    "WINDOW": "Ventana en días",
+    "ONLY_UNLISTED": "Solo quien no está en la lista",
+    "UNLISTED_TAG": "fuera de la lista",
+    "ANON_TAG": "sin identidad",
+    "UNKNOWN_TAG": "token desconocido",
+    "COL_WHO": "Quién",
+    "COL_IP": "IP",
+    "COL_CALLS": "Llamadas",
+    "COL_WRITES": "Escrituras",
+    "COL_DENIED": "Rechazos",
+    "COL_LAST_AT": "Última llamada",
+    "COL_TOOLS": "Herramientas",
+    "COL_DATE": "Fecha",
+    "COL_CREDENTIAL": "Credencial",
+    "COL_TOOL": "Herramienta",
+    "COL_ACCESS": "Acceso",
+    "COL_TARGET": "Servicio / ref",
+    "COL_OUTCOME": "Resultado",
+    "WHO_EMPTY": "Nadie ha usado el MCP en esta ventana",
+    "WHO_EMPTY_UNLISTED": "Todo el uso viene de personas de la lista",
+    "WHO_EMPTY_BODY": "Ventana revisada: últimos {{days}} días.",
+    "ACTIVITY_EMPTY": "No hay llamadas con estos filtros",
+    "ACTIVITY_EMPTY_BODY": "Ventana revisada: últimos {{days}} días.",
+    "LOAD_MORE": "Ver más",
+    "FILTER_PERSON": "Persona (correo)",
+    "FILTER_TOOL": "Herramienta",
+    "FILTER_SERVICE": "Filtrar por servicio",
+    "ALL_SERVICES": "Todos los servicios",
+    "FILTER_OUTCOME": "Filtrar por resultado",
+    "ALL_OUTCOMES": "Todos los resultados",
+    "FILTER_ACCESS": "Filtrar por lectura o escritura",
+    "ALL_ACCESS": "Lectura y escritura",
+    "ACCESS": {
+      "read": "Lectura",
+      "write": "Escritura"
+    },
+    "OUTCOME": {
+      "ok": "Correcta",
+      "error": "Con error",
+      "denied": "Rechazada"
+    },
+    "ACTOR": {
+      "person": "Persona",
+      "writer": "Escritor",
+      "anonymous": "Anónimo",
+      "unknown": "Desconocido"
+    },
+    "CREDENTIAL": {
+      "oauth": "Inicio de sesión (OAuth)",
+      "personal": "Token personal",
+      "writer": "Token de escritor",
+      "none": "Ninguna"
+    },
+    "REASON": {
+      "no_identity": "No se identificó",
+      "bad_header": "Cabecera de autorización mal formada",
+      "token_unknown": "Token que el hub no reconoce",
+      "token_expired": "Token vencido",
+      "person_revoked": "La persona fue revocada",
+      "auth_required": "La herramienta exige iniciar sesión",
+      "other": "Otro motivo"
+    }
   }
 }

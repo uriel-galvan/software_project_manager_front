@@ -8,6 +8,7 @@ import { routeToHash } from '@/hooks/useHashRoute';
 import { useAsync } from '@/hooks/useAsync';
 import { documentableServices, manageableServices } from '@/utils/docs';
 import { useLogout } from '@/features/access/useLogout';
+import { FindingsPanel } from '@/features/findings/FindingsPanel';
 import { ConnectCard } from './ConnectCard';
 import { PersonalTokenCard } from './PersonalTokenCard';
 import { SessionStrip } from './SessionStrip';
@@ -17,12 +18,14 @@ import { UploadsTable } from './UploadsTable';
 import { WritersCard } from './WritersCard';
 import type { Me } from '@/types/api';
 
+const TABS = ['upload', 'coverage', 'history', 'findings', 'mcp', 'writers'] as const;
+
 export function DocsPage(): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
   const [query] = useRouteQuery();
   const requestedTab = query.get('tab') || 'upload';
-  const tab = ['upload', 'coverage', 'history', 'mcp', 'writers'].includes(requestedTab) ? requestedTab : 'upload';
+  const tab = (TABS as readonly string[]).includes(requestedTab) ? requestedTab : 'upload';
   // `me` también entrega la cookie CSRF que las escrituras necesitan.
   const me = useAsync<Me>((signal) => fetchMe(signal), []);
   const [refreshKey, setRefreshKey] = useState<number>(0);
@@ -58,10 +61,10 @@ export function DocsPage(): React.ReactElement {
       />
 
       <nav className="hub-section-nav" aria-label={t('UX.MANAGEMENT')}>
-        {(['upload', 'coverage', 'history', 'mcp', 'writers'] as const).map(value => <a key={value} href={`#${routeToHash({ screen: 'docs', env: hub.environment, search: `tab=${value}` })}`} aria-current={tab === value ? 'page' : undefined}>{t(`UX.${value.toUpperCase()}`)}</a>)}
+        {TABS.map(value => <a key={value} href={`#${routeToHash({ screen: 'docs', env: hub.environment, search: `tab=${value}` })}`} aria-current={tab === value ? 'page' : undefined}>{t(`UX.${value.toUpperCase()}`)}</a>)}
       </nav>
       <div className="hub-doc-panel" hidden={tab !== 'mcp'}>
-        <ConnectCard hubUrl={hubUrl} notify={hub.notify} />
+        <ConnectCard hubUrl={hubUrl} notify={hub.notify} connectedClients={me.data?.mcp_clients} />
         {me.data?.status === 'approved' ? (
           <PersonalTokenCard hubUrl={hubUrl} hasToken={me.data.has_token ?? false} notify={hub.notify} />
         ) : null}
@@ -87,6 +90,7 @@ export function DocsPage(): React.ReactElement {
       />
       </div>
       <div className="hub-doc-panel" hidden={tab !== 'history'}><UploadsTable refreshKey={refreshKey} /></div>
+      {tab === 'findings' ? <div className="hub-doc-panel"><FindingsPanel /></div> : null}
       <div className="hub-doc-panel" hidden={tab !== 'writers'}><WritersCard services={writerServices} hubUrl={hubUrl} notify={hub.notify} /></div>
     </section>
   );

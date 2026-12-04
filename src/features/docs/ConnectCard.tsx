@@ -6,10 +6,12 @@ import type { SnackbarSeverity } from '@/types/ui';
 
 interface ConnectCardProps {
   hubUrl: string;
+  /** Clientes MCP que la persona tiene conectados (`mcp_clients` de `/auth/me/`); 0 o ausente no se muestra. */
+  connectedClients?: number;
   notify: (text: string, severity: SnackbarSeverity) => void;
 }
 
-export function ConnectCard({ hubUrl, notify }: ConnectCardProps): React.ReactElement {
+export function ConnectCard({ hubUrl, notify, connectedClients }: ConnectCardProps): React.ReactElement {
   const { t } = useTranslation();
   const command = mcpConnectCommand(hubUrl);
 
@@ -39,6 +41,11 @@ export function ConnectCard({ hubUrl, notify }: ConnectCardProps): React.ReactEl
         <p style={{ color: 'var(--cp-text-secondary)', margin: '8px 0 0' }}>
           {t('DOCS.CONNECT_STEPS')}
         </p>
+        {connectedClients ? (
+          <p style={{ margin: '8px 0 0' }} role="status">
+            {t('MCP_ADMIN.MY_CLIENTS', { count: connectedClients })}
+          </p>
+        ) : null}
       </div>
     </section>
   );
