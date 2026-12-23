@@ -35,6 +35,19 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
       relationSamples: edge.relation_samples,
     })),
     cycles: wire.cycles,
+    documentation: Object.fromEntries(
+      Object.entries(wire.documentation ?? {}).map(([unit, docs]) => [
+        unit,
+        docs.map((doc) => ({
+          key: doc.key,
+          name: doc.name,
+          moduleNote: doc.module_note,
+          endpointNotes: doc.endpoint_notes,
+          endpoints: doc.endpoints,
+          matchedBy: doc.matched_by,
+        })),
+      ]),
+    ),
   };
 }
 

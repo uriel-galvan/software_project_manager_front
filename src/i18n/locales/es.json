@@ -1081,7 +1081,7 @@
     "CYCLE_N": "Ciclo {{n}}:",
     "NO_CYCLES": "No hay ciclos entre módulos.",
     "LIMITS": "Análisis estático del código, sin IA: no ve imports dinámicos (importlib, apps.get_model), tareas de Celery llamadas por nombre ni rutas escritas como texto. Las pruebas no cuentan como dependencia.",
-    "PICK_HINT": "Elige un módulo en el diagrama, en la matriz o en un ciclo para ver quién depende de él y de quién depende.",
+    "PICK_HINT": "Elige un módulo en el diagrama, en la matriz o en un ciclo para ver quién depende de él, de quién depende y su documentación.",
     "EMPTY_TITLE": "Aún no hay dependencias de código para este servicio",
     "EMPTY_BODY": "Se calculan con «docpipe check» (job registry-check de Jenkins). Córrelo sobre el repo del servicio para verlas aquí.",
     "EMPTY_OLD_CHECK": "El último check (commit {{commit}}) se hizo con una versión de docpipe que no calculaba dependencias. Vuelve a correrlo.",
@@ -1092,7 +1092,7 @@
     },
     "DIAGRAM": {
       "TITLE": "Diagrama de dependencias",
-      "HELP": "Cada flecha va del módulo que usa al módulo usado: A → B quiere decir que A depende de B. A la derecha quedan los que no dependen de nadie; mientras más a la izquierda, de más módulos depende. Pasa el cursor sobre un módulo para resaltar sus flechas, o haz clic para ver su detalle arriba.",
+      "HELP": "Cada flecha va del módulo que usa al módulo usado: A → B quiere decir que A depende de B. A la derecha quedan los que no dependen de nadie; mientras más a la izquierda, de más módulos depende. Pasa el cursor sobre un módulo para resaltar sus flechas, o haz clic para ver arriba su detalle y su documentación.",
       "LEGEND_CYCLE": "Dentro de un ciclo (van juntos en un recuadro)",
       "LEGEND_WIDTH": "Más gruesa = más imports y FK",
       "ARIA": "Diagrama de dependencias entre {{count}} módulos",
@@ -1127,6 +1127,20 @@
       "RELATIONS_other": "{{count}} FK",
       "IN_CYCLE": "En ciclo",
       "WHERE": "Dónde"
+    },
+    "DOCS": {
+      "TITLE": "Documentación de {{unit}}",
+      "HELP": "Lo que el hub tiene documentado de este módulo del código: el módulo documentado que le corresponde y su nota de módulo (qué hace en el negocio). Se enlaza por los endpoints de sus notas cuya vista vive aquí o, si no, por el nombre.",
+      "NONE": "Este módulo del código aún no tiene documentación en el hub: ningún módulo documentado le corresponde por sus endpoints ni por su nombre.",
+      "MATCHED_ENDPOINTS_one": "Enlazado por {{count}} endpoint documentado cuya vista vive aquí",
+      "MATCHED_ENDPOINTS_other": "Enlazado por {{count}} endpoints documentados cuya vista vive aquí",
+      "MATCHED_NAME": "Enlazado por el nombre",
+      "ENDPOINT_NOTES_one": "{{count}} nota de endpoint",
+      "ENDPOINT_NOTES_other": "{{count}} notas de endpoint",
+      "NO_MODULE_NOTE": "Este módulo documentado aún no tiene nota de módulo.",
+      "NOTE_LOADING": "Cargando la nota de módulo…",
+      "NOTE_ERROR": "No se pudo cargar la nota de módulo.",
+      "OPEN_NOTE": "Abrir la nota completa"
     },
     "UNIT": {
       "IS_APP": "App de Django «{{label}}»",

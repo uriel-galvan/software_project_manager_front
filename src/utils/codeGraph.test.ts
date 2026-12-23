@@ -47,6 +47,19 @@ describe('grafo de dependencias del código', () => {
     expect(graph.edges[0]?.relationSamples).toEqual([]);
   });
 
+  it('trae la documentación de cada módulo y tolera un hub que aún no la manda', () => {
+    const documented = fromWire({
+      ...WIRE,
+      documentation: {
+        vales: [{ key: 'vales', name: 'Vales', module_note: 'apps/vales--modulo', endpoint_notes: 24, endpoints: 22,
+          matched_by: 'endpoints' }],
+      },
+    });
+    expect(documented.documentation.vales).toEqual([{ key: 'vales', name: 'Vales', moduleNote: 'apps/vales--modulo',
+      endpointNotes: 24, endpoints: 22, matchedBy: 'endpoints' }]);
+    expect(graph.documentation).toEqual({});
+  });
+
   it('ubica cada módulo en su ciclo y reconoce las aristas que lo cierran', () => {
     const cycles = cycleIndex(graph.cycles);
     expect(cycles.get('vales')).toBe(1);

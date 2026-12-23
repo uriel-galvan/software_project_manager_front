@@ -39,6 +39,32 @@ export interface CodeGraph {
   edges: CodeEdge[];
   /** Grupos de módulos que dependen unos de otros en círculo. */
   cycles: string[][];
+  /** Nombre de la unidad → los módulos documentados del hub que le corresponden (ausente = ninguno). */
+  documentation: Record<string, CodeUnitDoc[]>;
+}
+
+/** Cómo se supo que un módulo documentado corresponde a una unidad del código. */
+export type CodeDocMatch = 'endpoints' | 'name';
+
+/** Un módulo documentado del hub (`regd20_module`) que corresponde a una unidad del código. */
+export interface CodeUnitDoc {
+  key: string;
+  name: string;
+  /** Slug de su nota de módulo vigente; `null` si aún no la tiene. */
+  moduleNote: string | null;
+  endpointNotes: number;
+  /** De sus endpoints, cuántos tienen la vista en esta unidad (0 si se enlazó por nombre). */
+  endpoints: number;
+  matchedBy: CodeDocMatch;
+}
+
+export interface CodeUnitDocWire {
+  key: string;
+  name: string;
+  module_note: string | null;
+  endpoint_notes: number;
+  endpoints: number;
+  matched_by: CodeDocMatch;
 }
 
 /** Forma en el cable (snake_case), tal como la sirve el hub. */
@@ -73,6 +99,8 @@ export interface CodeGraphWire {
   units: CodeUnitWire[];
   edges: CodeEdgeWire[];
   cycles: string[][];
+  /** Un hub anterior a la documentación por unidad no lo manda. */
+  documentation?: Record<string, CodeUnitDocWire[]>;
 }
 
 /** Un vecino de un módulo: el otro extremo de una arista, con sus conteos. */

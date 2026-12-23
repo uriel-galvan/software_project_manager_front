@@ -1,6 +1,7 @@
 /**
  * SMART — pestaña «Código» de la ficha de servicio: dependencias entre los módulos del código según el
- * último `docpipe check` (análisis estático, sin IA). El módulo elegido vive en la URL (`?unit=`).
+ * último `docpipe check` (análisis estático, sin IA). El módulo elegido vive en la URL (`?unit=`); al elegirlo se ve
+ * su detalle y la documentación del hub que le corresponde.
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +9,7 @@ import { fetchCodeGraph } from '@/api/codegraph.api';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
+import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { cycleExample, graphTotals, matrixUnits, neighboursOf } from '@/utils/codeGraph';
@@ -17,6 +19,7 @@ import { CodeGraphSummary } from './CodeGraphSummary';
 import { CodeGraphViewSwitch } from './CodeGraphViewSwitch';
 import { DependencyDiagram } from './DependencyDiagram';
 import { DependencyMatrix } from './DependencyMatrix';
+import { ModuleDocumentation } from './ModuleDocumentation';
 import { ModuleNeighbours } from './ModuleNeighbours';
 import { useGuidePreference } from './useGuidePreference';
 import './code-graph.css';
@@ -30,6 +33,7 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
   const [query, patch] = useRouteQuery();
   const graph = useAsync((signal) => fetchCodeGraph(slug, signal), [slug]);
   const [isGuideOpen, setGuideOpen] = useGuidePreference();
+  const { environment } = useHub();
 
   const data = graph.data;
   const requested = query.get('unit');
@@ -85,12 +89,19 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
       />
       <CodeGraphSummary graph={data} totals={totals} onSelectUnit={selectUnit} />
       {selectedUnit && neighbours ? (
-        <ModuleNeighbours
-          unit={selectedUnit}
-          neighbours={neighbours}
-          onSelectUnit={selectUnit}
-          onClose={() => selectUnit(undefined)}
-        />
+        <>
+          <ModuleNeighbours
+            unit={selectedUnit}
+            neighbours={neighbours}
+            onSelectUnit={selectUnit}
+            onClose={() => selectUnit(undefined)}
+          />
+          <ModuleDocumentation
+            unit={selectedUnit.name}
+            docs={data.documentation[selectedUnit.name] ?? []}
+            env={environment}
+          />
+        </>
       ) : (
         <p className="cg-muted">{t('CODEGRAPH.PICK_HINT')}</p>
       )}

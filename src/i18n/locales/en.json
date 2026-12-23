@@ -1081,7 +1081,7 @@
     "CYCLE_N": "Cycle {{n}}:",
     "NO_CYCLES": "There are no cycles between modules.",
     "LIMITS": "Static code analysis, no AI: it does not see dynamic imports (importlib, apps.get_model), Celery tasks called by name or routes written as text. Tests do not count as dependencies.",
-    "PICK_HINT": "Pick a module in the diagram, the matrix or a cycle to see who depends on it and what it depends on.",
+    "PICK_HINT": "Pick a module in the diagram, the matrix or a cycle to see who depends on it, what it depends on and its documentation.",
     "EMPTY_TITLE": "No code dependencies for this service yet",
     "EMPTY_BODY": "They are computed by “docpipe check” (the registry-check Jenkins job). Run it on the service repo to see them here.",
     "EMPTY_OLD_CHECK": "The last check (commit {{commit}}) ran with a docpipe version that did not compute dependencies. Run it again.",
@@ -1092,7 +1092,7 @@
     },
     "DIAGRAM": {
       "TITLE": "Dependency diagram",
-      "HELP": "Each arrow goes from the module that uses to the module being used: A → B means A depends on B. Modules that depend on nobody sit on the right; the further left, the more modules it depends on. Hover a module to highlight its arrows, or click it to see its detail above.",
+      "HELP": "Each arrow goes from the module that uses to the module being used: A → B means A depends on B. Modules that depend on nobody sit on the right; the further left, the more modules it depends on. Hover a module to highlight its arrows, or click it to see its detail and documentation above.",
       "LEGEND_CYCLE": "Inside a cycle (grouped in a box)",
       "LEGEND_WIDTH": "Thicker = more imports and FKs",
       "ARIA": "Dependency diagram of {{count}} modules",
@@ -1127,6 +1127,20 @@
       "RELATIONS_other": "{{count}} FKs",
       "IN_CYCLE": "In a cycle",
       "WHERE": "Where"
+    },
+    "DOCS": {
+      "TITLE": "Documentation of {{unit}}",
+      "HELP": "What the hub has documented for this code module: the documented module that matches it and its module note (what it does for the business). It is linked through the endpoints of its notes whose view lives here or, failing that, by name.",
+      "NONE": "This code module has no documentation in the hub yet: no documented module matches it by its endpoints or by its name.",
+      "MATCHED_ENDPOINTS_one": "Linked by {{count}} documented endpoint whose view lives here",
+      "MATCHED_ENDPOINTS_other": "Linked by {{count}} documented endpoints whose view lives here",
+      "MATCHED_NAME": "Linked by name",
+      "ENDPOINT_NOTES_one": "{{count}} endpoint note",
+      "ENDPOINT_NOTES_other": "{{count}} endpoint notes",
+      "NO_MODULE_NOTE": "This documented module has no module note yet.",
+      "NOTE_LOADING": "Loading the module note…",
+      "NOTE_ERROR": "The module note could not be loaded.",
+      "OPEN_NOTE": "Open the full note"
     },
     "UNIT": {
       "IS_APP": "Django app “{{label}}”",
