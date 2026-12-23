@@ -10,7 +10,7 @@ import type { HealthView } from '@/types/ui';
 /** Un manifest de más de dos semanas ya merece una mirada. */
 const STALE_MANIFEST_DAYS = 14;
 
-export type ServiceTab = 'endpoints' | 'dependencies' | 'guides' | 'notes' | 'admin';
+export type ServiceTab = 'endpoints' | 'dependencies' | 'code' | 'guides' | 'notes' | 'admin';
 
 interface ServiceHeaderProps {
   service: ServiceDetail;
@@ -176,6 +176,14 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
           onClick={() => props.onTabChange('dependencies')}
         >
           {t('SERVICE.TAB_DEPENDENCIES')}
+        </button>
+        <button
+          type="button"
+          style={tabStyle('code')}
+          aria-current={props.activeTab === 'code' ? 'page' : undefined}
+          onClick={() => props.onTabChange('code')}
+        >
+          {t('CODEGRAPH.TAB')}
         </button>
         {!props.technicalOnly && <>
         <button

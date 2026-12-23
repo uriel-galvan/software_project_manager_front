@@ -1,0 +1,79 @@
+/**
+ * DUMB — un módulo al centro: a la izquierda quién depende de él, a la derecha de quién depende él. Al cambiar de
+ * módulo se desplaza hasta quedar a la vista: se suele elegir desde el diagrama, que está más abajo.
+ */
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { CodeUnit } from '@/types/codegraph';
+import { externalRelations, type Neighbours } from '@/utils/codeGraph';
+import { exactNumber } from '@/utils/format';
+import { NeighbourList } from './NeighbourList';
+
+interface ModuleNeighboursProps {
+  unit: CodeUnit;
+  neighbours: Neighbours;
+  onSelectUnit: (unit: string) => void;
+  onClose: () => void;
+}
+
+export function ModuleNeighbours({ unit, neighbours, onSelectUnit, onClose }: ModuleNeighboursProps): React.ReactElement {
+  const { t } = useTranslation();
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    panel.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [unit.name]);
+  const facts: ReadonlyArray<[string, number]> = [
+    ['CODEGRAPH.UNIT.FILES', unit.files],
+    ['CODEGRAPH.UNIT.LINES', unit.lines],
+    ['CODEGRAPH.UNIT.TEST_FILES', unit.testFiles],
+    ['CODEGRAPH.UNIT.MODELS', unit.models],
+    ['CODEGRAPH.UNIT.EXTERNAL', externalRelations(unit)],
+    ['CODEGRAPH.UNIT.UNRESOLVED', unit.unresolvedRelations],
+  ];
+
+  return (
+    <section ref={panel} className="cp-card cg-panel cg-scroll-target"
+      aria-label={t('CODEGRAPH.NEIGHBOURS.TITLE', { unit: unit.name })} data-testid="code-neighbours">
+      <div className="cg-heading">
+        <h2>{t('CODEGRAPH.NEIGHBOURS.TITLE', { unit: unit.name })}</h2>
+        <button type="button" className="cp-btn cp-btn--ghost" onClick={onClose}>{t('CODEGRAPH.NEIGHBOURS.CLOSE')}</button>
+      </div>
+      <p className="cg-muted">{t('CODEGRAPH.NEIGHBOURS.HELP')}</p>
+      <div className="cg-neighbours">
+        <NeighbourList
+          title={t('CODEGRAPH.NEIGHBOURS.INCOMING', { count: neighbours.incoming.length })}
+          emptyText={t('CODEGRAPH.NEIGHBOURS.NO_INCOMING')}
+          neighbours={neighbours.incoming}
+          testId="code-incoming"
+          onSelectUnit={onSelectUnit}
+        />
+        <div className="cg-center">
+          <strong className="cp-code">{unit.name}</strong>
+          <span className="cg-muted">
+            {unit.isApp ? t('CODEGRAPH.UNIT.IS_APP', { label: unit.label }) : t('CODEGRAPH.UNIT.NOT_APP')}
+          </span>
+          <dl>
+            {facts.map(([key, value]) => (
+              <div key={key} style={{ display: 'contents' }}>
+                <dt>{t(key)}</dt>
+                <dd>{exactNumber(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          {Object.keys(unit.external).length > 0 ? (
+            <ul className="cg-samples cp-code">
+              {Object.entries(unit.external).map(([target, count]) => <li key={target}>{target} × {count}</li>)}
+            </ul>
+          ) : null}
+        </div>
+        <NeighbourList
+          title={t('CODEGRAPH.NEIGHBOURS.OUTGOING', { count: neighbours.outgoing.length })}
+          emptyText={t('CODEGRAPH.NEIGHBOURS.NO_OUTGOING')}
+          neighbours={neighbours.outgoing}
+          testId="code-outgoing"
+          onSelectUnit={onSelectUnit}
+        />
+      </div>
+    </section>
+  );
+}

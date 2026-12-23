@@ -1035,5 +1035,108 @@
       "auth_required": "La herramienta exige iniciar sesión",
       "other": "Otro motivo"
     }
+  },
+  "CODEGRAPH": {
+    "TAB": "Código",
+    "GUIDE": {
+      "TITLE": "¿Cómo leer esta pantalla?",
+      "INTRO": "Esta pestaña responde una pregunta: si saco un módulo de este repo a uno propio, ¿qué se rompe? Se arma sola, sin IA, leyendo el código del último commit que analizó «docpipe check».",
+      "STEP_DEPENDENCY": {
+        "TITLE": "Qué es una dependencia",
+        "BODY": "Un módulo es una app de Django (o un paquete de primer nivel). «A depende de B» quiere decir que el código de A importa algo de B, o que un modelo de A tiene una FK hacia un modelo de B. Si A se muda a otro repo, tiene que llevarse a B, compartirlo como paquete o dejar de usarlo."
+      },
+      "STEP_CYCLES": {
+        "TITLE": "Empieza por los ciclos",
+        "BODY": "Un ciclo son módulos que se usan entre sí: A usa a B y B usa a A. Ninguno puede irse solo; primero hay que cortar una de esas dependencias. Están en el resumen de abajo: haz clic en un módulo para ver su detalle."
+      },
+      "STEP_MATRIX": {
+        "TITLE": "Lee el diagrama",
+        "BODY": "Cada flecha va del módulo que usa al usado, así que a la derecha quedan los que no dependen de nadie. Los ciclos van juntos en un recuadro. Las flechas punteadas son solo imports dentro de funciones: las más fáciles de mover. Si prefieres números, la vista «Matriz» dice lo mismo en tabla."
+      },
+      "STEP_MODULE": {
+        "TITLE": "Abre un módulo",
+        "BODY": "Al elegir uno ves a la izquierda quién lo usa (se romperían si se va) y a la derecha de quién depende (tendría que llevárselos). En «Dónde» están el archivo y la línea exactos de cada import."
+      },
+      "EXAMPLE_TITLE": "Ejemplo con este servicio",
+      "EXAMPLE_CYCLE": "{{members}} se usan entre sí. La dependencia más fácil de cortar es {{source}} → {{target}}: {{imports}} imports ({{deferred}} dentro de funciones) y {{relations}} FK. Mover esas líneas es el primer paso para separarlos.",
+      "EXAMPLE_OPEN": "Ver {{unit}} y sus líneas",
+      "EXAMPLE_NO_CYCLE": "Este servicio no tiene ciclos: cualquier módulo puede separarse si se lleva (o comparte) los módulos de los que depende.",
+      "AGENTS": "Los agentes de IA leen lo mismo desde el MCP del hub, con esta explicación incluida: «inspeccionar» con ref servicio:{{slug}} y aspecto acoplamiento."
+    },
+    "LOADING": "Cargando las dependencias del código…",
+    "SUMMARY_TITLE": "Dependencias entre módulos del código",
+    "SOURCE": "Commit {{commit}} · analizado {{date}}",
+    "STAT": {
+      "UNITS": "Módulos",
+      "EDGES": "Dependencias",
+      "IMPORTS": "Imports",
+      "DEFERRED": "Imports dentro de funciones",
+      "RELATIONS": "FK entre módulos",
+      "CYCLES": "Ciclos",
+      "ISOLATED": "Módulos sueltos"
+    },
+    "INCOMPLETE": "No se pudo leer INSTALLED_APPS completo: algunos módulos pueden aparecer agrupados por paquete.",
+    "CYCLES_TITLE": "Ciclos",
+    "CYCLES_HELP": "Módulos que dependen unos de otros en círculo: no se pueden separar en repos distintos sin romper antes una de sus dependencias.",
+    "CYCLE_N": "Ciclo {{n}}:",
+    "NO_CYCLES": "No hay ciclos entre módulos.",
+    "LIMITS": "Análisis estático del código, sin IA: no ve imports dinámicos (importlib, apps.get_model), tareas de Celery llamadas por nombre ni rutas escritas como texto. Las pruebas no cuentan como dependencia.",
+    "PICK_HINT": "Elige un módulo en el diagrama, en la matriz o en un ciclo para ver quién depende de él y de quién depende.",
+    "EMPTY_TITLE": "Aún no hay dependencias de código para este servicio",
+    "EMPTY_BODY": "Se calculan con «docpipe check» (job registry-check de Jenkins). Córrelo sobre el repo del servicio para verlas aquí.",
+    "EMPTY_OLD_CHECK": "El último check (commit {{commit}}) se hizo con una versión de docpipe que no calculaba dependencias. Vuelve a correrlo.",
+    "VIEW": {
+      "LABEL": "Vista",
+      "DIAGRAM": "Diagrama",
+      "MATRIX": "Matriz"
+    },
+    "DIAGRAM": {
+      "TITLE": "Diagrama de dependencias",
+      "HELP": "Cada flecha va del módulo que usa al módulo usado: A → B quiere decir que A depende de B. A la derecha quedan los que no dependen de nadie; mientras más a la izquierda, de más módulos depende. Pasa el cursor sobre un módulo para resaltar sus flechas, o haz clic para ver su detalle arriba.",
+      "LEGEND_CYCLE": "Dentro de un ciclo (van juntos en un recuadro)",
+      "LEGEND_WIDTH": "Más gruesa = más imports y FK",
+      "ARIA": "Diagrama de dependencias entre {{count}} módulos",
+      "NODE_ARIA": "{{unit}}: ver de quién depende y quién lo usa",
+      "CYCLE_LABEL": "Ciclo {{n}}"
+    },
+    "MATRIX": {
+      "TITLE": "Matriz de dependencias",
+      "HELP": "Cada fila depende de la columna con ese número. La celda suma imports y FK entre modelos; pasa el cursor para ver el detalle.",
+      "MODULE": "Módulo",
+      "ONLY_CONNECTED": "Ocultar módulos sin dependencias",
+      "LEGEND_EDGE": "Depende",
+      "LEGEND_CYCLE": "Dentro de un ciclo",
+      "LEGEND_DEFERRED": "Solo imports dentro de funciones",
+      "CELL_TITLE": "{{source}} → {{target}}: {{imports}} imports ({{deferred}} dentro de funciones), {{relations}} FK"
+    },
+    "NEIGHBOURS": {
+      "TITLE": "Vecinos de {{unit}}",
+      "CLOSE": "Cerrar",
+      "HELP": "Izquierda: quién lo usa; se romperían si este módulo se va. Derecha: de quién depende; tendría que llevárselos o dejar de usarlos. En «Dónde» están el archivo y la línea.",
+      "INCOMING_one": "Lo usa {{count}} módulo",
+      "INCOMING_other": "Lo usan {{count}} módulos",
+      "OUTGOING_one": "Depende de {{count}} módulo",
+      "OUTGOING_other": "Depende de {{count}} módulos",
+      "NO_INCOMING": "Ningún módulo depende de este.",
+      "NO_OUTGOING": "No depende de otros módulos del repo.",
+      "IMPORTS_one": "{{count}} import",
+      "IMPORTS_other": "{{count}} imports",
+      "DEFERRED_one": "{{count}} en función",
+      "DEFERRED_other": "{{count}} en funciones",
+      "RELATIONS_one": "{{count}} FK",
+      "RELATIONS_other": "{{count}} FK",
+      "IN_CYCLE": "En ciclo",
+      "WHERE": "Dónde"
+    },
+    "UNIT": {
+      "IS_APP": "App de Django «{{label}}»",
+      "NOT_APP": "Paquete fuera de INSTALLED_APPS",
+      "FILES": "Archivos",
+      "LINES": "Líneas",
+      "TEST_FILES": "Archivos de prueba",
+      "MODELS": "Modelos",
+      "EXTERNAL": "FK a modelos externos",
+      "UNRESOLVED": "FK sin resolver"
+    }
   }
 }

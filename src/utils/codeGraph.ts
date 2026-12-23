@@ -1,0 +1,146 @@
+/** Funciones puras sobre el grafo de dependencias del código: sin React, probadas aparte. */
+import type {
+  CodeEdge,
+  CodeGraph,
+  CodeGraphWire,
+  CodeNeighbour,
+  CodeUnit,
+} from '@/types/codegraph';
+
+export function fromWire(wire: CodeGraphWire): CodeGraph {
+  return {
+    service: wire.service,
+    isAvailable: wire.available,
+    commit: wire.commit,
+    receivedAt: wire.received_at,
+    isComplete: wire.complete,
+    units: wire.units.map((unit) => ({
+      name: unit.name,
+      label: unit.label,
+      isApp: unit.is_app,
+      files: unit.files,
+      lines: unit.lines,
+      testFiles: unit.test_files,
+      models: unit.models,
+      external: unit.external,
+      unresolvedRelations: unit.unresolved_relations,
+    })),
+    edges: wire.edges.map((edge) => ({
+      source: edge.source,
+      target: edge.target,
+      imports: edge.imports,
+      deferred: edge.deferred,
+      relations: edge.relations,
+      samples: edge.samples,
+      relationSamples: edge.relation_samples,
+    })),
+    cycles: wire.cycles,
+  };
+}
+
+/** Lo que pesa una arista en la matriz: imports más relaciones entre modelos. */
+export function edgeWeight(edge: CodeEdge): number {
+  return edge.imports + edge.relations;
+}
+
+/** Una arista solo de imports dentro de funciones: acopla, pero no se carga al importar el módulo. */
+export function isDeferredOnly(edge: CodeEdge): boolean {
+  return edge.relations === 0 && edge.imports > 0 && edge.deferred === edge.imports;
+}
+
+export function edgeKey(source: string, target: string): string {
+  return `${source}\u2192${target}`;
+}
+
+export function edgeIndex(edges: readonly CodeEdge[]): Map<string, CodeEdge> {
+  return new Map(edges.map((edge) => [edgeKey(edge.source, edge.target), edge]));
+}
+
+/** Módulo → número de su ciclo (desde 1). Los que no están en ninguno no aparecen. */
+export function cycleIndex(cycles: readonly string[][]): Map<string, number> {
+  const index = new Map<string, number>();
+  cycles.forEach((members, position) => members.forEach((member) => index.set(member, position + 1)));
+  return index;
+}
+
+/** Una arista está en un ciclo si sus dos extremos están en el mismo. */
+export function isCycleEdge(cycles: Map<string, number>, source: string, target: string): boolean {
+  const group = cycles.get(source);
+  return group !== undefined && group === cycles.get(target);
+}
+
+export interface Neighbours {
+  /** De quién depende el módulo (aristas que salen de él). */
+  outgoing: CodeNeighbour[];
+  /** Quién depende del módulo (aristas que llegan a él). */
+  incoming: CodeNeighbour[];
+}
+
+export function neighboursOf(graph: CodeGraph, unit: string): Neighbours {
+  const cycles = cycleIndex(graph.cycles);
+  const byWeight = (a: CodeNeighbour, b: CodeNeighbour): number =>
+    edgeWeight(b.edge) - edgeWeight(a.edge) || a.unit.localeCompare(b.unit);
+  const outgoing = graph.edges
+    .filter((edge) => edge.source === unit)
+    .map((edge) => ({ unit: edge.target, edge, isInCycle: isCycleEdge(cycles, edge.source, edge.target) }));
+  const incoming = graph.edges
+    .filter((edge) => edge.target === unit)
+    .map((edge) => ({ unit: edge.source, edge, isInCycle: isCycleEdge(cycles, edge.source, edge.target) }));
+  return { outgoing: outgoing.sort(byWeight), incoming: incoming.sort(byWeight) };
+}
+
+export interface GraphTotals {
+  units: number;
+  edges: number;
+  imports: number;
+  deferred: number;
+  relations: number;
+  /** Módulos de los que nadie depende ni dependen de nadie: se pueden mover solos. */
+  isolated: number;
+}
+
+export function graphTotals(graph: CodeGraph): GraphTotals {
+  const connected = new Set(graph.edges.flatMap((edge) => [edge.source, edge.target]));
+  return {
+    units: graph.units.length,
+    edges: graph.edges.length,
+    imports: graph.edges.reduce((sum, edge) => sum + edge.imports, 0),
+    deferred: graph.edges.reduce((sum, edge) => sum + edge.deferred, 0),
+    relations: graph.edges.reduce((sum, edge) => sum + edge.relations, 0),
+    isolated: graph.units.filter((unit) => !connected.has(unit.name)).length,
+  };
+}
+
+/** Las filas de la matriz: todos los módulos, o solo los que tienen alguna arista. */
+export function matrixUnits(graph: CodeGraph, isOnlyConnected: boolean): CodeUnit[] {
+  if (!isOnlyConnected) return graph.units;
+  const connected = new Set(graph.edges.flatMap((edge) => [edge.source, edge.target]));
+  return graph.units.filter((unit) => connected.has(unit.name));
+}
+
+export interface CycleExample {
+  /** Los módulos del primer ciclo (el más grande). */
+  members: string[];
+  /** Su dependencia más barata de cortar: la de menos peso; a igual peso, la que tiene más imports en funciones. */
+  edge: CodeEdge;
+}
+
+/** El ejemplo de la guía: un ciclo real del servicio y por dónde empezar a romperlo. */
+export function cycleExample(graph: CodeGraph): CycleExample | null {
+  const [members] = graph.cycles;
+  if (!members) return null;
+  const inside = new Set(members);
+  const cheapest = graph.edges
+    .filter((edge) => inside.has(edge.source) && inside.has(edge.target))
+    .sort((a, b) =>
+      edgeWeight(a) - edgeWeight(b)
+      || (a.imports - a.deferred) - (b.imports - b.deferred)
+      || edgeKey(a.source, a.target).localeCompare(edgeKey(b.source, b.target)));
+  const [edge] = cheapest;
+  return edge ? { members, edge } : null;
+}
+
+/** Total de FK a modelos de fuera del repo (sobre todo el usuario de Django). */
+export function externalRelations(unit: CodeUnit): number {
+  return Object.values(unit.external).reduce((sum, count) => sum + count, 0);
+}

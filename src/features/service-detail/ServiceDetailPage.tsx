@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchService, fetchServiceEndpoints } from '@/api/registry.api';
 import { ErrorState } from '@/components/common/ErrorState';
+import { CodeGraphTab } from '@/features/code-graph/CodeGraphTab';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { ServiceGuides } from '@/features/guides/ServiceGuides';
 import { HealthBanner } from '@/features/health/HealthBanner';
@@ -60,7 +61,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
   const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(new Set());
   const isGrouped = query.get('view') !== 'list';
   const requestedTab = query.get('tab');
-  const selectedTab: ServiceTab = requestedTab === 'dependencies' || requestedTab === 'admin' || (requestedTab === 'notes' && !props.technicalOnly) ? requestedTab : 'endpoints';
+  const selectedTab: ServiceTab = requestedTab === 'dependencies' || requestedTab === 'code' || requestedTab === 'admin' || (requestedTab === 'notes' && !props.technicalOnly) ? requestedTab : 'endpoints';
   const canManage = canManageService(hub.me, props.slug);
   const tab = props.showGuides ? 'guides' : selectedTab === 'admin' && !canManage ? 'endpoints' : selectedTab;
   const onTabChange = (next: ServiceTab): void => {
@@ -215,6 +216,8 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             )}
           />
         </div>
+      ) : tab === 'code' ? (
+        <CodeGraphTab slug={props.slug} />
       ) : tab === 'guides' ? (
         <ServiceGuides service={props.slug} env={hub.environment} system={service.system} />
       ) : tab === 'notes' ? (
