@@ -6,6 +6,7 @@ import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { routeToHash } from '@/hooks/useHashRoute';
 import type { Route } from '@/types/ui';
+import { dataRoute } from '@/utils/datamodel';
 
 export function TechnicalPage({
   route,
@@ -55,6 +56,7 @@ export function TechnicalPage({
             technicalOnly
             onChangeGuidesTab={() => navigate({ screen: 'guides', env, slug: service })}
             onOpenService={(slug) => navigate({ screen: 'service', env, slug })}
+            onOpenData={(slug) => navigate(dataRoute(env, slug))}
             onOpenEndpoint={(slug, endpointId) =>
               navigate({ screen: 'endpoint', env, slug, endpointId })
             }

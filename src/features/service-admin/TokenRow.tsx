@@ -57,6 +57,18 @@ export function TokenRow({
             {t('ADMIN.NOT_RECOVERABLE')}
           </span>
         ) : null}
+        {token.is_active && token.regd4_last_rejected_at ? (
+          <span
+            className="cp-tag"
+            title={t('ADMIN.REJECTING_HINT', {
+              date: formatDateTime(token.regd4_last_rejected_at),
+              reason: token.regd4_last_rejection,
+            })}
+            style={{ background: 'var(--cp-error-surface)', color: 'var(--cp-error)' }}
+          >
+            {t('ADMIN.REJECTING')}
+          </span>
+        ) : null}
       </div>
       <div style={{ display: 'flex', gap: 'var(--cp-sp-3)', justifyContent: 'flex-end' }}>
         {token.is_active ? (

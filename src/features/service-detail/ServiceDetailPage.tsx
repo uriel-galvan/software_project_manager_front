@@ -44,6 +44,8 @@ interface ServiceDetailPageProps {
   onChangeGuidesTab: (show: boolean, tab?: string) => void;
   onOpenEndpoint: (slug: string, endpointId: number) => void;
   onOpenService: (slug: string) => void;
+  /** Entrada al modelo de datos del servicio (pestaña «Datos»). */
+  onOpenData?: (slug: string) => void;
 }
 
 interface ServiceBundle {
@@ -74,7 +76,8 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
     onlyDeprecated: query.get('deprecated') === '1', onlyUndocumented: query.get('undocumented') === '1', includeRetired: query.get('retired') === '1',
   };
   const setFilters = (next: EndpointFilters): void => patch({ q: next.query, tag: next.tag, methods: next.methods.join(','), deprecated: next.onlyDeprecated ? '1' : undefined, undocumented: next.onlyUndocumented ? '1' : undefined, retired: next.includeRetired ? '1' : undefined });
-  const sortKey: EndpointSortKey = query.get('sort') === 'path' ? 'path' : query.get('sort') === 'calls' ? 'calls' : 'consumers';
+  const SORT_KEYS: readonly EndpointSortKey[] = ['path', 'consumers', 'outgoing', 'calls'];
+  const sortKey: EndpointSortKey = SORT_KEYS.find((key) => key === query.get('sort')) ?? 'consumers';
   const sortDirection: SortDirection = query.get('dir') === 'asc' ? 'asc' : 'desc';
 
   const bundle = useAsync<ServiceBundle>(
@@ -91,7 +94,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
   const allEndpoints = bundle.data?.endpoints ?? [];
   const health = hub.healthOf(props.slug);
 
-  const { sorted, groups, traffic, methodCounts, tags, undocumentedCount, deprecatedCount } = useEndpointList(allEndpoints, filters, sortKey, sortDirection);
+  const { sorted, groups, traffic, showAllGroups, openGroups, methodCounts, tags, undocumentedCount, deprecatedCount } = useEndpointList(allEndpoints, filters, sortKey, sortDirection, isGrouped, expandedGroups);
 
   const neighbours = useMemo(
     () => neighboursOf(hub.graph, props.slug),
@@ -121,9 +124,6 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
     filters.onlyUndocumented ||
     filters.includeRetired;
 
-  // Con filtros activos o un solo grupo no hay nada que plegar: se muestra todo abierto.
-  const showAllGroups = hasFilters || groups.length <= 1;
-
   return (
     <div style={{ flex: 1, paddingBottom: 48 }}>
       <ServiceHeader
@@ -135,6 +135,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         technicalOnly={props.technicalOnly}
         canManage={canManage}
         onTabChange={onTabChange}
+        onOpenData={props.onOpenData ? () => props.onOpenData?.(props.slug) : undefined}
         onOpenHealth={() => hub.openHealthPanel(props.slug)}
       />
 
@@ -203,7 +204,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             onRetryTraffic={traffic.retry}
             onOpenEndpoint={(id) => props.onOpenEndpoint(props.slug, id)}
             groups={isGrouped ? groups : undefined}
-            openGroups={showAllGroups ? new Set(groups.map((group) => group.key)) : expandedGroups}
+            openGroups={openGroups}
             onToggleGroup={(key) => setExpandedGroups((current) => {
               const next = new Set(current);
               if (!next.delete(key)) next.add(key);

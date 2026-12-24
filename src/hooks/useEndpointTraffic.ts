@@ -64,6 +64,7 @@ export function useEndpointTraffic(endpointIds: number[]): TrafficState {
         const payload = await fetchConsumers(id, controller.signal);
         const traffic: EndpointTraffic = {
           consumers: payload.consumers.length,
+          outgoing: payload.outgoing,
           calls: payload.consumers.reduce((sum, row) => sum + row.calls_window, 0),
           callsTotal: payload.consumers.reduce((sum, row) => sum + row.calls_total, 0),
           errors: payload.consumers.reduce((sum, row) => sum + row.errors, 0),

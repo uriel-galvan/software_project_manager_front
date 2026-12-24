@@ -12,6 +12,7 @@ interface ConsumersPanelProps {
   serviceName: (slug: string) => string;
   emptyTitle: string;
   emptyBody: string;
+  onOpenEndpoint?: (service: string, endpointId: number) => void;
 }
 
 /**
@@ -96,9 +97,25 @@ export function ConsumersPanel(props: ConsumersPanelProps): React.ReactElement {
                   }
                   dashed={parsed.kind !== 'endpoint'}
                 />
-                <span className="cp-code cp-ellipsis" style={{ fontSize: 12 }}>
-                  {parsed.path}
-                </span>
+                {consumer.source_endpoint !== null && props.onOpenEndpoint ? (
+                  <a
+                    href="#"
+                    className="cp-code cp-ellipsis"
+                    style={{ fontSize: 12, color: 'var(--cp-primary-500)', minWidth: 0 }}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      if (consumer.source_endpoint !== null) {
+                        props.onOpenEndpoint?.(consumer.service, consumer.source_endpoint);
+                      }
+                    }}
+                  >
+                    {parsed.path}
+                  </a>
+                ) : (
+                  <span className="cp-code cp-ellipsis" style={{ fontSize: 12 }}>
+                    {parsed.path}
+                  </span>
+                )}
                 {isStale ? (
                   <span
                     className="cp-tag"

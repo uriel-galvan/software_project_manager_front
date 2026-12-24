@@ -12,6 +12,8 @@ import type {
   HostAlias,
   HostInput,
   ObservedConsumer,
+  OutgoingCall,
+  OutgoingPayload,
   SearchPayload,
   ServiceCardInput,
   ServiceCreateInput,
@@ -28,14 +30,19 @@ interface RawObservedConsumer extends Omit<ObservedConsumer, 'calls_window'> {
   [key: string]: unknown;
 }
 
-function normalizeConsumer(raw: RawObservedConsumer): ObservedConsumer {
+function windowCalls(raw: Record<string, unknown>): number {
   const windowKey = Object.keys(raw).find((key) => /^calls_\d+d$/.test(key));
   const callsWindow = windowKey ? Number(raw[windowKey] ?? 0) : 0;
+  return Number.isFinite(callsWindow) ? callsWindow : 0;
+}
+
+function normalizeConsumer(raw: RawObservedConsumer): ObservedConsumer {
   return {
     service: raw.service,
     operation: raw.operation,
+    source_endpoint: raw.source_endpoint ?? null,
     call_site: raw.call_site,
-    calls_window: Number.isFinite(callsWindow) ? callsWindow : 0,
+    calls_window: windowCalls(raw),
     calls_total: raw.calls_total,
     estimated_calls: raw.estimated_calls,
     errors: raw.errors,
@@ -76,7 +83,41 @@ export async function fetchConsumers(
   const payload = await apiGet<Omit<ConsumersPayload, 'consumers'> & {
     consumers: RawObservedConsumer[];
   }>(`/endpoints/${id}/consumers/`, undefined, signal);
-  return { ...payload, consumers: payload.consumers.map(normalizeConsumer) };
+  return {
+    ...payload,
+    outgoing: payload.outgoing ?? 0,
+    consumers: payload.consumers.map(normalizeConsumer),
+  };
+}
+
+type RawOutgoingCall = Omit<OutgoingCall, 'calls_window'> & Record<string, unknown>;
+
+/** A quién llama un endpoint: la otra mitad de `fetchConsumers`. */
+export async function fetchDependencies(
+  id: number,
+  signal?: AbortSignal,
+): Promise<OutgoingPayload> {
+  const payload = await apiGet<Omit<OutgoingPayload, 'calls'> & { calls: RawOutgoingCall[] }>(
+    `/endpoints/${id}/dependencies/`,
+    undefined,
+    signal,
+  );
+  return {
+    ...payload,
+    calls: payload.calls.map((raw) => ({
+      target_service: raw.target_service,
+      target_endpoint: raw.target_endpoint,
+      target_host: raw.target_host,
+      method: raw.method,
+      path: raw.path,
+      resolution: raw.resolution,
+      call_site: raw.call_site,
+      calls_window: windowCalls(raw),
+      calls_total: raw.calls_total,
+      errors: raw.errors,
+      last_seen: raw.last_seen,
+    })),
+  };
 }
 
 export function fetchGraph(

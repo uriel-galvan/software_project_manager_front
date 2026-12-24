@@ -106,6 +106,15 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
         </td>
         <td className="cp-num">
           {stats ? (
+            stats.outgoing
+          ) : props.isTrafficLoading && !props.failedIds.has(endpoint.regd3_index) ? (
+            <Skeleton width={24} />
+          ) : (
+            '—'
+          )}
+        </td>
+        <td className="cp-num">
+          {stats ? (
             <CallVolume value={stats.calls} />
           ) : props.isTrafficLoading && !props.failedIds.has(endpoint.regd3_index) ? (
             <Skeleton width={24} />
@@ -152,6 +161,7 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
                 <th scope="col">{t('ENDPOINTS.COL_SUMMARY')}</th>
                 <th scope="col">{t('ENDPOINTS.COL_TAGS')}</th>
                 {header('consumers', t('ENDPOINTS.COL_CONSUMERS'))}
+                {header('outgoing', t('ENDPOINTS.COL_OUTGOING'))}
                 {header('calls', t('UX.API_WINDOW'))}
                 <th scope="col">{t('ENDPOINTS.COL_STATE')}</th>
               </tr>
@@ -159,11 +169,11 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
             {props.groups && props.endpoints.length > 0 ? (
               props.groups.map((group) => {
                 const isOpen = props.openGroups?.has(group.key) ?? true;
-                const name = group.key === UNTAGGED_GROUP ? t('UX.UNTAGGED') : group.key;
+                const name = group.key === UNTAGGED_GROUP ? t(group.kind === 'module' ? 'UX.NO_MODULE' : 'UX.UNTAGGED') : group.label;
                 return (
                   <tbody key={group.key || '__untagged'} className="hub-endpoint-group">
                     <tr>
-                      <th scope="rowgroup" colSpan={7}>
+                      <th scope="rowgroup" colSpan={8}>
                         <button
                           type="button"
                           className="hub-group-toggle"
@@ -186,7 +196,7 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
                 {props.endpoints.map(renderRow)}
                 {props.endpoints.length === 0 && (
                   <tr>
-                    <td colSpan={7}>
+                    <td colSpan={8}>
                       <EmptyState compact title={t('ENDPOINTS.NONE_MATCH')} body={props.emptyHint} />
                     </td>
                   </tr>

@@ -133,6 +133,34 @@ export async function apiGet<T>(
   return payload.data;
 }
 
+/**
+ * GET de un recurso que NO viene en la envoltura JSON (el markdown de `formato=md` es `text/markdown`
+ * a secas). Un error sí llega como JSON del hub y se normaliza igual que en `apiGet`.
+ */
+export async function apiGetText(
+  path: string,
+  params?: QueryParams,
+  signal?: AbortSignal,
+): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, params), {
+      method: 'GET',
+      headers: { Accept: 'text/markdown, text/plain;q=0.9' },
+      credentials: 'include',
+      signal,
+    });
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
+    throw new ApiError('network unreachable', 0, errorKeyFor(0));
+  }
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as AscendEnvelope<unknown> | null;
+    throw apiErrorFrom(payload, response);
+  }
+  return response.text();
+}
+
 /** El `ApiError` de una respuesta rechazada, con el texto, los motivos y el código del hub. */
 export function apiErrorFrom(
   payload: AscendEnvelope<unknown> | null,

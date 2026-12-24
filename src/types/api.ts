@@ -105,6 +105,9 @@ export interface ServiceToken {
   regd4_created_at: string;
   regd4_last_used_at: string | null;
   regd4_revoked_at: string | null;
+  /** Último envío que el hub rechazó (entorno o servicio equivocado); se limpia al aceptar uno. */
+  regd4_last_rejected_at: string | null;
+  regd4_last_rejection: string;
   is_active: boolean;
   /** `false` en tokens emitidos antes de guardar el secreto cifrado. */
   is_recoverable: boolean;
@@ -132,6 +135,13 @@ export interface EndpointSummary {
   regd3_tags: string[];
   regd3_isdeprecated: boolean;
   regd3_retired_at: string | null;
+  /** Módulo curado de la nota que documenta el endpoint; `null` si ninguna nota asignada lo cubre. */
+  module: EndpointModule | null;
+}
+
+export interface EndpointModule {
+  key: string;
+  name: string;
 }
 
 /** Bloques de `regd3_schema` — `catalog/services/openapi.py:extract_schema`. */
@@ -269,6 +279,8 @@ export interface ConsumerHealth {
 export interface ObservedConsumer {
   service: string;
   operation: string;
+  /** Endpoint del catálogo que emite la llamada; null si es tarea o sin atribuir. */
+  source_endpoint: number | null;
   call_site: string;
   /** La clave real es `calls_{dias}d`; el cliente la normaliza a `calls_window`. */
   calls_window: number;
@@ -291,6 +303,32 @@ export interface ConsumersPayload {
   retired_at: string | null;
   consumers: ObservedConsumer[];
   declared_only: DeclaredOnlyConsumer[];
+  /** Destinos distintos a los que llama este endpoint (dirección saliente). */
+  outgoing: number;
+}
+
+/** Una llamada que el endpoint hace a otro servicio o a un host sin dueño. */
+export interface OutgoingCall {
+  target_service: string | null;
+  target_endpoint: number | null;
+  target_host: string;
+  method: HttpMethod;
+  /** Plantilla del catálogo si se resolvió; si no, la ruta observada. */
+  path: string;
+  resolution: string;
+  call_site: string;
+  /** La clave real es `calls_{dias}d`; el cliente la normaliza a `calls_window`. */
+  calls_window: number;
+  calls_total: number;
+  errors: number;
+  last_seen: string;
+}
+
+export interface OutgoingPayload {
+  endpoint: string;
+  service: string;
+  calls: OutgoingCall[];
+  hidden_targets: number;
 }
 
 /* ── búsqueda ─────────────────────────────────────────────── */
@@ -441,9 +479,9 @@ export interface DocServiceStatus {
   /** Con nota validada por agente cuyo código no ha cambiado. */
   current: number;
   orphan_notes: number;
+  /** De los sin verificar, los que lo están porque su contrato o código cambió desde la validación. */
   pending_analysis: number;
   documented_pct: number;
-  /** De los sin verificar, los que lo están porque su contrato o código cambió desde la validación. */
   current_pct: number;
   unattributed: Unattributed;
 }
@@ -468,9 +506,9 @@ export interface DocReviewItem {
   /** Clave del módulo, o `null` si la nota no tiene módulo. */
   module: string | null;
   note_state: NoteState;
+  change_detected?: boolean;
   pending_endpoints?: {
     id: number;
-  change_detected?: boolean;
     method: string;
     path: string;
     reasons: StaleReason[] | string[];
@@ -505,9 +543,9 @@ export interface DocStatusRow {
   path: string;
   summary: string;
   doc_status: DocStatusKind;
+  change_detected?: boolean;
   stale_reasons?: StaleReason[];
   changed_functions?: string[];
-  change_detected?: boolean;
   documented_commit?: string;
   head_commit?: string;
 }

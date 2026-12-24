@@ -7,10 +7,14 @@
  * origen (`GET /api/invoices/{pk}/`) al endpoint que la emite, y para eso se
  * indexa el catálogo de cada servicio que aparece. Los índices se cachean:
  * subir la profundidad no vuelve a pedir lo ya visto.
+ *
+ * La otra dirección —a quién llama el endpoint— se encadena con
+ * `/endpoints/{id}/dependencies/`, que ya trae el endpoint destino resuelto.
+ * Esos nodos llevan profundidad negativa: el layout los pone a la derecha.
  */
 import { useEffect, useRef, useState } from 'react';
-import { fetchConsumers, fetchServiceEndpoints } from '@/api/registry.api';
-import type { EndpointDetail, Environment, HttpMethod, ObservedConsumer } from '@/types/api';
+import { fetchConsumers, fetchDependencies, fetchServiceEndpoints } from '@/api/registry.api';
+import type { EndpointDetail, Environment, HttpMethod, ObservedConsumer, OutgoingCall } from '@/types/api';
 import type { GraphVizEdge, GraphVizNode } from '@/types/ui';
 
 const MAX_NODES = 26;
@@ -75,6 +79,8 @@ interface Frontier {
 export function useDependencyGraph(
   root: EndpointDetail | null,
   rootConsumers: ObservedConsumer[],
+  /** Lo que llama la raíz; sin cargar todavía (`undefined`), el hook lo pide. */
+  rootOutgoing: OutgoingCall[] | undefined,
   environment: Environment,
   depth: number,
   isEnabled: boolean,
@@ -132,8 +138,10 @@ export function useDependencyGraph(
             const parsed = parseOperation(consumer.operation);
             const key = `${parent.nodeKey}_${level}_${position}`;
 
-            let endpointId: number | null = null;
-            if (parsed.kind === 'endpoint') {
+            // El hub ya liga la operación a su endpoint; el índice por plantilla
+            // queda para hubs viejos que no mandan `source_endpoint`.
+            let endpointId: number | null = consumer.source_endpoint ?? null;
+            if (endpointId === null && parsed.kind === 'endpoint') {
               const index = await indexFor(
                 indexCache.current,
                 consumer.service,
@@ -174,6 +182,52 @@ export function useDependencyGraph(
         if (frontier.length === 0) break;
       }
 
+      // Hacia adelante: a quién llama la raíz, y a quién llaman esos, hasta la misma profundidad.
+      const calledFrom = async (endpointId: number): Promise<OutgoingCall[]> =>
+        endpointId === root.regd3_index && rootOutgoing
+          ? rootOutgoing
+          : (await fetchDependencies(endpointId, controller.signal)).calls;
+      const visitedDown = new Set<number>([root.regd3_index]);
+      let downstream: Frontier[] = [{ nodeKey: 'root', endpointId: root.regd3_index }];
+
+      for (let level = 1; level <= depth && nodes.length < MAX_NODES; level += 1) {
+        const next: Frontier[] = [];
+
+        for (const parent of downstream) {
+          const calls = await calledFrom(parent.endpointId);
+
+          for (const [position, call] of calls.entries()) {
+            if (nodes.length >= MAX_NODES) break;
+            const key = `${parent.nodeKey}_out${level}_${position}`;
+            const volume = call.calls_window || call.calls_total;
+
+            nodes.push({
+              key,
+              // Un host sin servicio en el hub (Keycloak, un API externo) se agrupa por su nombre.
+              service: call.target_service || call.target_host || UNATTRIBUTED,
+              method: call.method,
+              path: call.path,
+              calls: volume,
+              depth: -level,
+              endpointId: call.target_endpoint,
+              kind: 'endpoint',
+              stale: call.calls_window === 0,
+              isRoot: false,
+              lastSeen: call.last_seen,
+            });
+            edges.push({ from: parent.nodeKey, to: key, calls: volume, stale: call.calls_window === 0 });
+
+            if (call.target_endpoint !== null && !visitedDown.has(call.target_endpoint)) {
+              visitedDown.add(call.target_endpoint);
+              next.push({ nodeKey: key, endpointId: call.target_endpoint });
+            }
+          }
+        }
+
+        downstream = next;
+        if (downstream.length === 0) break;
+      }
+
       if (alive) setGraph({ nodes, edges });
     };
 
@@ -186,7 +240,7 @@ export function useDependencyGraph(
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rootId, environment, depth, isEnabled, rootConsumers]);
+  }, [rootId, environment, depth, isEnabled, rootConsumers, rootOutgoing]);
 
   return graph;
 }

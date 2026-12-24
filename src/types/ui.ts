@@ -36,7 +36,7 @@ export type ServiceSortKey =
   | 'dependencyCount'
   | 'callsInbound';
 
-export type EndpointSortKey = 'path' | 'consumers' | 'calls';
+export type EndpointSortKey = 'path' | 'consumers' | 'outgoing' | 'calls';
 
 export type SortDirection = 'asc' | 'desc';
 
@@ -58,6 +58,8 @@ export interface EndpointFilters {
 /** Métricas de tráfico de un endpoint, cargadas bajo demanda. */
 export interface EndpointTraffic {
   consumers: number;
+  /** Destinos distintos a los que llama el endpoint. */
+  outgoing: number;
   calls: number;
   errors: number;
   callsTotal: number;
@@ -85,6 +87,8 @@ export type ScreenName =
   | 'note'
   | 'guide'
   | 'guideRevision'
+  | 'data'
+  | 'dataModule'
   | 'templates'
   | 'template'
   | 'states'
@@ -108,6 +112,8 @@ export interface Route {
   templateScope?: TemplateScope;
   templateSlug?: string;
   templateVersion?: number;
+  /** Clave del módulo curado de la vista de datos de un módulo. */
+  moduleKey?: string;
 }
 
 export type EndpointSection = 'doc' | 'contract' | 'deps';

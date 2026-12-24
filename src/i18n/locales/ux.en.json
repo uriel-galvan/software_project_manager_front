@@ -69,6 +69,7 @@
   "EXPAND_ALL": "Expand All",
   "COLLAPSE_ALL": "Collapse All",
   "UNTAGGED": "Untagged",
+  "NO_MODULE": "No Module",
   "TOGGLE_GROUP": "Show or hide the endpoints of {{group}}",
   "GROUP_COUNT_one": "{{count}} endpoint",
   "GROUP_COUNT_other": "{{count}} endpoints",

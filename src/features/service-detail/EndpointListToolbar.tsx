@@ -18,6 +18,7 @@ interface EndpointListToolbarProps {
 
 const SORT_LABEL: Record<EndpointSortKey, string> = {
   consumers: 'ENDPOINTS.SORT_CONSUMERS',
+  outgoing: 'ENDPOINTS.SORT_OUTGOING',
   calls: 'ENDPOINTS.SORT_CALLS',
   path: 'ENDPOINTS.SORT_PATH',
 };

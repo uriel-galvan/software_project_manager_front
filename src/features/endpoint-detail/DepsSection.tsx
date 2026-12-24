@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fetchDependencies } from '@/api/registry.api';
 import { Icon } from '@/components/common/Icon';
 import { HealthBanner } from '@/features/health/HealthBanner';
+import { useAsync } from '@/hooks/useAsync';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { statusOf } from '@/utils/health';
 import { ConsumersPanel } from './ConsumersPanel';
 import { DeclaredOnlyPanel } from './DeclaredOnlyPanel';
 import { DependencyGraphView } from './DependencyGraphView';
+import { OutgoingPanel } from './OutgoingPanel';
 import { useDependencyGraph } from './useDependencyGraph';
 import type { ConsumersPayload, EndpointDetail } from '@/types/api';
 
@@ -33,9 +36,14 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
   const [minVolume, setMinVolume] = useState<number>(0);
 
   const observed = props.consumers?.consumers ?? [];
+  const outgoing = useAsync(
+    (signal) => fetchDependencies(props.endpoint.regd3_index, signal),
+    [props.endpoint.regd3_index],
+  );
   const graph = useDependencyGraph(
     props.endpoint,
     observed,
+    outgoing.data?.calls,
     hub.environment,
     depth,
     isGraphOpen,
@@ -137,6 +145,14 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
             window: t('UX.API_WINDOW'),
           })}
           emptyBody={emptyBody}
+          onOpenEndpoint={props.onOpenEndpoint}
+        />
+        <OutgoingPanel
+          calls={outgoing.data?.calls ?? []}
+          isLoading={outgoing.isLoading}
+          hiddenTargets={outgoing.data?.hidden_targets ?? 0}
+          serviceName={serviceName}
+          onOpenEndpoint={props.onOpenEndpoint}
         />
         <DeclaredOnlyPanel
           declaredOnly={props.consumers?.declared_only ?? []}

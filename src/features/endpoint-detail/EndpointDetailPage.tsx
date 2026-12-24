@@ -65,6 +65,7 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
     const errors = rows.reduce((sum, row) => sum + row.errors, 0);
     return {
       consumers: rows.length,
+      outgoing: consumers.data?.outgoing ?? 0,
       calls: rows.reduce((sum, row) => sum + row.calls_window, 0),
       errorRate: callsTotal > 0 ? errors / callsTotal : 0,
     };

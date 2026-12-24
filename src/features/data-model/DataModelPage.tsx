@@ -1,0 +1,130 @@
+/**
+ * SMART — nivel global del modelo de datos de un servicio: diagrama (o mapa de módulos), resumen por
+ * módulo, señales entre módulos, lista filtrable de modelos y el detalle de uno con su módulo asignable.
+ */
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { fetchMapDocument, fetchModelDetail, fetchServiceDocument } from '@/api/datamodel.api';
+import { ErrorState } from '@/components/common/ErrorState';
+import { Segmented } from '@/components/common/Segmented';
+import { TableSkeleton } from '@/components/common/Skeleton';
+import { useAsync } from '@/hooks/useAsync';
+import type { DataView, MapDocument, ModelFilters, ServiceDocument } from '@/types/datamodel';
+import type { ThemeMode } from '@/types/ui';
+import { EMPTY_MODEL_FILTERS, filterModels, markdownFileName, moduleOptions } from '@/utils/datamodel';
+import { outgoingAsGraph } from '@/utils/datamodelSignals';
+import { DataHeader } from './DataHeader';
+import { DiagramSection } from './DiagramSection';
+import { ModelBlock } from './ModelBlock';
+import { ModelFiltersBar } from './ModelFiltersBar';
+import { ModelList } from './ModelList';
+import { ModuleSummaryTable } from './ModuleSummaryTable';
+import { SignalEdges } from './SignalEdges';
+import { useAssignModule } from './useAssignModule';
+import { useDataMarkdown } from './useDataMarkdown';
+import './data-model.css';
+
+interface DataModelPageProps {
+  slug: string;
+  environment: string;
+  view: DataView;
+  theme: ThemeMode;
+  onChangeView: (view: DataView) => void;
+  onOpenModule: (moduleKey: string) => void;
+}
+
+export function DataModelPage(props: DataModelPageProps): React.ReactElement {
+  const { t } = useTranslation();
+  const { slug, environment, view } = props;
+  const [filters, setFilters] = useState<ModelFilters>(EMPTY_MODEL_FILTERS);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [revision, setRevision] = useState<number>(0);
+
+  const request = useAsync<ServiceDocument | MapDocument>(
+    (signal) => (view === 'mapa'
+      ? fetchMapDocument(slug, { environment }, signal)
+      : fetchServiceDocument(slug, { environment }, signal)),
+    [slug, environment, view],
+  );
+  const markdown = useDataMarkdown(slug, view, undefined, environment);
+  const detail = useAsync(
+    (signal) => (selected ? fetchModelDetail(slug, selected, signal) : Promise.resolve(null)),
+    [slug, selected, revision],
+  );
+
+  const { reload: reloadDocument } = request;
+  const { reload: reloadMarkdown } = markdown;
+  // Tras asignar un módulo se vuelve a leer todo lo que lo muestra: así la pantalla cambia sin recargar la página.
+  const refresh = useCallback((): void => {
+    reloadDocument();
+    reloadMarkdown();
+    setRevision((current) => current + 1);
+  }, [reloadDocument, reloadMarkdown]);
+  const assign = useAssignModule(slug, refresh);
+
+  const doc = request.data;
+  const options = doc ? moduleOptions(doc.modules) : [];
+  const title = t('DATAMODEL.TITLE', { service: slug });
+
+  return (
+    <section className="dm-page">
+      <DataHeader title={title} meta={doc}>
+        <Segmented<DataView>
+          ariaLabel={t('DATAMODEL.VIEW')}
+          value={view}
+          onChange={props.onChangeView}
+          options={[
+            { value: 'servicio', label: t('DATAMODEL.VIEW_SERVICE') },
+            { value: 'mapa', label: t('DATAMODEL.VIEW_MAP') },
+          ]}
+        />
+      </DataHeader>
+      <DiagramSection
+        title={view === 'mapa' ? t('DATAMODEL.MAP_TITLE') : t('DATAMODEL.DIAGRAM_TITLE')}
+        markdown={markdown}
+        fileName={markdownFileName(slug, view)}
+        theme={props.theme}
+      />
+      {request.error ? (
+        <ErrorState error={request.error} onRetry={request.reload} />
+      ) : doc === null ? (
+        <TableSkeleton columns="1fr 1fr 1fr" rows={5} />
+      ) : (
+        <>
+          <ModuleSummaryTable rows={doc.modules} onOpenModule={props.onOpenModule} />
+          {'edges' in doc ? <SignalEdges edges={doc.edges} title={t('DATAMODEL.SIGNALS_TITLE')} /> : (
+            <section className="cp-card dm-panel" aria-label={t('DATAMODEL.MODELS_TITLE')}>
+              <h2>{t('DATAMODEL.MODELS_TITLE')}</h2>
+              <ModelFiltersBar
+                filters={filters}
+                modules={options}
+                onChange={setFilters}
+                onClear={() => setFilters(EMPTY_MODEL_FILTERS)}
+              />
+              <ModelList models={filterModels(doc.models, filters)} selected={selected} onSelect={setSelected} />
+            </section>
+          )}
+        </>
+      )}
+      {selected ? (
+        detail.error ? (
+          <ErrorState error={detail.error} onRetry={detail.reload} />
+        ) : detail.data ? (
+          <ModelBlock
+            model={detail.data}
+            relations={outgoingAsGraph(detail.data.label, detail.data.relations)}
+            incoming={detail.data.incoming_relations}
+            description={detail.data.doc}
+            moduleOptions={options}
+            canAssign={assign.canAssign}
+            isAssigning={assign.isRunningFor(detail.data.label)}
+            assignError={assign.errorFor(detail.data.label)}
+            onAssign={(moduleKey) => void assign.assign(detail.data?.label ?? selected, moduleKey)}
+          />
+        ) : (
+          <TableSkeleton columns="1fr 1fr" rows={4} />
+        )
+      ) : null}
+    </section>
+  );
+}

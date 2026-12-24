@@ -10,6 +10,8 @@ import type { EndpointSection } from '@/types/ui';
 
 export interface EndpointStats {
   consumers: number;
+  /** Destinos a los que llama; la pestaña cuenta las dos direcciones. */
+  outgoing: number;
   calls: number;
   errorRate: number;
 }
@@ -48,7 +50,7 @@ export function EndpointHeader(props: EndpointHeaderProps): React.ReactElement {
     {
       key: 'deps',
       label: t('ENDPOINT.SECTION_DEPS'),
-      badge: props.hasConsumerData === false ? '—' : String(props.stats.consumers),
+      badge: props.hasConsumerData === false ? '—' : String(props.stats.consumers + props.stats.outgoing),
     },
   ];
 

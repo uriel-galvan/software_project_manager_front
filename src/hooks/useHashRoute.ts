@@ -47,6 +47,10 @@ function routePath(route: Route): string {
         `${base}/services/${route.slug}/guides/${encodeURIComponent(route.guideSlug ?? '')}` +
         `/revisions/${route.revision}`
       );
+    case 'data':
+      return `${base}/services/${route.slug}/data`;
+    case 'dataModule':
+      return `${base}/services/${route.slug}/data/${encodeURIComponent(route.moduleKey ?? '')}`;
     case 'templates':
       return `${base}/services/${route.slug}/templates`;
     case 'template': {
@@ -113,6 +117,10 @@ function parsePath(hash: string): Route {
       const endpointId = Number(parts[4]);
       const screen: ScreenName = parts[5] === 'dependencies' ? 'endpointDeps' : 'endpoint';
       if (Number.isFinite(endpointId)) return { screen, env, slug, endpointId };
+    }
+    if (parts[3] === 'data') {
+      if (!parts[4]) return { screen: 'data', env, slug };
+      return { screen: 'dataModule', env, slug, moduleKey: safeDecode(parts[4]) };
     }
     // Las notas de un servicio viven en su ficha (pestaña Notas).
     if (parts[3] === 'notes' && parts.length === 4) return { screen: 'service', env, slug, search: 'tab=notes' };

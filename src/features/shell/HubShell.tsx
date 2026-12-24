@@ -6,6 +6,8 @@ import { Modal } from '@/components/common/Modal';
 import { Breadcrumbs, type Crumb } from '@/components/layout/Breadcrumbs';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { AccessPage } from '@/features/access/AccessPage';
+import { DataModelPage } from '@/features/data-model/DataModelPage';
+import { DataModulePage } from '@/features/data-model/DataModulePage';
 import { PendingAccessPage } from '@/features/access/PendingAccessPage';
 import { useLogout } from '@/features/access/useLogout';
 import { DocsPage } from '@/features/docs/DocsPage';
@@ -24,6 +26,7 @@ import { TechnicalPage } from '@/features/technical/TechnicalPage';
 import { GlobalTemplatesPage } from '@/features/templates/GlobalTemplatesPage';
 import { notesListRoute } from '@/hooks/useHashRoute';
 import { isAwaitingAccess } from '@/utils/access';
+import { dataRoute, viewOf } from '@/utils/datamodel';
 import { serviceTabSearch } from '@/utils/navigation';
 import { canCreateService, isHubAdmin } from '@/utils/permissions';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
@@ -65,7 +68,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
 
   const crumbs = buildCrumbs();
   const mainRef = useRef<HTMLElement>(null);
-  const locationKey = `${props.route.screen}/${props.route.slug}/${props.route.endpointId}/${props.route.guideSlug}/${props.route.revision}`;
+  const locationKey = `${props.route.screen}/${props.route.slug}/${props.route.endpointId}/${props.route.guideSlug}/${props.route.revision}/${props.route.moduleKey}`;
   const previousLocation = useRef(locationKey);
   useEffect(() => {
     if (previousLocation.current !== locationKey) mainRef.current?.focus();
@@ -168,6 +171,17 @@ export function HubShell(props: HubShellProps): React.ReactElement {
         </Suspense>
       );
     }
+    if (slug && (screen === 'data' || screen === 'dataModule')) {
+      const openModule = (moduleKey: string): void => go(dataRoute(env, slug, moduleKey));
+      return screen === 'dataModule' && props.route.moduleKey ? (
+        <DataModulePage key={`${slug}/${props.route.moduleKey}/${env}`} slug={slug} moduleKey={props.route.moduleKey}
+          environment={env} theme={props.theme} onOpenModule={openModule} />
+      ) : (
+        <DataModelPage key={`${slug}/${viewOf(props.route.search)}/${env}`} slug={slug} environment={env}
+          view={viewOf(props.route.search)} theme={props.theme} onOpenModule={openModule}
+          onChangeView={(view) => go(dataRoute(env, slug, undefined, view))} />
+      );
+    }
     if (slug && guideSlug && screen === 'guideRevision' && revision !== undefined) {
       return <GuideRevisionPage key={`${slug}/${guideSlug}/${revision}`}
         service={slug} slug={guideSlug} number={revision} />;
@@ -184,6 +198,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
           onChangeGuidesTab={(show, tab) => go({ screen: show ? 'guides' : 'service', slug, search: !show && tab ? serviceTabSearch(props.route.search, tab) : undefined })}
           onOpenEndpoint={openEndpoint}
           onOpenService={openService}
+          onOpenData={(target) => go(dataRoute(env, target))}
         />
       );
     }
@@ -248,6 +263,10 @@ export function HubShell(props: HubShellProps): React.ReactElement {
       list.push({ label: t('GUIDES.TITLE'), onClick: () => go({ screen: 'guides', slug }) });
       if (guideSlug) list.push({ label: guideSlug, onClick: () => go({ screen: 'guide', slug, guideSlug }) });
       if (screen === 'guideRevision') list.push({ label: t('GUIDES.REVISION', { number: revision }) });
+    }
+    if (screen === 'data' || screen === 'dataModule') {
+      list.push({ label: t('DATAMODEL.BREADCRUMB'), onClick: () => go(dataRoute(env, slug)) });
+      if (props.route.moduleKey) list.push({ label: props.route.moduleKey, isCode: true });
     }
     if (screen === 'templates' || screen === 'template') {
       list.push({ label: t('GUIDES.TITLE'), onClick: () => go({ screen: 'guides', slug }) });

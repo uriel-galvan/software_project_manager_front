@@ -10,7 +10,7 @@ import type { HealthView } from '@/types/ui';
 /** Un manifest de más de dos semanas ya merece una mirada. */
 const STALE_MANIFEST_DAYS = 14;
 
-export type ServiceTab = 'endpoints' | 'dependencies' | 'code' | 'guides' | 'notes' | 'admin';
+export type ServiceTab = 'endpoints' | 'dependencies' | 'code' | 'guides' | 'notes' | 'admin' | 'data';
 
 interface ServiceHeaderProps {
   service: ServiceDetail;
@@ -22,6 +22,8 @@ interface ServiceHeaderProps {
   canManage: boolean;
   technicalOnly?: boolean;
   onTabChange: (tab: ServiceTab) => void;
+  /** Abre la pantalla del modelo de datos; sin él no se ofrece la entrada. */
+  onOpenData?: () => void;
   onOpenHealth: () => void;
 }
 
@@ -185,6 +187,11 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
         >
           {t('CODEGRAPH.TAB')}
         </button>
+        {props.onOpenData ? (
+          <button type="button" style={tabStyle('data')} onClick={props.onOpenData}>
+            {t('DATAMODEL.TAB')}
+          </button>
+        ) : null}
         {!props.technicalOnly && <>
         <button
           type="button"

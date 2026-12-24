@@ -75,18 +75,20 @@ export function layoutGraph({
   compact,
 }: LayoutInput): GraphLayout {
   const visible = nodes.filter(
-    (node) => node.isRoot || (node.depth <= depth && node.calls >= minVolume),
+    (node) => node.isRoot || (Math.abs(node.depth) <= depth && node.calls >= minVolume),
   );
   if (visible.length === 0) return EMPTY_LAYOUT;
 
   const keys = new Set(visible.map((node) => node.key));
   const visibleEdges = edges.filter((edge) => keys.has(edge.from) && keys.has(edge.to));
   const maxDepth = visible.reduce((max, node) => Math.max(max, node.depth), 0);
+  const minDepth = visible.reduce((min, node) => Math.min(min, node.depth), 0);
 
-  // Las columnas van de la profundidad mayor a la raíz: el tráfico entra por
-  // la izquierda y desemboca en el endpoint abierto.
+  // Las columnas van de la profundidad mayor a la menor: el tráfico entra por
+  // la izquierda, pasa por el endpoint abierto y sale a la derecha hacia lo
+  // que este llama (profundidad negativa).
   const columns: GraphVizNode[][] = [];
-  for (let level = maxDepth; level >= 0; level -= 1) {
+  for (let level = maxDepth; level >= minDepth; level -= 1) {
     const column = visible.filter((node) => node.depth === level);
     if (column.length) columns.push(column);
   }
