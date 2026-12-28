@@ -38,7 +38,8 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
 
   const tabs: TabDef[] = [
     { tab: 'summary', labelKey: 'UX.SVC_TAB_SUMMARY' },
-    { tab: 'endpoints', labelKey: 'SERVICE.TAB_ENDPOINTS', count: props.endpointCount },
+    // Un frontend no tiene endpoints propios: el «0» solo hace ruido.
+    { tab: 'endpoints', labelKey: 'SERVICE.TAB_ENDPOINTS', count: props.service.is_frontend ? undefined : props.endpointCount },
     ...(props.service.is_frontend ? [{ tab: 'calls' as const, labelKey: 'FRONTCALLS.TAB' }] : []),
     { tab: 'dependencies', labelKey: 'SERVICE.TAB_DEPENDENCIES' },
     { tab: 'architecture', labelKey: 'UX.SVC_TAB_ARCHITECTURE' },
@@ -57,18 +58,23 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
             </div>
             <p className="svc-description">{props.service.reg_description || t('UX.SUMMARY_MISSING')}</p>
             <div className="svc-status">
-              <button type="button" className="svc-status-health" onClick={props.onOpenHealth}>
-                <HealthDot
-                  status={props.health.status}
-                  label={copy.label(props.health.status)}
-                  tooltip={copy.tooltip(props.health, true)}
-                />
-              </button>
-              <span className={isManifestStale ? 'svc-status-stale' : undefined}>
-                {manifestAt
-                  ? t('UX.SVC_CATALOG_UPDATED', { date: formatDate(manifestAt) })
-                  : t('UX.SVC_CATALOG_NEVER')}
-              </span>
+              {/* Un frontend no reporta tráfico ni publica catálogo: no tiene salud ni fecha que mostrar. */}
+              {props.service.is_frontend ? null : (
+                <>
+                  <button type="button" className="svc-status-health" onClick={props.onOpenHealth}>
+                    <HealthDot
+                      status={props.health.status}
+                      label={copy.label(props.health.status)}
+                      tooltip={copy.tooltip(props.health, true)}
+                    />
+                  </button>
+                  <span className={isManifestStale ? 'svc-status-stale' : undefined}>
+                    {manifestAt
+                      ? t('UX.SVC_CATALOG_UPDATED', { date: formatDate(manifestAt) })
+                      : t('UX.SVC_CATALOG_NEVER')}
+                  </span>
+                </>
+              )}
               {props.service.reg_repo_url ? (
                 <a href={props.service.reg_repo_url} target="_blank" rel="noreferrer">{t('SERVICE.REPO')}</a>
               ) : null}

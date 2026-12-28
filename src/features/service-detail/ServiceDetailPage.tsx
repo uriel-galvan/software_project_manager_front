@@ -104,7 +104,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         onOpenHealth={() => hub.openHealthPanel(props.slug)}
       />
 
-      {health.status === 'ok' ? null : (
+      {health.status === 'ok' || service.is_frontend ? null : (
         <div className="svc-banner">
           <HealthBanner
             status={health.status}
