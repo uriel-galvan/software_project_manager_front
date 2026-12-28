@@ -12,6 +12,8 @@ import type { DocUpload, UploadStatus } from '@/types/api';
 
 const COLUMNS = '150px 1fr 110px 70px 90px 100px 1fr 80px';
 
+const STATUSES: readonly UploadStatus[] = ['done', 'error', 'processing', 'pending'];
+
 const STATUS_COLOR: Record<UploadStatus, string> = {
   pending: 'var(--cp-text-secondary)',
   processing: 'var(--cp-primary-500)',
@@ -28,9 +30,31 @@ export function UploadsTable({ refreshKey }: UploadsTableProps): React.ReactElem
   const { t } = useTranslation();
   const uploads = useAsync<DocUpload[]>((signal) => fetchUploads(signal), [refreshKey]);
   const [opened, setOpened] = useState<DocUpload | null>(null);
+  const [serviceFilter, setServiceFilter] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<UploadStatus | ''>('');
+  const all = uploads.data ?? [];
+  const serviceOptions = [...new Set(all.map((upload) => upload.service))].sort();
+  const rows = all.filter((upload) => (!serviceFilter || upload.service === serviceFilter) && (!statusFilter || upload.regd17_status === statusFilter));
 
   return (
-    <section className="cp-card" style={{ marginTop: 'var(--cp-sp-5)' }}>
+    <>
+    <div className="hub-catalog-filters hub-history-filters">
+      <label className="hub-catalog-select">
+        {t('UX.HIST_FILTER_SERVICE')}
+        <select className="cp-select" value={serviceFilter} onChange={(event) => setServiceFilter(event.target.value)}>
+          <option value="">{t('UX.HIST_ALL')}</option>
+          {serviceOptions.map((slug) => <option key={slug} value={slug}>{slug}</option>)}
+        </select>
+      </label>
+      <label className="hub-catalog-select">
+        {t('UX.HIST_FILTER_RESULT')}
+        <select className="cp-select" value={statusFilter} onChange={(event) => setStatusFilter(STATUSES.find((status) => status === event.target.value) ?? '')}>
+          <option value="">{t('UX.HIST_ALL')}</option>
+          {STATUSES.map((status) => <option key={status} value={status}>{t(`DOCS.STATUS_${status.toUpperCase()}`)}</option>)}
+        </select>
+      </label>
+    </div>
+    <section className="cp-card" style={{ marginTop: 'var(--cp-sp-4)' }}>
       <div className="cp-card-head">
         <h2 style={{ fontSize: 14 }}>{t('DOCS.HISTORY_TITLE')}</h2>
         <button
@@ -63,11 +87,11 @@ export function UploadsTable({ refreshKey }: UploadsTableProps): React.ReactElem
           body={uploads.error.message}
         />
       ) : null}
-      {!uploads.isLoading && !uploads.error && (uploads.data ?? []).length === 0 ? (
+      {!uploads.isLoading && !uploads.error && rows.length === 0 ? (
         <EmptyState compact icon="inventory_2" title={t('DOCS.HISTORY_EMPTY')} />
       ) : null}
 
-      {(uploads.data ?? []).map((upload) => {
+      {rows.map((upload) => {
         const summary = summarizeUpload(upload);
         return (
           <div
@@ -103,5 +127,7 @@ export function UploadsTable({ refreshKey }: UploadsTableProps): React.ReactElem
 
       {opened ? <UploadReportModal upload={opened} onClose={() => setOpened(null)} /> : null}
     </section>
+    <p className="hub-muted hub-history-note">{t('UX.HIST_FOOTER')}</p>
+    </>
   );
 }

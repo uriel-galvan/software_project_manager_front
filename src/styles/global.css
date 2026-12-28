@@ -112,6 +112,20 @@ input, select, button, textarea { font-family: var(--cp-ff); }
 .cp-btn--ghost:hover { background: var(--cp-n-100); color: var(--cp-text-primary); }
 .cp-btn--icon { width: var(--cp-control-h); padding: 0; justify-content: center; }
 
+/* --- Pasos de un formulario --- */
+.cp-step { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--cp-sp-4); padding: var(--cp-sp-5); border-top: 1px solid var(--cp-border); }
+.cp-step:first-child { border-top: 0; }
+.cp-step-badge { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--cp-primary-500); color: var(--cp-text-inverse); }
+.cp-step-badge--done { background: var(--cp-success); }
+.cp-step-body { display: flex; flex-direction: column; gap: var(--cp-sp-3); min-width: 0; }
+.cp-step-body h3 { margin: 0; font-size: 18px; }
+
+/* --- Barra de progreso --- */
+.cp-progress-row { display: flex; flex-direction: column; gap: 6px; }
+.cp-progress-label { display: flex; justify-content: space-between; gap: var(--cp-sp-3); }
+.cp-progress { height: 8px; border-radius: 4px; background: var(--cp-n-100); overflow: hidden; }
+.cp-progress > span { display: block; height: 100%; background: var(--cp-primary-500); border-radius: 4px; }
+
 /* --- Píldoras / chips --- */
 .cp-chip {
   display: inline-flex;
@@ -268,3 +282,6 @@ input, select, button, textarea { font-family: var(--cp-ff); }
   min-width: 0;
 }
 .cp-modal-body { overflow-y: auto; padding: var(--cp-sp-4) var(--cp-sp-5); }
+
+/* Oculto a la vista pero presente para lectores de pantalla y para el foco del teclado. */
+.cp-visually-hidden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -1,6 +1,6 @@
 /** DUMB — «Qué tan documentado está»: dos barras y el aviso de notas que pueden estar viejas. */
 import { useTranslation } from 'react-i18next';
-import { formatPct } from '@/utils/docs';
+import { ProgressRow } from '@/components/common/ProgressRow';
 import type { DocServiceStatus } from '@/types/api';
 
 interface DocCoverageProps {
@@ -10,23 +10,6 @@ interface DocCoverageProps {
   canDocument: boolean;
   onOpenCoverage: () => void;
   onReviewNotes: () => void;
-}
-
-interface BarProps {
-  label: string;
-  value: number;
-}
-
-function Bar({ label, value }: BarProps): React.ReactElement {
-  const pct = Math.max(0, Math.min(100, value));
-  return (
-    <div className="svc-progress-row">
-      <div className="svc-progress-label"><span>{label}</span><strong>{formatPct(value)}</strong></div>
-      <div className="svc-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
-        <span style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
 }
 
 export function DocCoverage(props: DocCoverageProps): React.ReactElement {
@@ -44,8 +27,8 @@ export function DocCoverage(props: DocCoverageProps): React.ReactElement {
       {!props.isLoading && !status ? <p className="hub-muted">{t('UX.SVC_COVERAGE_UNKNOWN')}</p> : null}
       {status ? (
         <>
-          <Bar label={t('UX.SVC_COVERAGE_DOCUMENTED')} value={status.documented_pct} />
-          <Bar label={t('UX.SVC_COVERAGE_VALIDATED')} value={status.current_pct} />
+          <ProgressRow label={t('UX.SVC_COVERAGE_DOCUMENTED')} value={status.documented_pct} />
+          <ProgressRow label={t('UX.SVC_COVERAGE_VALIDATED')} value={status.current_pct} />
           {status.pending_analysis > 0 ? (
             <div className="cp-banner cp-banner--warning svc-stale-note">
               <span>{t('UX.SVC_STALE_NOTES', { count: status.pending_analysis })}</span>

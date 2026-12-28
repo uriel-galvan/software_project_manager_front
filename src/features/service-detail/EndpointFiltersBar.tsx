@@ -43,7 +43,7 @@ export function EndpointFiltersBar(props: EndpointFiltersBarProps): React.ReactE
     <div className="cp-card svc-filters">
       <div className="svc-filters-row">
         <label className="svc-filters-search">
-          <span className="svc-visually-hidden">{t('UX.EP_SEARCH_PLACEHOLDER')}</span>
+          <span className="cp-visually-hidden">{t('UX.EP_SEARCH_PLACEHOLDER')}</span>
           <Icon name="search" size={18} color="var(--cp-text-muted)" />
           <input
             className="cp-input"
