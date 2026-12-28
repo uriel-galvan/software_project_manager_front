@@ -88,13 +88,13 @@ export function SystemPage({ theme }: SystemPageProps): React.ReactElement {
         <Panel title={t('SYSTEM.TYPOGRAPHY')}>
           <div style={{ marginTop: 'var(--cp-sp-3)' }}>
             <div style={{ fontSize: 24, fontWeight: 600 }}>{t('SYSTEM.TYPE_SAMPLE_TITLE')}</div>
-            <div style={{ fontSize: 11, marginTop: 3 }}>{t('SYSTEM.TYPE_SAMPLE_BODY')}</div>
+            <div style={{ fontSize: 'var(--cp-fs-small)', marginTop: 3 }}>{t('SYSTEM.TYPE_SAMPLE_BODY')}</div>
           </div>
           <div style={{ height: 1, background: 'var(--cp-border-subtle)', margin: '11px 0' }} />
           <div className="cp-code" style={{ fontSize: 16, fontWeight: 500 }}>
             /api/customers/{'{id}'}/
           </div>
-          <div style={{ fontSize: 11, color: 'var(--cp-text-secondary)', marginTop: 3 }}>
+          <div style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)', marginTop: 3 }}>
             {t('SYSTEM.TYPE_SAMPLE_CODE')}
           </div>
         </Panel>
@@ -169,7 +169,7 @@ function Panel({
     <div className="cp-card" style={{ padding: 15 }}>
       <div
         style={{
-          fontSize: 11,
+          fontSize: 'var(--cp-fs-small)',
           fontWeight: 600,
           letterSpacing: '.06em',
           textTransform: 'uppercase',

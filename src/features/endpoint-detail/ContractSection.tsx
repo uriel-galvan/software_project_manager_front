@@ -88,7 +88,7 @@ export function ContractSection({ schema }: ContractSectionProps): React.ReactEl
                 color="var(--cp-text-secondary)"
               />
               <span style={{ fontSize: 13, fontWeight: 600 }}>{t(TITLE_KEY[block.id])}</span>
-              <span className="cp-code" style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+              <span className="cp-code" style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
                 {subtitleOf(block)}
               </span>
             </button>

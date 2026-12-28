@@ -69,10 +69,10 @@ export function WritersCard({ services, hubUrl, notify }: WritersCardProps): Rea
     <section className="cp-card" style={{ marginTop: 'var(--cp-sp-5)' }}>
       <div className="cp-card-head">
         <h2 style={{ fontSize: 14 }}>{t('DOCS.WRITERS_TITLE')}</h2>
-        <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+        <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
           {t('DOCS.WRITERS_HINT')}
         </span>
-        <label style={{ marginLeft: 'auto', fontSize: 11, display: 'flex', gap: 6, alignItems: 'center' }}>
+        <label style={{ marginLeft: 'auto', fontSize: 'var(--cp-fs-small)', display: 'flex', gap: 6, alignItems: 'center' }}>
           <input
             type="checkbox"
             checked={includeRevoked}

@@ -36,7 +36,7 @@ export function ConsumersPanel(props: ConsumersPanelProps): React.ReactElement {
           }}
         />
         <span style={{ fontSize: 13, fontWeight: 600 }}>{t('ENDPOINT.INCOMING')}</span>
-        <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+        <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
           {t('ENDPOINT.INCOMING_HINT')}
         </span>
         <span
@@ -150,7 +150,7 @@ export function ConsumersPanel(props: ConsumersPanelProps): React.ReactElement {
                   gap: 'var(--cp-sp-4)',
                   marginTop: 5,
                   paddingLeft: 22,
-                  fontSize: 11,
+                  fontSize: 'var(--cp-fs-small)',
                   color: 'var(--cp-text-secondary)',
                 }}
               >

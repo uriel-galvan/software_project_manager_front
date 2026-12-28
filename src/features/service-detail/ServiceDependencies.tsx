@@ -20,7 +20,7 @@ function DependencyPanel(props: DependencyPanelProps): React.ReactElement {
     <div className="cp-card">
       <div className="cp-card-head">
         <span style={{ fontSize: 13, fontWeight: 600 }}>{props.title}</span>
-        <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>{props.hint}</span>
+        <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>{props.hint}</span>
       </div>
       {props.dependencies.length === 0 ? (
         <EmptyState compact icon="link_off" title={props.emptyText} />

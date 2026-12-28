@@ -69,7 +69,7 @@ export function TokenSecretModal({
         </div>
         <div style={{ display: 'grid', gap: 4 }}>
           <strong style={{ fontSize: 12 }}>{t('DOCS.TOKEN_COMMAND')}</strong>
-          <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+          <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
             {t('DOCS.TOKEN_COMMAND_HINT')}
           </span>
           {field(command, 'command')}

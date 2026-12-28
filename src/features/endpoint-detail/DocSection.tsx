@@ -75,7 +75,7 @@ export function DocSection({ endpoint, repoUrl }: DocSectionProps): React.ReactE
                 <pre
                   className="cp-code"
                   style={{
-                    fontSize: 11,
+                    fontSize: 'var(--cp-fs-small)',
                     margin: '6px 0 0',
                     padding: 'var(--cp-sp-3)',
                     background: 'var(--cp-bg-inset)',
@@ -210,7 +210,7 @@ function SectionLabel({ text }: { text: string }): React.ReactElement {
   return (
     <div
       style={{
-        fontSize: 11,
+        fontSize: 'var(--cp-fs-small)',
         fontWeight: 600,
         letterSpacing: '.06em',
         textTransform: 'uppercase',

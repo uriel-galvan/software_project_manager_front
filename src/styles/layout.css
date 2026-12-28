@@ -27,7 +27,7 @@
 .hub-nav-parent[aria-current],.hub-nav-child[aria-current] { background: var(--cp-bg-tinted); color: var(--cp-primary-700); }
 .hub-nav-group a:hover { background: var(--cp-bg-inset); text-decoration: none; }
 .hub-nav-heading { display: block; padding: 4px 12px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--cp-text-secondary); }
-.hub-doc-text { font-size: 12px; color: var(--cp-text-secondary); max-width: 68ch; }
+.hub-doc-text { font-size: var(--cp-fs-small); color: var(--cp-text-secondary); max-width: 68ch; }
 .hub-nav-reference { margin-top: 32px; padding: 0 12px; }
 .hub-nav-reference summary { cursor: pointer; padding: 8px 0; }
 .hub-content { min-width: 0; }
@@ -41,16 +41,16 @@
 .hub-session-strip { flex-wrap: wrap; }
 .hub-session-strip>span:not(.material-icons) { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
 .hub-page-heading { display: grid; gap: 6px; }
-.hub-page-heading p { color: var(--cp-n-700); font-size: 12px; max-width: 90ch; }
+.hub-page-heading p { color: var(--cp-n-700); font-size: var(--cp-fs-body); max-width: 90ch; }
 .hub-section-nav { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--cp-border); padding-bottom: 12px; }
 .hub-section-nav a,.hub-section-nav button { padding: 6px 12px; border: 0; background: transparent; color: var(--cp-text-primary); font-size: 14px; border-radius: var(--cp-r-sm); }
 .hub-section-nav [aria-current=page] { color: var(--cp-primary-700); background: var(--cp-bg-card); box-shadow: inset 0 -2px var(--cp-primary-500); }
 .hub-service-picker { display: grid; gap: 6px; max-width: 440px; font-size: 13px; }
 .hub-service-picker select { width: 100%; }
 .hub-table-scroll { overflow-x: auto; max-width: 100%; }
-.hub-data-table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 11px; }
-.hub-data-table :is(th,td) { text-align: left; height: 20px; padding: 5px 12px; border-bottom: 1px solid var(--cp-border-subtle); }
-.hub-data-table th { background: var(--cp-bg-tinted); font-weight: 600; white-space: nowrap; }
+.hub-data-table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: var(--cp-fs-body); }
+.hub-data-table :is(th,td) { text-align: left; height: var(--cp-row-h); padding: 5px 12px; border-bottom: 1px solid var(--cp-border-subtle); }
+.hub-data-table th { background: var(--cp-bg-tinted); font-weight: 600; white-space: nowrap; height: var(--cp-thead-h); }
 .hub-data-table td { vertical-align: middle; }
 .hub-data-table .cp-num { text-align: right; }
 .hub-data-table .cp-center { text-align: center; }
@@ -105,12 +105,12 @@
 .hub-stat-action { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 12px; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; }
 button.hub-stat-action { cursor: pointer; }
 button.hub-stat-action:hover { background: var(--cp-bg-inset); }
-.hub-stat-label { font-size: 11px; color: var(--cp-text-secondary); }
+.hub-stat-label { font-size: var(--cp-fs-small); color: var(--cp-text-secondary); }
 .hub-stat-value { font-size: 20px; font-weight: 700; color: var(--cp-text-primary); }
 .hub-stat-value--warning { color: var(--cp-warning); }
 .hub-endpoint-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 11px 0 8px; font-size: 12px; color: var(--cp-text-secondary); }
 .hub-endpoint-toolbar-end { display: flex; flex-wrap: wrap; gap: 12px; margin-left: auto; }
-.hub-link-button { border: 0; background: transparent; padding: 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--cp-primary-500); cursor: pointer; }
+.hub-link-button { border: 0; background: transparent; padding: 0; font: inherit; font-size: var(--cp-fs-small); min-height: var(--cp-target-min); font-weight: 600; color: var(--cp-primary-500); cursor: pointer; }
 .hub-endpoint-group { border-top: 1px solid var(--cp-border); }
 .hub-data-table .hub-endpoint-group > tr:first-child > th { background: var(--cp-bg-inset); padding: 0; }
 .hub-group-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--cp-text-primary); text-align: left; cursor: pointer; }

@@ -113,7 +113,7 @@ function ComponentCard({
         <div style={{ fontSize: 12, fontWeight: 600 }}>{t(titleKey)}</div>
         <div
           style={{
-            fontSize: 11,
+            fontSize: 'var(--cp-fs-small)',
             color: 'var(--cp-text-secondary)',
             marginTop: 2,
             lineHeight: 1.4,

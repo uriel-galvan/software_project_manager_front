@@ -72,7 +72,7 @@ export function DependencyGraphView(props: DependencyGraphViewProps): React.Reac
           {props.minVolume === 0 ? t('COMMON.ALL') : compactNumber(props.minVolume)}
         </span>
 
-        <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+        <span style={{ marginLeft: 'auto', fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
           {t(statsKey, {
             nodes: layout.nodes.length,
             edges: layout.edges.length,
@@ -123,7 +123,7 @@ export function DependencyGraphView(props: DependencyGraphViewProps): React.Reac
           gap: 18,
           padding: '10px var(--cp-sp-4)',
           borderTop: '1px solid var(--cp-border-subtle)',
-          fontSize: 11,
+          fontSize: 'var(--cp-fs-small)',
           color: 'var(--cp-text-secondary)',
           flexWrap: 'wrap',
         }}
@@ -141,7 +141,7 @@ function ControlLabel({ text }: { text: string }): React.ReactElement {
   return (
     <span
       style={{
-        fontSize: 11,
+        fontSize: 'var(--cp-fs-small)',
         fontWeight: 600,
         letterSpacing: '.05em',
         textTransform: 'uppercase',

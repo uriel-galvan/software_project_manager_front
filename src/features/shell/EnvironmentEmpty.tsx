@@ -35,7 +35,7 @@ export function EnvironmentEmpty({
       <div style={{ maxWidth: 520, textAlign: 'center' }}>
         <div
           style={{
-            fontSize: 11,
+            fontSize: 'var(--cp-fs-small)',
             fontWeight: 600,
             letterSpacing: '.1em',
             textTransform: 'uppercase',

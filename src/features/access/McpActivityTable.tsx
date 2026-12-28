@@ -52,13 +52,13 @@ export function McpActivityTable({ entries }: McpActivityTableProps): React.Reac
           </span>
           <span>
             {t(credentialKey(entry.credential))}
-            {entry.client ? <span style={{ display: 'block', fontSize: 11, color: 'var(--cp-text-secondary)', overflowWrap: 'anywhere' }}>{entry.client}</span> : null}
+            {entry.client ? <span style={{ display: 'block', fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)', overflowWrap: 'anywhere' }}>{entry.client}</span> : null}
           </span>
           <span className="cp-code" style={{ overflowWrap: 'anywhere' }}>{entry.tool}</span>
           <span style={{ fontWeight: entry.access === 'write' ? 600 : 400 }}>{t(`MCP_ADMIN.ACCESS.${entry.access}`)}</span>
           <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             {entry.service || '—'}
-            {entry.ref ? <span className="cp-code" style={{ display: 'block', fontSize: 11, color: 'var(--cp-text-secondary)' }}>{entry.ref}</span> : null}
+            {entry.ref ? <span className="cp-code" style={{ display: 'block', fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>{entry.ref}</span> : null}
           </span>
           <span style={{ color: OUTCOME_COLOR[entry.outcome], fontWeight: 600 }}>
             {t(`MCP_ADMIN.OUTCOME.${entry.outcome}`)}

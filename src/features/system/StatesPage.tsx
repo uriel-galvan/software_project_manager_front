@@ -97,7 +97,7 @@ export function StatesPage(): React.ReactElement {
                   <span
                     style={{
                       marginLeft: 'auto',
-                      fontSize: 11,
+                      fontSize: 'var(--cp-fs-small)',
                       fontWeight: 600,
                       letterSpacing: '.05em',
                       textTransform: 'uppercase',
@@ -145,7 +145,7 @@ export function StatesPage(): React.ReactElement {
                     <div
                       className="cp-code"
                       style={{
-                        fontSize: 11,
+                        fontSize: 'var(--cp-fs-small)',
                         marginTop: 'var(--cp-sp-3)',
                         padding: '7px 9px',
                         background: 'var(--cp-n-100)',

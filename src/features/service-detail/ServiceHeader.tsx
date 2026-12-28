@@ -81,11 +81,11 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
                 flexWrap: 'wrap',
               }}
             >
-              <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+              <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
                 {t('SERVICE.HOSTS')}
               </span>
               {hosts.length === 0 ? (
-                <span style={{ fontSize: 11, color: 'var(--cp-text-muted)' }}>—</span>
+                <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-muted)' }}>—</span>
               ) : (
                 hosts.map((host) => (
                   <span key={host.regd1_index} className="cp-tag cp-code">
@@ -124,7 +124,7 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
             <span
               style={{
                 marginLeft: 6,
-                fontSize: 11,
+                fontSize: 'var(--cp-fs-small)',
                 color: isManifestStale ? 'var(--cp-warning)' : 'var(--cp-text-secondary)',
               }}
             >
@@ -150,7 +150,7 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
               label={copy.label(props.health.status)}
               tooltip={copy.tooltip(props.health, true)}
             />
-            <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+            <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
               {t('SERVICE.LAST_BATCH', {
                 value: copy.relative(props.health.raw?.last_batch_at),
               })}
@@ -246,7 +246,7 @@ function MetaCell({
     <div style={{ padding: '8px var(--cp-sp-4)', borderRight: '1px solid var(--cp-border)' }}>
       <div
         style={{
-          fontSize: 11,
+          fontSize: 'var(--cp-fs-small)',
           fontWeight: 600,
           letterSpacing: '.06em',
           textTransform: 'uppercase',

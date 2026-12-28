@@ -37,7 +37,7 @@ export function OutgoingPanel(props: OutgoingPanelProps): React.ReactElement {
           }}
         />
         <span style={{ fontSize: 13, fontWeight: 600 }}>{t('ENDPOINT.OUTGOING')}</span>
-        <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+        <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
           {t('ENDPOINT.OUTGOING_HINT')}
         </span>
         <span
@@ -125,7 +125,7 @@ export function OutgoingPanel(props: OutgoingPanelProps): React.ReactElement {
                   gap: 'var(--cp-sp-4)',
                   marginTop: 5,
                   paddingLeft: 22,
-                  fontSize: 11,
+                  fontSize: 'var(--cp-fs-small)',
                   color: 'var(--cp-text-secondary)',
                 }}
               >
@@ -145,7 +145,7 @@ export function OutgoingPanel(props: OutgoingPanelProps): React.ReactElement {
       )}
 
       {props.hiddenTargets > 0 ? (
-        <div style={{ padding: '8px var(--cp-sp-4)', fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+        <div style={{ padding: '8px var(--cp-sp-4)', fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
           {t('ENDPOINT.HIDDEN_TARGETS', { count: props.hiddenTargets })}
         </div>
       ) : null}

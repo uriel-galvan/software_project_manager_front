@@ -70,7 +70,7 @@ export function TokenSecretModal({ secret, onClose }: TokenSecretModalProps): Re
       <div
         style={{
           marginTop: 'var(--cp-sp-4)',
-          fontSize: 11,
+          fontSize: 'var(--cp-fs-small)',
           fontWeight: 600,
           color: 'var(--cp-text-secondary)',
         }}

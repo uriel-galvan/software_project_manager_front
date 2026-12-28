@@ -107,7 +107,7 @@ export function UploadCard({
     <section className="cp-card">
       <div className="cp-card-head">
         <h2 style={{ fontSize: 14 }}>{t('DOCS.UPLOAD_TITLE')}</h2>
-        <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+        <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
           {t('DOCS.UPLOAD_HINT')}
         </span>
       </div>
@@ -129,12 +129,12 @@ export function UploadCard({
             ))}
           </select>
           {selected ? (
-            <span className="cp-code" style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+            <span className="cp-code" style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
               {selected.reg_repo_url}
             </span>
           ) : null}
           {withoutRepo.length > 0 ? (
-            <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+            <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
               {t('DOCS.NO_REPO', { services: withoutRepo.map((s) => s.reg_slug).join(', ') })}
             </span>
           ) : null}
@@ -149,14 +149,14 @@ export function UploadCard({
               onChange={setMode}
               ariaLabel={t('DOCS.FIELD_MODE')}
             />
-            <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)', maxWidth: 360 }}>
+            <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)', maxWidth: 360 }}>
               {t(mode === 'merge' ? 'DOCS.MODE_MERGE_HINT' : 'DOCS.MODE_REPLACE_HINT')}
             </span>
           </div>
           <div style={{ display: 'grid', gap: 4, fontSize: 12 }}>
             <span style={{ fontWeight: 600 }}>{t('DOCS.FIELD_ENV')}</span>
             <input className="cp-input cp-code" aria-label={t('UX.UPLOAD_DESTINATION')} readOnly value={environment} />
-            <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)', maxWidth: 300 }}>
+            <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)', maxWidth: 300 }}>
               {t('UX.UPLOAD_SCOPE')}
             </span>
           </div>

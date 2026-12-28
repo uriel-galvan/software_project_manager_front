@@ -81,7 +81,7 @@ export function EndpointHeader(props: EndpointHeaderProps): React.ReactElement {
             key={mark.id}
             title={mark.tip}
             style={{
-              fontSize: 11,
+              fontSize: 'var(--cp-fs-small)',
               fontWeight: 600,
               padding: '2px 7px',
               borderRadius: 'var(--cp-r-xs)',
@@ -199,7 +199,7 @@ function Stat({
     <div style={{ textAlign: 'right' }}>
       <div
         style={{
-          fontSize: 11,
+          fontSize: 'var(--cp-fs-small)',
           fontWeight: 600,
           letterSpacing: '.06em',
           textTransform: 'uppercase',

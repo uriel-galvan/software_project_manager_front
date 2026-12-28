@@ -81,6 +81,24 @@
   --cp-ff-code: Verdana, Geneva, "DejaVu Sans", sans-serif;
   --cp-ls-code: .02em;
 
+  /* --- Texto sobre superficies semánticas claras (avisos, estados, chips) ---
+     Contraste mínimo 4.5:1 sobre su `-surface`; el color base no alcanza. */
+  --cp-success-fg: #0a3622;
+  --cp-error-fg:   #58151c;
+  --cp-warning-fg: #664d03;
+  --cp-info-fg:    #032830;
+
+  /* --- Escala tipográfica (rediseño: base 13px, antes 11px) --- */
+  --cp-fs-title:   26px;  /* título de pantalla (h1) */
+  --cp-fs-body:    13px;  /* cuerpo, tablas, listas, controles */
+  --cp-fs-small:   12px;  /* texto de ayuda, chips, metadatos */
+
+  /* --- Alturas: filas y controles (objetivo táctil mínimo 36px) --- */
+  --cp-row-h:      44px;  /* fila de tabla o lista */
+  --cp-thead-h:    40px;  /* cabecera de tabla */
+  --cp-control-h:  38px;  /* botones, campos y selects */
+  --cp-target-min: 36px;  /* mínimo para cualquier control clicable */
+
   /* --- Métodos HTTP: derivados de los semánticos, no colores nuevos --- */
   --cp-method-get-fg:      var(--cp-primary-500);
   --cp-method-get-bg:      var(--cp-primary-50);
@@ -152,6 +170,12 @@
   --cp-info-dark:       #6fd2e6;
   --cp-info-surface:    #10272d;
   --cp-info-border:     #1e4a55;
+
+  /* Texto claro sobre las superficies semánticas oscuras. */
+  --cp-success-fg: #8fd6b0;
+  --cp-error-fg:   #f4a8af;
+  --cp-warning-fg: #f0c27a;
+  --cp-info-fg:    #9fdcea;
 
   --cp-bg-page:        #0f151f;
   --cp-bg-card:        #161e2b;

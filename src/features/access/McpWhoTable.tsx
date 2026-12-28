@@ -60,7 +60,7 @@ export function McpWhoTable({ who }: McpWhoTableProps): React.ReactElement {
             {row.user_agents.length > 0 ? (
               <span
                 className="cp-ellipsis"
-                style={{ display: 'block', marginTop: 3, fontSize: 11, color: 'var(--cp-text-secondary)' }}
+                style={{ display: 'block', marginTop: 3, fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}
                 title={row.user_agents.join('\n')}
               >
                 {row.user_agents.join(' · ')}

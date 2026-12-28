@@ -40,7 +40,7 @@ export function WriterServiceLevels({ services, levels, onChange }: WriterServic
   return (
     <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 4 }}>
       <legend style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>{t('DOCS.WRITER_SERVICES')}</legend>
-      <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>{t('DOCS.WRITER_SERVICES_HINT')}</span>
+      <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>{t('DOCS.WRITER_SERVICES_HINT')}</span>
       <div style={{ maxHeight: 240, overflowY: 'auto', display: 'grid', gap: 'var(--cp-sp-2)' }}>
         {services.map((service) => (
           <div
