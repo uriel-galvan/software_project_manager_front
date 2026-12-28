@@ -76,6 +76,7 @@ export interface ServiceDependency {
 }
 
 export type ScreenName =
+  | 'home'
   | 'services'
   | 'technical'
   | 'globalTemplates'

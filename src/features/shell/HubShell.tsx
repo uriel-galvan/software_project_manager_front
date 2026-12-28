@@ -16,18 +16,19 @@ import { GuideDetailPage } from '@/features/guides/GuideDetailPage';
 import { GuideRevisionPage } from '@/features/guides/GuideRevisionPage';
 import { GlobalGuidesPage } from '@/features/guides/GlobalGuidesPage';
 import { HealthPanel } from '@/features/health/HealthPanel';
+import { HomePage } from '@/features/home/HomePage';
 import { NoteDetailPage } from '@/features/notes/NoteDetailPage';
+import { NotesListPage } from '@/features/notes/NotesListPage';
 import { SearchPalette } from '@/features/search/SearchPalette';
 import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
 import { ServicesPage } from '@/features/services/ServicesPage';
 import { StatesPage } from '@/features/system/StatesPage';
 import { SystemPage } from '@/features/system/SystemPage';
-import { TechnicalPage } from '@/features/technical/TechnicalPage';
 import { GlobalTemplatesPage } from '@/features/templates/GlobalTemplatesPage';
 import { notesListRoute } from '@/hooks/useHashRoute';
 import { isAwaitingAccess } from '@/utils/access';
 import { dataRoute, viewOf } from '@/utils/datamodel';
-import { serviceTabSearch } from '@/utils/navigation';
+import { canSeeDocumentar, serviceTabSearch } from '@/utils/navigation';
 import { canCreateService, isHubAdmin } from '@/utils/permissions';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
 import { useHub, useServiceName } from './HubContext';
@@ -44,6 +45,7 @@ interface HubShellProps {
   isSearchOpen: boolean;
   onCloseHealth: () => void;
   onCloseSearch: () => void;
+  onOpenSearch: () => void;
   navigate: (route: Route) => void;
 }
 
@@ -82,14 +84,14 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   return (
     <>
       <div className="hub-workspace">
-        <aside className="hub-sidebar"><AppNavigation route={props.route} isAdmin={isHubAdmin(hub.me)} /></aside>
+        <aside className="hub-sidebar"><AppNavigation route={props.route} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} /></aside>
         <div className="hub-content">
           <Breadcrumbs crumbs={crumbs} />
           <main ref={mainRef} id="hub-main" tabIndex={-1}>{renderScreen()}</main>
         </div>
       </div>
       {props.isMenuOpen ? <Modal size="sm" ariaLabel={t('UX.MENU')} header={<strong>{t('COMMON.APP_NAME')}</strong>} onClose={props.onCloseMenu}>
-        <AppNavigation route={props.route} onNavigate={props.onCloseMenu} isAdmin={isHubAdmin(hub.me)} />
+        <AppNavigation route={props.route} onNavigate={props.onCloseMenu} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} />
       </Modal> : null}
 
       {props.healthFor ? (
@@ -129,7 +131,8 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     // Entró con Keycloak pero el administrador aún no le da acceso (o se lo quitó): nada más tiene sentido.
     if (hub.me && isAwaitingAccess(hub.me)) return <PendingAccessPage me={hub.me} onLogout={logout} />;
     if (props.route.screen === 'access') return isHubAdmin(hub.me) ? <AccessPage /> : <DocsPage />;
-    if (props.route.screen === 'technical') return <TechnicalPage route={props.route} navigate={props.navigate} />;
+    if (props.route.screen === 'home') return <HomePage env={env} canDocument={canSeeDocumentar(hub.me)} onOpenSearch={props.onOpenSearch} />;
+    if (props.route.screen === 'technical') return <NotesListPage key={`notes-${env}`} env={env} />;
     if (props.route.screen === 'globalTemplates') return <GlobalTemplatesPage env={env} navigate={props.navigate} />;
     if (props.route.screen === 'states') return <StatesPage />;
     if (props.route.screen === 'system') return <SystemPage theme={props.theme} />;
@@ -225,7 +228,8 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   }
 
   function buildCrumbs(): Crumb[] {
-    if (props.route.screen === 'technical') return [{ label: t('UX.TECHNICAL') }];
+    if (props.route.screen === 'home') return [{ label: t('UX.HOME') }];
+    if (props.route.screen === 'technical') return [{ label: t('UX.TECHNICAL_NOTES') }];
     if (props.route.screen === 'globalTemplates') return [{ label: t('UX.MANUALS'), onClick: () => go({ screen: 'globalGuides' }) }, { label: t('UX.TEMPLATES') }];
     if (props.route.screen === 'states') return [{ label: t('NAV.STATES') }];
     if (props.route.screen === 'system') return [{ label: t('NAV.SYSTEM') }];
@@ -244,7 +248,6 @@ export function HubShell(props: HubShellProps): React.ReactElement {
         ];
       }
       return [
-        { label: t('UX.TECHNICAL'), onClick: () => go({ screen: 'technical' }) },
         { label: t('UX.TECHNICAL_NOTES'), onClick: () => go(notesListRoute(env)) },
         { label: props.route.noteSlug ?? '', isCode: true },
       ];

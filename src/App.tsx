@@ -70,7 +70,7 @@ export default function App(): React.ReactElement {
         onOpenSearch={() => setIsSearchOpen(true)}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onGoHome={() => navigate({ screen: 'services', env: route.env })}
+        onGoHome={() => navigate({ screen: 'home', env: route.env })}
         onOpenMenu={() => setIsMenuOpen(true)}
       />
 
@@ -86,6 +86,7 @@ export default function App(): React.ReactElement {
           isSearchOpen={isSearchOpen}
           onCloseHealth={() => setHealthFor(null)}
           onCloseSearch={() => setIsSearchOpen(false)}
+          onOpenSearch={() => setIsSearchOpen(true)}
           navigate={navigate}
           isMenuOpen={isMenuOpen}
           onCloseMenu={() => setIsMenuOpen(false)}

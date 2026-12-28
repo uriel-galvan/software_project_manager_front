@@ -29,6 +29,14 @@
 .hub-nav-heading { display: block; padding: 4px 12px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--cp-text-secondary); }
 .hub-doc-text { font-size: var(--cp-fs-small); color: var(--cp-text-secondary); max-width: 68ch; }
 .hub-nav-reference { margin-top: 32px; padding: 0 12px; }
+.hub-nav-group>.hub-nav-heading { margin-bottom: 4px; }
+/* Inicio: la búsqueda y los accesos directos a cada apartado. */
+.hub-home-search { width: min(100%, 560px); justify-content: flex-start; margin: 0 0 var(--cp-sp-5); border: 1px solid var(--cp-border); background: var(--cp-bg-card); color: var(--cp-text-secondary); }
+.hub-home-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cp-sp-4); margin: 0; padding: 0; list-style: none; }
+.hub-home-link { display: flex; gap: var(--cp-sp-4); align-items: flex-start; height: 100%; padding: var(--cp-sp-5); border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-card); color: var(--cp-text-primary); }
+.hub-home-link:hover { background: var(--cp-bg-inset); text-decoration: none; }
+.hub-home-link strong, .hub-home-link span span { display: block; }
+.hub-home-link span span { margin-top: 2px; font-size: var(--cp-fs-small); color: var(--cp-text-secondary); }
 .hub-nav-reference summary { cursor: pointer; padding: 8px 0; }
 .hub-content { min-width: 0; }
 .hub-breadcrumbs { padding: 12px 20px; border-bottom: 1px solid var(--cp-border); font-size: 13px; }

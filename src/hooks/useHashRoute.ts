@@ -16,8 +16,11 @@ export function isEnvironment(value: string): value is Environment {
 function routePath(route: Route): string {
   const base = `/${route.env}`;
   switch (route.screen) {
+    case 'home':
+      return `${base}/home`;
+    // La lista de notas técnicas: `/technical` quedó como enlace antiguo (ver `legacyTechnicalRoute`).
     case 'technical':
-      return `${base}/technical`;
+      return `${base}/notes`;
     case 'globalTemplates':
       return `${base}/templates`;
     case 'states':
@@ -75,17 +78,46 @@ function safeDecode(value: string): string {
   }
 }
 
-/** Ruta única de la lista global de notas: el enlace `/notes` cae aquí. */
+/** Ruta única de la lista global de notas técnicas: `#/{env}/notes`. */
 export function notesListRoute(env: Environment, service?: string): Route {
-  const search = new URLSearchParams({ section: 'notes', ...(service ? { service } : {}) }).toString();
-  return { screen: 'technical', env, search };
+  return service ? { screen: 'technical', env, search: new URLSearchParams({ service }).toString() } : { screen: 'technical', env };
+}
+
+function pathSegments(path: string): string[] {
+  return path.replace(/^#?\/?/, '').split('/').filter(Boolean);
+}
+
+/** `#/{env}/technical` ya no es una pantalla: el rediseño la repartió entre Servicios y Notas técnicas. */
+function isLegacyTechnicalPath(path: string): boolean {
+  const parts = pathSegments(path);
+  return parts.length === 2 && parts[1] === 'technical';
+}
+
+/**
+ * Los enlaces compartidos de Documentación Técnica siguen abriendo algo útil: las notas
+ * (`section=notes|modules`) van a la lista de notas; todo lo demás, a Servicios o a la ficha
+ * del servicio que el enlace nombraba.
+ */
+function legacyTechnicalRoute(env: Environment, rawSearch: string): Route {
+  const params = new URLSearchParams(rawSearch);
+  const section = params.get('section');
+  if (section === 'notes' || section === 'modules') {
+    params.delete('section');
+    if (section === 'modules' && !params.has('type')) params.set('type', 'modulo');
+    const search = params.toString();
+    return search ? { screen: 'technical', env, search } : { screen: 'technical', env };
+  }
+  const slug = params.get('service');
+  if (!slug) return { screen: 'services', env };
+  const tab = params.get('tab');
+  return tab ? { screen: 'service', env, slug, search: new URLSearchParams({ tab }).toString() } : { screen: 'service', env, slug };
 }
 
 function parsePath(hash: string): Route {
   const parts = hash.replace(/^#?\/?/, '').split('/').filter(Boolean);
   const env = parts[0] && isEnvironment(parts[0]) ? parts[0] : DEFAULT_ENV;
 
-  if (parts[1] === 'technical') return { screen: 'technical', env };
+  if (parts[1] === 'home') return { screen: 'home', env };
   if (parts[1] === 'templates') return { screen: 'globalTemplates', env };
 
   if (parts[1] === '_estados') return { screen: 'states', env };
@@ -95,7 +127,7 @@ function parsePath(hash: string): Route {
   if (parts[1] === 'guides' && parts.length === 2) return { screen: 'globalGuides', env };
   if (parts[1] === 'notes') {
     // El slug de una nota lleva `/` (`servicio/archivo`): es todo lo que sigue a `notes`.
-    if (parts.length === 2) return notesListRoute(env);
+    if (parts.length === 2) return { screen: 'technical', env };
     return { screen: 'note', env, noteSlug: parts.slice(2).map(safeDecode).join('/') };
   }
 
@@ -143,7 +175,11 @@ function parsePath(hash: string): Route {
 
 export function parseHash(hash: string): Route {
   const queryStart = hash.indexOf('?');
-  const route = parsePath(queryStart < 0 ? hash : hash.slice(0, queryStart));
+  const path = queryStart < 0 ? hash : hash.slice(0, queryStart);
+  const route = parsePath(path);
+  if (isLegacyTechnicalPath(path)) {
+    return legacyTechnicalRoute(route.env, queryStart < 0 ? '' : hash.slice(queryStart + 1));
+  }
   // Los filtros del enlace mandan sobre los que trae la ruta de alias.
   let search = queryStart < 0 ? '' : hash.slice(queryStart + 1);
   if (route.search) {
@@ -166,9 +202,7 @@ function canonicalize(): { route: Route; rewritten: boolean } {
   const hash = window.location.hash;
   const route = parseHash(hash);
   const path = hash.split('?')[0];
-  const isAlias =
-    (route.screen === 'technical' && Boolean(hash) && !path.endsWith('/technical')) ||
-    (route.screen === 'service' && path.endsWith('/notes'));
+  const isAlias = isLegacyTechnicalPath(path) || (route.screen === 'service' && path.endsWith('/notes'));
   if (isAlias) window.history.replaceState(null, '', `#${routeToHash(route)}`);
   return { route, rewritten: isAlias };
 }
