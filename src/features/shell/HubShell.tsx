@@ -258,6 +258,18 @@ export function HubShell(props: HubShellProps): React.ReactElement {
       ];
     }
 
+    if ((props.route.screen === 'guide' || props.route.screen === 'guideRevision') && props.route.slug && props.route.guideSlug) {
+      // Una guía se lee desde Manuales y Guías, no desde la ficha del servicio.
+      const { slug: guideService, guideSlug: guideName } = props.route;
+      const crumbs: Crumb[] = [
+        { label: t('UX.MANUALS'), onClick: () => go({ screen: 'globalGuides' }) },
+        { label: serviceName(guideService), onClick: () => go({ screen: 'guides', slug: guideService }) },
+        { label: guideName, onClick: () => go({ screen: 'guide', slug: guideService, guideSlug: guideName }) },
+      ];
+      if (props.route.screen === 'guideRevision') crumbs.push({ label: t('GUIDES.REVISION', { number: props.route.revision }) });
+      return crumbs;
+    }
+
     const list: Crumb[] = [
       { label: t('UX.EXPLORE') },
       { label: t('NAV.SERVICES'), onClick: () => go({ screen: 'services' }) },
