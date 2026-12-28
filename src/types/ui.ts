@@ -76,6 +76,7 @@ export interface ServiceDependency {
 }
 
 export type ScreenName =
+  | 'home'
   | 'services'
   | 'technical'
   | 'globalTemplates'
@@ -94,7 +95,9 @@ export type ScreenName =
   | 'states'
   | 'system'
   | 'docs'
-  | 'access';
+  | 'access'
+  | 'registry'
+  | 'help';
 
 export interface Route {
   screen: ScreenName;

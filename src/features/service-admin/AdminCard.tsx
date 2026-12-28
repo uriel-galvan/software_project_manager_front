@@ -39,7 +39,7 @@ export function Field({ label, badge, hint, children }: FieldProps): React.React
           display: 'flex',
           alignItems: 'center',
           gap: 'var(--cp-sp-2)',
-          fontSize: 11,
+          fontSize: 'var(--cp-fs-small)',
           fontWeight: 600,
           color: 'var(--cp-text-secondary)',
         }}
@@ -49,7 +49,7 @@ export function Field({ label, badge, hint, children }: FieldProps): React.React
       </span>
       {children}
       {hint ? (
-        <span style={{ fontSize: 11, color: 'var(--cp-text-muted)' }}>{hint}</span>
+        <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-muted)' }}>{hint}</span>
       ) : null}
     </label>
   );

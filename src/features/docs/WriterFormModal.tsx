@@ -98,7 +98,7 @@ export function WriterFormModal({
             placeholder="octocat"
             onChange={(event) => setLogin(event.target.value)}
           />
-          <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+          <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
             {t('DOCS.WRITER_GITHUB_HINT')}
           </span>
         </label>

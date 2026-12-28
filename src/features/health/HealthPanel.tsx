@@ -86,7 +86,7 @@ export function HealthPanel(props: HealthPanelProps): React.ReactElement {
             <div style={{ fontSize: 14, fontWeight: 600 }}>
               {t('HEALTH.PANEL_TITLE', { name: props.name })}
             </div>
-            <div className="cp-code" style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+            <div className="cp-code" style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
               {props.team || props.slug}
             </div>
           </div>
@@ -101,7 +101,7 @@ export function HealthPanel(props: HealthPanelProps): React.ReactElement {
       }
       footer={
         <>
-          <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+          <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
             {t('HEALTH.FOOTNOTE')}
           </span>
           <button
@@ -171,7 +171,7 @@ function SectionLabel({
     <div
       style={{
         marginTop: spaced ? 'var(--cp-sp-5)' : 0,
-        fontSize: 11,
+        fontSize: 'var(--cp-fs-small)',
         fontWeight: 600,
         letterSpacing: '.06em',
         textTransform: 'uppercase',

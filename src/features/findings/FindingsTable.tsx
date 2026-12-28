@@ -88,7 +88,7 @@ export function FindingsTable({
             </span>
             <span style={{ minWidth: 0, overflowWrap: 'anywhere', color: 'var(--cp-text-secondary)' }}>
               {finding.reporter || '—'}
-              <span style={{ display: 'block', fontSize: 11 }}>{t(`FINDINGS.ORIGIN.${finding.origin}`)}</span>
+              <span style={{ display: 'block', fontSize: 'var(--cp-fs-small)' }}>{t(`FINDINGS.ORIGIN.${finding.origin}`)}</span>
             </span>
             <span style={{ color: 'var(--cp-text-secondary)' }} title={formatDateTime(finding.updated_at)}>
               {formatDate(finding.created_at)}

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Icon } from '@/components/common/Icon';
 import type { HealthStatus, ServiceFilters } from '@/types/ui';
 
 const HEALTH_OPTIONS: readonly { value: HealthStatus; labelKey: string }[] = [
@@ -22,19 +23,23 @@ export function ServicesFilters({
   const { t } = useTranslation();
 
   return (
-    <div style={{ display: 'flex', gap: 'var(--cp-sp-3)', alignItems: 'center' }}>
-      <input
-        className="cp-input"
-        style={{ width: 200 }}
-        value={filters.query}
-        placeholder={t('SERVICES.FILTER_NAME')}
-        aria-label={t('SERVICES.FILTER_NAME')}
-        onChange={(event) => onChange({ ...filters, query: event.target.value })}
-      />
+    <div className="hub-catalog-filters">
+      <label className="hub-catalog-search">
+        <Icon name="search" size={18} color="var(--cp-text-secondary)" />
+        <input
+          className="cp-input"
+          type="search"
+          value={filters.query}
+          placeholder={t('SERVICES.FILTER_NAME')}
+          aria-label={t('SERVICES.FILTER_NAME')}
+          onChange={(event) => onChange({ ...filters, query: event.target.value })}
+        />
+      </label>
+      <label className="hub-catalog-select">
+        <span>{t('SERVICES.FILTER_TEAM_LABEL')}</span>
       <select
         className="cp-select"
         value={filters.team}
-        aria-label={t('SERVICES.ALL_TEAMS')}
         onChange={(event) => onChange({ ...filters, team: event.target.value })}
       >
         <option value="">{t('SERVICES.ALL_TEAMS')}</option>
@@ -44,10 +49,12 @@ export function ServicesFilters({
           </option>
         ))}
       </select>
+      </label>
+      <label className="hub-catalog-select">
+        <span>{t('SERVICES.FILTER_HEALTH_LABEL')}</span>
       <select
         className="cp-select"
         value={filters.health}
-        aria-label={t('SERVICES.ALL_HEALTH')}
         onChange={(event) =>
           onChange({ ...filters, health: event.target.value as HealthStatus | '' })
         }
@@ -59,6 +66,7 @@ export function ServicesFilters({
           </option>
         ))}
       </select>
+      </label>
     </div>
   );
 }

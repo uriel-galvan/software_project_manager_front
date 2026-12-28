@@ -1,3 +1,4 @@
+import { HelpHint } from '@/features/help/HelpHint';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 import { setLanguage, type Language } from '@/i18n';
@@ -11,6 +12,8 @@ interface TopBarProps {
   isLinkCopied: boolean;
   onCopyLink: () => void;
   onOpenSearch: () => void;
+  /** Inicio tiene su propio buscador central: la barra no repite el campo. */
+  showSearch?: boolean;
   theme: ThemeMode;
   onToggleTheme: () => void;
   onGoHome: () => void;
@@ -36,17 +39,23 @@ export function TopBar(props: TopBarProps): React.ReactElement {
         <strong>{t('UX.BRAND')}</strong>
         <span>/ {t('COMMON.APP_NAME')}</span>
       </button>
-      <div className="hub-topbar-tools">
+      {props.showSearch === false ? null : (
         <button
           type="button"
-          className="cp-btn cp-btn--ghost hub-search-trigger"
+          className="cp-btn hub-search-trigger"
+          aria-haspopup="dialog"
+          aria-label={t('SEARCH.TITLE')}
           onClick={props.onOpenSearch}
         >
           <Icon name="search" />
-          {t('SEARCH.TITLE')}
+          <span>{t('SEARCH.TOP_PLACEHOLDER')}</span>
+          <kbd className="hub-kbd">{t('SEARCH.SHORTCUT')}</kbd>
         </button>
+      )}
+      <div className="hub-topbar-tools">
         <label className="hub-environment">
           <span>{t('UX.ENVIRONMENT')}</span>
+          <HelpHint term="environment" env={props.environment} />
           <select
             className="cp-select"
             aria-label={t('UX.ENVIRONMENT')}

@@ -20,7 +20,7 @@ export function UploadReportModal({ upload, onClose }: UploadReportModalProps): 
   const figure = (labelKey: string, value: number): React.ReactElement => (
     <div style={{ minWidth: 96 }}>
       <div style={{ fontSize: 20, fontWeight: 700 }}>{value}</div>
-      <div style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>{t(labelKey)}</div>
+      <div style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>{t(labelKey)}</div>
     </div>
   );
 
@@ -33,7 +33,7 @@ export function UploadReportModal({ upload, onClose }: UploadReportModalProps): 
           <div style={{ fontSize: 14, fontWeight: 600 }}>
             {t('DOCS.REPORT_TITLE', { id: upload.regd17_index })}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+          <div style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
             {upload.service} · {upload.regd17_by || '—'} · {formatDate(upload.regd17_created_at)} ·{' '}
             {upload.regd17_filename} ({formatBytes(upload.regd17_size)})
           </div>
@@ -73,10 +73,10 @@ export function UploadReportModal({ upload, onClose }: UploadReportModalProps): 
       {skipped.length > 0 ? (
         <section style={{ marginTop: 'var(--cp-sp-4)' }}>
           <h3 style={{ fontSize: 12 }}>{t('DOCS.SKIPPED_TITLE', { count: skipped.length })}</h3>
-          <p style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>{t('DOCS.SKIPPED_HINT')}</p>
+          <p style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>{t('DOCS.SKIPPED_HINT')}</p>
           <ul
             className="cp-code"
-            style={{ fontSize: 11, maxHeight: 220, overflowY: 'auto', paddingLeft: 18 }}
+            style={{ fontSize: 'var(--cp-fs-small)', maxHeight: 220, overflowY: 'auto', paddingLeft: 18 }}
           >
             {skipped.map((reason) => (
               <li key={reason} style={{ marginBottom: 4 }}>
@@ -90,10 +90,10 @@ export function UploadReportModal({ upload, onClose }: UploadReportModalProps): 
       {ignored.length > 0 ? (
         <section style={{ marginTop: 'var(--cp-sp-4)' }}>
           <h3 style={{ fontSize: 12 }}>{t('DOCS.IGNORED_TITLE', { count: ignored.length })}</h3>
-          <p style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>{t('DOCS.IGNORED_HINT')}</p>
+          <p style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>{t('DOCS.IGNORED_HINT')}</p>
           <ul
             className="cp-code"
-            style={{ fontSize: 11, maxHeight: 120, overflowY: 'auto', paddingLeft: 18 }}
+            style={{ fontSize: 'var(--cp-fs-small)', maxHeight: 120, overflowY: 'auto', paddingLeft: 18 }}
           >
             {ignored.map((name) => (
               <li key={name}>{name}</li>

@@ -8,7 +8,7 @@ html, body, #root {
   background: var(--cp-bg-page);
   color: var(--cp-text-primary);
   font-family: var(--cp-ff);
-  font-size: 11px;
+  font-size: var(--cp-fs-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -17,7 +17,7 @@ a { color: var(--cp-primary-500); text-decoration: none; }
 a:hover { color: var(--cp-primary-600); text-decoration: underline; }
 ::selection { background: var(--cp-primary-50); }
 
-h1 { font-size: 24px; font-weight: 600; line-height: 1.2; margin: 0; }
+h1 { font-size: var(--cp-fs-title); font-weight: 600; line-height: 1.2; margin: 0; }
 h2 { font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0; }
 h3 { font-size: 16px; font-weight: 600; line-height: 1.2; margin: 0; }
 h4 { font-size: 14px; font-weight: 600; line-height: 1.2; margin: 0; }
@@ -45,22 +45,22 @@ input, select, button, textarea { font-family: var(--cp-ff); }
   border-bottom: 1px solid var(--cp-border-subtle);
 }
 
-/* --- Tablas: cabecera y fila de 20px (§ layout) --- */
+/* --- Tablas: cabecera de 40px y fila de 44px (rediseño; antes 20px) --- */
 .cp-thead {
   display: grid;
   align-items: center;
-  min-height: 20px;
+  min-height: var(--cp-thead-h);
   padding: 5px var(--cp-sp-4);
   background: var(--cp-bg-tinted);
   border-bottom: 1px solid var(--cp-border);
-  font-size: 11px;
+  font-size: var(--cp-fs-body);
   font-weight: 600;
   color: var(--cp-text-primary);
 }
 .cp-trow {
   display: grid;
   align-items: center;
-  min-height: 20px;
+  min-height: var(--cp-row-h);
   padding: var(--cp-sp-2) var(--cp-sp-4);
   border-bottom: 1px solid var(--cp-border-subtle);
 }
@@ -75,9 +75,9 @@ input, select, button, textarea { font-family: var(--cp-ff); }
 
 /* --- Controles --- */
 .cp-input, .cp-select {
-  height: 28px;
+  height: var(--cp-control-h);
   padding: 0 var(--cp-sp-3);
-  font-size: 12px;
+  font-size: var(--cp-fs-body);
   color: var(--cp-text-primary);
   background: var(--cp-bg-card);
   border: 1px solid var(--cp-border);
@@ -93,9 +93,9 @@ input, select, button, textarea { font-family: var(--cp-ff); }
   display: inline-flex;
   align-items: center;
   gap: var(--cp-sp-2);
-  height: 30px;
+  height: var(--cp-control-h);
   padding: 0 var(--cp-sp-4);
-  font-size: 12px;
+  font-size: var(--cp-fs-body);
   font-weight: 500;
   border: 1px solid transparent;
   border-radius: var(--cp-r-sm);
@@ -110,16 +110,30 @@ input, select, button, textarea { font-family: var(--cp-ff); }
   color: var(--cp-text-secondary);
 }
 .cp-btn--ghost:hover { background: var(--cp-n-100); color: var(--cp-text-primary); }
-.cp-btn--icon { width: 30px; padding: 0; justify-content: center; }
+.cp-btn--icon { width: var(--cp-control-h); padding: 0; justify-content: center; }
+
+/* --- Pasos de un formulario --- */
+.cp-step { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--cp-sp-4); padding: var(--cp-sp-5); border-top: 1px solid var(--cp-border); }
+.cp-step:first-child { border-top: 0; }
+.cp-step-badge { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--cp-primary-500); color: var(--cp-text-inverse); }
+.cp-step-badge--done { background: var(--cp-success); }
+.cp-step-body { display: flex; flex-direction: column; gap: var(--cp-sp-3); min-width: 0; }
+.cp-step-body h3 { margin: 0; font-size: 18px; }
+
+/* --- Barra de progreso --- */
+.cp-progress-row { display: flex; flex-direction: column; gap: 6px; }
+.cp-progress-label { display: flex; justify-content: space-between; gap: var(--cp-sp-3); }
+.cp-progress { height: 8px; border-radius: 4px; background: var(--cp-n-100); overflow: hidden; }
+.cp-progress > span { display: block; height: 100%; background: var(--cp-primary-500); border-radius: 4px; }
 
 /* --- Píldoras / chips --- */
 .cp-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--cp-sp-2);
-  height: 24px;
-  padding: 0 var(--cp-sp-3);
-  font-size: 11px;
+  height: var(--cp-target-min);
+  padding: 0 var(--cp-sp-4);
+  font-size: var(--cp-fs-small);
   font-weight: 500;
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-r-sm);
@@ -132,7 +146,7 @@ input, select, button, textarea { font-family: var(--cp-ff); }
   display: inline-flex;
   align-items: center;
   padding: 1px var(--cp-sp-3);
-  font-size: 11px;
+  font-size: var(--cp-fs-small);
   border-radius: 999px;
   background: var(--cp-n-200);
   color: var(--cp-text-secondary);
@@ -148,8 +162,9 @@ input, select, button, textarea { font-family: var(--cp-ff); }
   border-radius: var(--cp-r-sm);
 }
 .cp-seg > button {
-  padding: 3px 10px;
-  font-size: 11px;
+  min-height: calc(var(--cp-target-min) - 4px);
+  padding: 3px 12px;
+  font-size: var(--cp-fs-small);
   font-weight: 600;
   border: 0;
   border-radius: var(--cp-r-xs);
@@ -169,7 +184,7 @@ input, select, button, textarea { font-family: var(--cp-ff); }
   gap: var(--cp-sp-3);
   padding: 10px var(--cp-sp-4);
   border-radius: var(--cp-r);
-  font-size: 12px;
+  font-size: var(--cp-fs-body);
   line-height: 1.5;
 }
 .cp-banner--warning {
@@ -267,3 +282,6 @@ input, select, button, textarea { font-family: var(--cp-ff); }
   min-width: 0;
 }
 .cp-modal-body { overflow-y: auto; padding: var(--cp-sp-4) var(--cp-sp-5); }
+
+/* Oculto a la vista pero presente para lectores de pantalla y para el foco del teclado. */
+.cp-visually-hidden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

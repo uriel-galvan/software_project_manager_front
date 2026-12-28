@@ -69,7 +69,7 @@ export function StatusCard({
       <div style={{ fontSize: 12, color: 'var(--cp-text-secondary)', padding: '0 16px 8px' }}>
         {t('DOCS.STATE_HINT')}
       </div>
-      <div style={{ fontSize: 11, color: 'var(--cp-text-secondary)', padding: '0 16px 8px' }}>
+      <div style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)', padding: '0 16px 8px' }}>
         {t('DOCS.STATE_LEGEND')}
       </div>
 

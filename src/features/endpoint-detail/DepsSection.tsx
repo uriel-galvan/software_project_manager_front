@@ -86,7 +86,7 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
       >
         <span
           style={{
-            fontSize: 11,
+            fontSize: 'var(--cp-fs-small)',
             fontWeight: 600,
             letterSpacing: '.06em',
             textTransform: 'uppercase',
@@ -187,7 +187,7 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
             color="var(--cp-text-secondary)"
           />
           <span style={{ fontSize: 13, fontWeight: 600 }}>{t('ENDPOINT.GRAPH')}</span>
-          <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+          <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
             {t('ENDPOINT.GRAPH_HINT')}
           </span>
         </button>

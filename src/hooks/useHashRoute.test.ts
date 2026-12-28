@@ -21,30 +21,53 @@ describe('navegación del rediseño', () => {
 });
 
 describe('una sola página de notas (B2)', () => {
-  it('/notes cae en la lista única dentro de Documentación Técnica', () => {
-    expect(parseHash('#/dev/notes')).toEqual({ screen: 'technical', env: 'dev', search: 'section=notes' });
+  it('/notes es la lista única de notas técnicas', () => {
+    expect(parseHash('#/dev/notes')).toEqual({ screen: 'technical', env: 'dev' });
   });
-  it('/services/<slug>/notes abre la pestaña de notas de la ficha del servicio (B3)', () => {
-    expect(parseHash('#/prod/services/helpdesk/notes')).toEqual({ screen: 'service', env: 'prod', slug: 'helpdesk', search: 'tab=notes' });
-    expect(`#${routeToHash(parseHash('#/prod/services/helpdesk/notes'))}`).toBe('#/prod/services/helpdesk?tab=notes');
+  it('/services/<slug>/notes abre Documentación › Notas de la ficha del servicio', () => {
+    expect(parseHash('#/prod/services/helpdesk/notes')).toEqual({ screen: 'service', env: 'prod', slug: 'helpdesk', search: 'tab=docs&section=notes' });
+    expect(`#${routeToHash(parseHash('#/prod/services/helpdesk/notes'))}`).toBe('#/prod/services/helpdesk?tab=docs&section=notes');
   });
   it('los filtros del enlace se suman al alias y mandan sobre él', () => {
-    expect(parseHash('#/dev/notes?q=ticket')).toMatchObject({ screen: 'technical', search: 'section=notes&q=ticket' });
-    expect(parseHash('#/dev/services/helpdesk/notes?q=ticket&type=modulo')).toMatchObject({ screen: 'service', search: 'tab=notes&q=ticket&type=modulo' });
+    expect(parseHash('#/dev/notes?q=ticket')).toEqual({ screen: 'technical', env: 'dev', search: 'q=ticket' });
+    expect(parseHash('#/dev/services/helpdesk/notes?q=ticket&type=modulo')).toMatchObject({ screen: 'service', search: 'tab=docs&section=notes&q=ticket&type=modulo' });
   });
   it('la nota abierta desde una ficha conserva su origen', () => {
     expect(parseHash('#/dev/notes/helpdesk/nota-0?from=helpdesk')).toMatchObject({ screen: 'note', noteSlug: 'helpdesk/nota-0', search: 'from=helpdesk' });
   });
-  it('el enlace de Módulos de antes sigue siendo una ruta técnica válida', () => {
+  it('el enlace de Módulos de antes abre la lista de notas filtrada por módulo', () => {
     const route = parseHash('#/dev/technical?section=modules&service=helpdesk');
-    expect(route).toEqual({ screen: 'technical', env: 'dev', search: 'section=modules&service=helpdesk' });
-    expect(`#${routeToHash(route)}`).toBe('#/dev/technical?section=modules&service=helpdesk');
+    expect(route).toEqual({ screen: 'technical', env: 'dev', search: 'service=helpdesk&type=modulo' });
+    expect(`#${routeToHash(route)}`).toBe('#/dev/notes?service=helpdesk&type=modulo');
   });
   it('la nota individual conserva su ruta', () => {
     expect(parseHash('#/dev/notes/helpdesk/crear-ticket')).toMatchObject({ screen: 'note', noteSlug: 'helpdesk/crear-ticket' });
   });
   it('notesListRoute produce la ruta canónica', () => {
-    expect(routeToHash(notesListRoute('dev', 'helpdesk'))).toBe('/dev/technical?section=notes&service=helpdesk');
+    expect(routeToHash(notesListRoute('dev', 'helpdesk'))).toBe('/dev/notes?service=helpdesk');
+    expect(routeToHash(notesListRoute('dev'))).toBe('/dev/notes');
+  });
+});
+
+describe('Documentación Técnica se reparte entre Servicios y Notas técnicas (F1)', () => {
+  it('/technical sin más redirige a Servicios', () => {
+    expect(parseHash('#/dev/technical')).toEqual({ screen: 'services', env: 'dev' });
+    expect(parseHash('#/prod/technical?section=endpoints')).toEqual({ screen: 'services', env: 'prod' });
+  });
+  it('el enlace de endpoints de un servicio abre su ficha, con su pestaña', () => {
+    expect(parseHash('#/dev/technical?section=endpoints&service=helpdesk')).toEqual({ screen: 'service', env: 'dev', slug: 'helpdesk' });
+    expect(parseHash('#/dev/technical?service=helpdesk&tab=contract')).toEqual({ screen: 'service', env: 'dev', slug: 'helpdesk', search: 'tab=contract' });
+  });
+  it('el enlace de notas conserva sus filtros en la lista de notas', () => {
+    expect(parseHash('#/dev/technical?section=notes&service=helpdesk&q=ticket')).toEqual({ screen: 'technical', env: 'dev', search: 'service=helpdesk&q=ticket' });
+    expect(parseHash('#/dev/technical?section=notes')).toEqual({ screen: 'technical', env: 'dev' });
+  });
+  it('el módulo no pisa un filtro de tipo que ya traía el enlace', () => {
+    expect(parseHash('#/dev/technical?section=modules&type=all')).toEqual({ screen: 'technical', env: 'dev', search: 'type=all' });
+  });
+  it('Inicio tiene su propia ruta', () => {
+    expect(routeToHash({ screen: 'home', env: 'staging' })).toBe('/staging/home');
+    expect(parseHash('#/staging/home')).toEqual({ screen: 'home', env: 'staging' });
   });
 });
 
@@ -121,7 +144,13 @@ describe('las rutas existentes siguen igual', () => {
     expect(parseHash('#/prod/_documentacion').screen).toBe('docs');
     expect(parseHash('#/prod/_accesos')).toEqual({ screen: 'access', env: 'prod' });
     expect(routeToHash({ screen: 'access', env: 'dev' })).toBe('/dev/_accesos');
-    expect(parseHash('').screen).toBe('services');
+    expect(parseHash('#/prod/_registro')).toEqual({ screen: 'registry', env: 'prod' });
+    expect(routeToHash({ screen: 'registry', env: 'dev' })).toBe('/dev/_registro');
+    expect(parseHash('#/prod/_ayuda?term=coverage')).toEqual({ screen: 'help', env: 'prod', search: 'term=coverage' });
+    expect(routeToHash({ screen: 'help', env: 'dev', search: 'term=coverage' })).toBe('/dev/_ayuda?term=coverage');
+    expect(parseHash('')).toEqual({ screen: 'home', env: 'prod' });
+    expect(parseHash('#/dev')).toEqual({ screen: 'home', env: 'dev' });
+    expect(parseHash('#/dev/lo-que-no-existe')).toEqual({ screen: 'services', env: 'dev' });
     expect(parseHash('#/staging/services')).toEqual({ screen: 'services', env: 'staging' });
   });
 });

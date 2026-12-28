@@ -83,7 +83,7 @@ export function GraphCanvas(props: GraphCanvasProps): React.ReactElement {
               <ServiceRef slug={group.service} size={12} iconOnly />
               <span
                 className="cp-code cp-ellipsis"
-                style={{ fontSize: 11, fontWeight: 600, color: 'var(--cp-text-secondary)' }}
+                style={{ fontSize: 'var(--cp-fs-small)', fontWeight: 600, color: 'var(--cp-text-secondary)' }}
               >
                 {props.serviceName(group.service)}
               </span>
@@ -141,7 +141,7 @@ export function GraphCanvas(props: GraphCanvasProps): React.ReactElement {
                 <span
                   className="cp-code cp-ellipsis"
                   style={{
-                    fontSize: 11,
+                    fontSize: 'var(--cp-fs-small)',
                     color: isLinkable ? 'var(--cp-primary-500)' : 'var(--cp-text-primary)',
                   }}
                 >

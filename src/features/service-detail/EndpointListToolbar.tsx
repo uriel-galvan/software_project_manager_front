@@ -1,11 +1,10 @@
 /** DUMB — cuenta de endpoints visibles, limpiar filtros y control de agrupación. */
 import { useTranslation } from 'react-i18next';
-import type { EndpointSortKey } from '@/types/ui';
 
 interface EndpointListToolbarProps {
   visibleCount: number;
   totalCount: number;
-  sortKey: EndpointSortKey;
+  undocumentedCount: number;
   hasFilters: boolean;
   isGrouped: boolean;
   /** Con filtros o un solo grupo todo se muestra abierto y expandir/contraer no aplica. */
@@ -16,19 +15,13 @@ interface EndpointListToolbarProps {
   onCollapseAll: () => void;
 }
 
-const SORT_LABEL: Record<EndpointSortKey, string> = {
-  consumers: 'ENDPOINTS.SORT_CONSUMERS',
-  outgoing: 'ENDPOINTS.SORT_OUTGOING',
-  calls: 'ENDPOINTS.SORT_CALLS',
-  path: 'ENDPOINTS.SORT_PATH',
-};
-
 export function EndpointListToolbar(props: EndpointListToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   return (
     <div className="hub-endpoint-toolbar">
       <span>
-        {t('ENDPOINTS.COUNT_LABEL', { visible: props.visibleCount, total: props.totalCount, sort: t(SORT_LABEL[props.sortKey]) })}
+        {t('UX.EP_SHOWING', { visible: props.visibleCount, total: props.totalCount })}
+        {props.undocumentedCount > 0 ? ` · ${t('UX.EP_UNDOCUMENTED_COUNT', { count: props.undocumentedCount })}` : ''}
       </span>
       {props.hasFilters ? (
         <button type="button" className="hub-link-button" onClick={props.onClearFilters}>

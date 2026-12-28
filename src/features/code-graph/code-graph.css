@@ -127,7 +127,7 @@
 }
 
 .cg-stat span {
-  font-size: 11px;
+  font-size: var(--cp-fs-small);
   color: var(--cp-text-secondary);
 }
 
@@ -156,7 +156,7 @@
   padding: 1px 8px;
   border: 1px solid var(--cp-border);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--cp-fs-small);
   font-weight: 500;
   white-space: nowrap;
   color: var(--cp-text-secondary);
@@ -201,7 +201,7 @@
 .cg-matrix {
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 11px;
+  font-size: var(--cp-fs-small);
 }
 
 .cg-matrix th,
@@ -284,7 +284,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 11px;
+  font-size: var(--cp-fs-small);
   color: var(--cp-text-secondary);
 }
 
@@ -350,7 +350,7 @@
 
 .cg-diagram {
   display: block;
-  font-size: 11px;
+  font-size: var(--cp-fs-small);
 }
 
 .cg-line {
@@ -524,7 +524,7 @@
 .cg-samples {
   margin: 0;
   padding-left: var(--cp-sp-4);
-  font-size: 11px;
+  font-size: var(--cp-fs-small);
   color: var(--cp-text-secondary);
   overflow-wrap: anywhere;
 }

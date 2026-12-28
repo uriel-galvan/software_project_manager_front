@@ -28,7 +28,7 @@ export function CallVolume({
       className="cp-code"
       title={value === null ? undefined : title}
       style={{
-        fontSize: 11,
+        fontSize: 'var(--cp-fs-small)',
         fontWeight: bold ? 600 : 400,
         color: sampled ? 'var(--cp-warning)' : 'inherit',
         fontVariantNumeric: 'tabular-nums',

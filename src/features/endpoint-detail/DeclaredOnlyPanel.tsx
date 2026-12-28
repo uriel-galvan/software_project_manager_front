@@ -30,7 +30,7 @@ export function DeclaredOnlyPanel(props: DeclaredOnlyPanelProps): React.ReactEle
         <span style={{ fontSize: 13, fontWeight: 600 }}>
           {t('ENDPOINT.DECLARED_ONLY_TITLE')}
         </span>
-        <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+        <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
           {t('ENDPOINT.DECLARED_ONLY_HINT')}
         </span>
       </div>
@@ -68,7 +68,7 @@ export function DeclaredOnlyPanel(props: DeclaredOnlyPanelProps): React.ReactEle
                 style={{
                   marginTop: 4,
                   paddingLeft: 22,
-                  fontSize: 11,
+                  fontSize: 'var(--cp-fs-small)',
                   color: 'var(--cp-text-secondary)',
                 }}
               >

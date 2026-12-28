@@ -91,7 +91,7 @@ export function ConfirmNoteModal({
             onChange={(event) => setReason(event.target.value)}
             style={{ height: 'auto', padding: 'var(--cp-sp-3)', resize: 'vertical' }}
           />
-          <span style={{ fontSize: 11, color: 'var(--cp-text-secondary)' }}>
+          <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
             {t('DOCS.CONFIRM_REASON_HINT', { min: MIN_CONFIRM_REASON })}
           </span>
         </label>
