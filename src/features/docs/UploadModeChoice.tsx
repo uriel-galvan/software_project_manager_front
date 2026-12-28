@@ -1,10 +1,13 @@
 /** DUMB — qué hacer con la documentación que el servicio ya tiene: dos tarjetas con su consecuencia dicha en claro. */
 import { useTranslation } from 'react-i18next';
-import type { UploadMode } from '@/types/api';
+import { HelpHint } from '@/features/help/HelpHint';
+import { glossaryKey } from '@/features/help/glossary';
+import type { Environment, UploadMode } from '@/types/api';
 
 interface UploadModeChoiceProps {
   mode: UploadMode;
   disabled: boolean;
+  env: Environment;
   onChange: (mode: UploadMode) => void;
 }
 
@@ -13,9 +16,10 @@ const OPTIONS: readonly { mode: UploadMode; title: string; body: string; note: s
   { mode: 'replace', title: 'DOCS.MODE_REPLACE', body: 'UX.UPLOAD_REPLACE_BODY', note: 'UX.UPLOAD_REPLACE_NOTE' },
 ];
 
-export function UploadModeChoice({ mode, disabled, onChange }: UploadModeChoiceProps): React.ReactElement {
+export function UploadModeChoice({ mode, disabled, env, onChange }: UploadModeChoiceProps): React.ReactElement {
   const { t } = useTranslation();
   return (
+    <>
     <div className="hub-mode-choice" role="radiogroup" aria-label={t('DOCS.FIELD_MODE')}>
       {OPTIONS.map((option) => (
         <label key={option.mode} className={`hub-mode-card${mode === option.mode ? ' hub-mode-card--on' : ''}`}>
@@ -28,5 +32,10 @@ export function UploadModeChoice({ mode, disabled, onChange }: UploadModeChoiceP
         </label>
       ))}
     </div>
+    <p className="hub-muted">
+      {t(`${glossaryKey('mergeReplace')}_TITLE`)}
+      <HelpHint term="mergeReplace" env={env} />
+    </p>
+    </>
   );
 }

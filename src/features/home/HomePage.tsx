@@ -34,7 +34,7 @@ export function HomePage({ canDocument, isAdmin, navigate, onOpenEndpoint, onOpe
   const act = (item: AttentionItem): void => {
     if (item.kind === 'noReporting' && item.slugs[0]) hub.openHealthPanel(item.slugs[0]);
     else if (item.kind === 'noTeam' && item.slugs[0]) openService(item.slugs[0], 'tab=admin');
-    else navigate({ screen: 'services', env });
+    else navigate({ screen: 'registry', env });
   };
 
   return (

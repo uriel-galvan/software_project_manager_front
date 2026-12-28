@@ -1,58 +1,26 @@
-/** SMART — el panel del administrador, en pestañas: personas, conexiones MCP y bitácora de uso del MCP. */
+/** SMART — el panel del administrador: «Personas y accesos» y «Conexiones MCP» comparten ruta y se distinguen por su pestaña. */
 import { useTranslation } from 'react-i18next';
-import { useHub } from '@/features/shell/HubContext';
-import { routeToHash } from '@/hooks/useHashRoute';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
-import { McpActivityPanel } from './McpActivityPanel';
-import { McpClientsPanel } from './McpClientsPanel';
+import { MCP_TABS, McpPage, type McpTab } from './McpPage';
 import { PeoplePanel } from './PeoplePanel';
 
-const TABS = ['people', 'connections', 'activity'] as const;
-type AccessTab = (typeof TABS)[number];
-
-function tabOf(requested: string | null): AccessTab {
-  return TABS.find((value) => value === requested) ?? 'people';
+function mcpTabOf(requested: string | null): McpTab | null {
+  return MCP_TABS.find((value) => value === requested) ?? null;
 }
 
 export function AccessPage(): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
   const [query] = useRouteQuery();
-  const tab = tabOf(query.get('tab'));
+  const mcpTab = mcpTabOf(query.get('tab'));
+  if (mcpTab) return <McpPage tab={mcpTab} />;
 
   return (
     <section className="hub-page">
-      <div style={{ marginBottom: 'var(--cp-sp-4)' }}>
-        <h1>{t('ACCESS.TITLE')}</h1>
-        <div style={{ fontSize: 12, color: 'var(--cp-text-secondary)', marginTop: 3 }}>{t('ACCESS.INTRO')}</div>
+      <div className="hub-page-heading">
+        <h1>{t('NAV.ACCESS')}</h1>
+        <p className="hub-muted">{t('UX.PPL_INTRO')}</p>
       </div>
-
-      <nav className="hub-section-nav" aria-label={t('ACCESS.TITLE')} style={{ marginBottom: 'var(--cp-sp-4)' }}>
-        {TABS.map((value) => (
-          <a
-            key={value}
-            href={`#${routeToHash({ screen: 'access', env: hub.environment, search: `tab=${value}` })}`}
-            aria-current={tab === value ? 'page' : undefined}
-          >
-            {t(`UX.${value.toUpperCase()}`)}
-          </a>
-        ))}
-      </nav>
-
-      {/* Personas sigue montada: conserva su filtro y sus modales al cambiar de pestaña. */}
-      <div className="hub-doc-panel" hidden={tab !== 'people'}>
-        <PeoplePanel />
-      </div>
-      {tab === 'connections' ? (
-        <div className="hub-doc-panel">
-          <McpClientsPanel />
-        </div>
-      ) : null}
-      {tab === 'activity' ? (
-        <div className="hub-doc-panel">
-          <McpActivityPanel />
-        </div>
-      ) : null}
+      <PeoplePanel />
     </section>
   );
 }

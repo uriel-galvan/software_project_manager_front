@@ -121,7 +121,7 @@ export function UploadCard(props: UploadCardProps): React.ReactElement {
         </FormStep>
 
         <FormStep number={2} title={t('UX.UPLOAD_STEP_MODE')} isDone={Boolean(selected)}>
-          <UploadModeChoice mode={mode} disabled={isSending} onChange={setMode} />
+          <UploadModeChoice mode={mode} disabled={isSending} env={defaultEnvironment} onChange={setMode} />
         </FormStep>
 
         <FormStep number={3} title={t('UX.UPLOAD_STEP_FILE')} isDone={hasValidFile}>

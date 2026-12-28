@@ -16,9 +16,9 @@ export function navigationArea(route: Route): ScreenName {
 }
 
 /** Pestañas de Administración que cuelgan de «Conexiones MCP»; el resto de `access` es «Personas y accesos». */
-const MCP_ACCESS_TABS = ['connections', 'activity'];
+const MCP_ACCESS_TABS = ['connections', 'writers', 'activity'];
 
-function accessTabIsMcp(route: Route): boolean {
+export function accessIsMcp(route: Route): boolean {
   return MCP_ACCESS_TABS.includes(new URLSearchParams(route.search).get('tab') ?? '');
 }
 
@@ -29,7 +29,7 @@ function accessTabIsMcp(route: Route): boolean {
  */
 export function isNavigationLinkActive(route: Route, target: Route): boolean {
   if (target.screen === 'access') {
-    return route.screen === 'access' && accessTabIsMcp(route) === accessTabIsMcp(target);
+    return route.screen === 'access' && accessIsMcp(route) === accessIsMcp(target);
   }
   return navigationArea(route) === target.screen;
 }

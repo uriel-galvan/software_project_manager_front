@@ -9,6 +9,9 @@ import { AccessPage } from '@/features/access/AccessPage';
 import { DataModelPage } from '@/features/data-model/DataModelPage';
 import { DataModulePage } from '@/features/data-model/DataModulePage';
 import { PendingAccessPage } from '@/features/access/PendingAccessPage';
+import { usePendingPeople } from '@/features/access/usePendingPeople';
+import { HelpPage } from '@/features/help/HelpPage';
+import { RegistryPage } from '@/features/registry/RegistryPage';
 import { useLogout } from '@/features/access/useLogout';
 import { DocsPage } from '@/features/docs/DocsPage';
 import { EndpointDetailPage } from '@/features/endpoint-detail/EndpointDetailPage';
@@ -28,7 +31,7 @@ import { GlobalTemplatesPage } from '@/features/templates/GlobalTemplatesPage';
 import { notesListRoute } from '@/hooks/useHashRoute';
 import { isAwaitingAccess } from '@/utils/access';
 import { dataRoute, viewOf } from '@/utils/datamodel';
-import { canSeeDocumentar } from '@/utils/navigation';
+import { accessIsMcp, canSeeDocumentar } from '@/utils/navigation';
 import { canCreateService, isHubAdmin } from '@/utils/permissions';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
 import { useHub, useServiceName } from './HubContext';
@@ -56,6 +59,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   const [endpointLabel, setEndpointLabel] = useState<string>('');
 
   const env = props.route.env;
+  const pendingPeople = usePendingPeople(isHubAdmin(hub.me));
   const go = (partial: Partial<Route>): void =>
     props.navigate({ env, screen: 'services', ...partial });
 
@@ -83,14 +87,14 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   return (
     <>
       <div className="hub-workspace">
-        <aside className="hub-sidebar"><AppNavigation route={props.route} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} /></aside>
+        <aside className="hub-sidebar"><AppNavigation route={props.route} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} pendingPeople={pendingPeople} /></aside>
         <div className="hub-content">
           <Breadcrumbs crumbs={crumbs} />
           <main ref={mainRef} id="hub-main" tabIndex={-1}>{renderScreen()}</main>
         </div>
       </div>
       {props.isMenuOpen ? <Modal size="sm" ariaLabel={t('UX.MENU')} header={<strong>{t('COMMON.APP_NAME')}</strong>} onClose={props.onCloseMenu}>
-        <AppNavigation route={props.route} onNavigate={props.onCloseMenu} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} />
+        <AppNavigation route={props.route} onNavigate={props.onCloseMenu} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} pendingPeople={pendingPeople} />
       </Modal> : null}
 
       {props.healthFor ? (
@@ -137,6 +141,8 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     if (props.route.screen === 'home') return <HomePage canDocument={canSeeDocumentar(hub.me)} isAdmin={isHubAdmin(hub.me)} navigate={props.navigate} onOpenEndpoint={openEndpoint} onOpenGuide={openGuide} />;
     if (props.route.screen === 'technical') return <NotesListPage key={`notes-${env}`} env={env} />;
     if (props.route.screen === 'globalTemplates') return <GlobalTemplatesPage env={env} navigate={props.navigate} />;
+    if (props.route.screen === 'registry') return isHubAdmin(hub.me) ? <RegistryPage onOpenService={openService} /> : <DocsPage />;
+    if (props.route.screen === 'help') return <HelpPage />;
     if (props.route.screen === 'states') return <StatesPage />;
     if (props.route.screen === 'system') return <SystemPage theme={props.theme} />;
     // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
@@ -235,10 +241,12 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     if (props.route.screen === 'home') return [{ label: t('UX.HOME') }];
     if (props.route.screen === 'technical') return [{ label: t('UX.TECHNICAL_NOTES') }];
     if (props.route.screen === 'globalTemplates') return [{ label: t('UX.MANUALS'), onClick: () => go({ screen: 'globalGuides' }) }, { label: t('UX.TEMPLATES') }];
-    if (props.route.screen === 'states') return [{ label: t('NAV.STATES') }];
-    if (props.route.screen === 'system') return [{ label: t('NAV.SYSTEM') }];
+    if (props.route.screen === 'help') return [{ label: t('UX.HELP') }];
+    if (props.route.screen === 'states') return [{ label: t('UX.HELP'), onClick: () => go({ screen: 'help' }) }, { label: t('NAV.STATES') }];
+    if (props.route.screen === 'system') return [{ label: t('UX.HELP'), onClick: () => go({ screen: 'help' }) }, { label: t('NAV.SYSTEM') }];
+    if (props.route.screen === 'registry') return [{ label: t('UX.ADMINISTRATION') }, { label: t('UX.REGISTRY') }];
     if (props.route.screen === 'docs') return [{ label: t('UX.MANAGEMENT') }];
-    if (props.route.screen === 'access') return [{ label: t('UX.ADMINISTRATION') }, { label: t('NAV.ACCESS') }];
+    if (props.route.screen === 'access') return [{ label: t('UX.ADMINISTRATION') }, { label: t(accessIsMcp(props.route) ? 'UX.CONNECTIONS' : 'NAV.ACCESS') }];
     if (props.route.screen === 'globalGuides') return [{ label: t('UX.MANUALS') }];
     if (props.route.screen === 'note') {
       // Una nota abierta desde la ficha de un servicio vuelve a esa ficha, no a la lista global.

@@ -1,14 +1,11 @@
 /** SMART — catálogo de servicios. Cruza catálogo, grafo y salud. */
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/ErrorState';
 import { useHub } from '@/features/shell/HubContext';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
-import { canCreateService } from '@/utils/permissions';
-import { CreateServiceModal } from './CreateServiceModal';
 import { ServicesFilters } from './ServicesFilters';
 import { ServicesTable } from './ServicesTable';
-import { UninstrumentedTable } from './UninstrumentedTable';
 import type {
   ServiceFilters,
   ServiceRow,
@@ -29,22 +26,12 @@ interface ServicesPageProps {
 export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
-  const canCreate = canCreateService(hub.me);
   const [query, patch] = useRouteQuery();
   const filters: ServiceFilters = { query: query.get('q') || '', team: query.get('team') || '', health: (query.get('health') || '') as ServiceFilters['health'] };
   const setFilters = (next: ServiceFilters): void => patch({ q: next.query, team: next.team, health: next.health });
   const sortKeys: ServiceSortKey[] = ['name', 'endpointCount', 'consumerCount', 'dependencyCount', 'callsInbound'];
   const sortKey = sortKeys.find(key => key === query.get('sort')) || 'consumerCount';
   const sortDirection: SortDirection = query.get('dir') === 'asc' ? 'asc' : 'desc';
-  const [isCreating, setIsCreating] = useState<boolean>(false);
-
-  // Dados de alta pero sin manifest ni tráfico en este entorno: no tienen fila
-  // en el catálogo, y sin este acceso un servicio recién creado no se encuentra
-  // para emitirle su token.
-  const registeredOnly = useMemo(() => {
-    const present = new Set(hub.rows.map((row) => row.slug));
-    return hub.services.filter((service) => !present.has(service.reg_slug));
-  }, [hub.rows, hub.services]);
 
   const teams = useMemo<string[]>(
     () => [...new Set(hub.rows.map((row) => row.team).filter(Boolean))].sort(),
@@ -67,8 +54,6 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
 
   if (hub.error) return <ErrorState error={hub.error} onRetry={hub.reload} />;
 
-  const hosts = hub.unresolved?.hosts ?? [];
-
   return (
     <div style={{ flex: 1, padding: '20px var(--cp-sp-5) 48px' }}>
       <div className="hub-catalog-heading">
@@ -80,54 +65,8 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
         </div>
         <div className="hub-catalog-actions">
           <ServicesFilters filters={filters} teams={teams} onChange={setFilters} />
-          {canCreate ? (
-            <button
-              type="button"
-              className="cp-btn cp-btn--primary"
-              onClick={() => setIsCreating(true)}
-            >
-              {t('SERVICES.NEW')}
-            </button>
-          ) : null}
         </div>
       </div>
-
-      {!hub.isLoading && registeredOnly.length > 0 ? (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 'var(--cp-sp-2)',
-            marginBottom: 'var(--cp-sp-4)',
-          }}
-          className="hub-registered-only"
-        >
-          <span>{t('SERVICES.REGISTERED_ONLY', { env: hub.environment })}</span>
-          {registeredOnly.map((service) => (
-            <button
-              key={service.reg_slug}
-              type="button"
-              className="cp-chip cp-code"
-              onClick={() => onOpenService(service.reg_slug)}
-            >
-              {service.reg_slug}
-            </button>
-          ))}
-          <span className="hub-registered-hint">{t('SERVICES.REGISTERED_HINT')}</span>
-        </div>
-      ) : null}
-
-      {canCreate && isCreating ? (
-        <CreateServiceModal
-          onClose={() => setIsCreating(false)}
-          onCreated={(slug) => {
-            setIsCreating(false);
-            hub.reload();
-            onOpenService(slug);
-          }}
-        />
-      ) : null}
 
       {(filters.query || filters.team || filters.health) && <button className="cp-btn cp-btn--ghost" type="button" onClick={() => setFilters({ query: '', team: '', health: '' })}>{t('COMMON.CLEAR_FILTERS')}</button>}
       <ServicesTable
@@ -141,8 +80,6 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
         onOpenService={onOpenService}
         onOpenHealth={hub.openHealthPanel}
       />
-
-      <UninstrumentedTable hosts={hosts} isLoading={hub.isLoading} />
     </div>
   );
 }

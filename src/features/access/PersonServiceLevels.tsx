@@ -7,18 +7,21 @@ interface PersonServiceLevelsProps {
   services: ServiceSummary[];
   choices: LevelChoices;
   onChange: (slug: string, choice: LevelChoice) => void;
+  /** Oculta la explicación de los niveles cuando la pantalla ya la muestra aparte. */
+  hideHint?: boolean;
 }
 
 export function PersonServiceLevels({
   services,
   choices,
   onChange,
+  hideHint = false,
 }: PersonServiceLevelsProps): React.ReactElement {
   const { t } = useTranslation();
   return (
     <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 4 }}>
       <legend style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>{t('ACCESS.SERVICES')}</legend>
-      <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>{t('ACCESS.SERVICES_HINT')}</span>
+      {hideHint ? null : <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>{t('ACCESS.SERVICES_HINT')}</span>}
       <div style={{ maxHeight: 280, overflowY: 'auto', display: 'grid', gap: 'var(--cp-sp-2)' }}>
         {services.map((service) => {
           const name = service.reg_name || service.reg_slug;

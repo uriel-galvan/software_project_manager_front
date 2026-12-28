@@ -1,6 +1,8 @@
 /** DUMB — «Qué tan documentado está»: dos barras y el aviso de notas que pueden estar viejas. */
 import { useTranslation } from 'react-i18next';
 import { ProgressRow } from '@/components/common/ProgressRow';
+import { HelpHint } from '@/features/help/HelpHint';
+import { useHub } from '@/features/shell/HubContext';
 import type { DocServiceStatus } from '@/types/api';
 
 interface DocCoverageProps {
@@ -15,10 +17,11 @@ interface DocCoverageProps {
 export function DocCoverage(props: DocCoverageProps): React.ReactElement {
   const { t } = useTranslation();
   const status = props.status;
+  const hub = useHub();
   return (
     <section className="cp-card svc-card" aria-label={t('UX.SVC_COVERAGE')}>
       <header className="svc-card-head">
-        <h2>{t('UX.SVC_COVERAGE')}</h2>
+        <h2>{t('UX.SVC_COVERAGE')}<HelpHint term="coverage" env={hub.environment} /></h2>
         {props.canDocument ? (
           <button type="button" className="hub-link-button" onClick={props.onOpenCoverage}>{t('UX.SVC_COVERAGE_OPEN')}</button>
         ) : null}

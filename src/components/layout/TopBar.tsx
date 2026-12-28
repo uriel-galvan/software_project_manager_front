@@ -1,3 +1,4 @@
+import { HelpHint } from '@/features/help/HelpHint';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 import { setLanguage, type Language } from '@/i18n';
@@ -54,6 +55,7 @@ export function TopBar(props: TopBarProps): React.ReactElement {
       <div className="hub-topbar-tools">
         <label className="hub-environment">
           <span>{t('UX.ENVIRONMENT')}</span>
+          <HelpHint term="environment" env={props.environment} />
           <select
             className="cp-select"
             aria-label={t('UX.ENVIRONMENT')}

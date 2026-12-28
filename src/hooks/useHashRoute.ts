@@ -31,6 +31,10 @@ function routePath(route: Route): string {
       return `${base}/_documentacion`;
     case 'access':
       return `${base}/_accesos`;
+    case 'registry':
+      return `${base}/_registro`;
+    case 'help':
+      return `${base}/_ayuda`;
     case 'globalGuides':
       return `${base}/guides`;
     case 'note':
@@ -126,6 +130,8 @@ function parsePath(hash: string): Route {
   if (parts[1] === '_sistema') return { screen: 'system', env };
   if (parts[1] === '_documentacion') return { screen: 'docs', env };
   if (parts[1] === '_accesos') return { screen: 'access', env };
+  if (parts[1] === '_registro') return { screen: 'registry', env };
+  if (parts[1] === '_ayuda') return { screen: 'help', env };
   if (parts[1] === 'guides' && parts.length === 2) return { screen: 'globalGuides', env };
   if (parts[1] === 'notes') {
     // El slug de una nota lleva `/` (`servicio/archivo`): es todo lo que sigue a `notes`.

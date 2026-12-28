@@ -1,5 +1,5 @@
 /** SMART — Documentar: entregar documentación (zip), su cobertura y hallazgos, el historial de cargas y cómo conectar Claude Code. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchDocStatus, fetchMe } from '@/api/docs.api';
 import { useHub } from '@/features/shell/HubContext';
@@ -7,6 +7,7 @@ import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { routeToHash } from '@/hooks/useHashRoute';
 import { useAsync } from '@/hooks/useAsync';
 import { documentableServices, manageableServices } from '@/utils/docs';
+import { isHubAdmin } from '@/utils/permissions';
 import { useLogout } from '@/features/access/useLogout';
 import { FindingsPanel } from '@/features/findings/FindingsPanel';
 import { ConnectCard } from './ConnectCard';
@@ -50,7 +51,12 @@ export function DocsPage(): React.ReactElement {
   // origen (el proxy de Vite); si el front apunta a otro, esa es la URL.
   const hubUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) || window.location.origin;
 
-  const visibleTabs = TABS.filter((value) => value !== 'writers' || writerServices.length > 0);
+  // Quien administra el hub gestiona los escritores en Administración › Conexiones MCP; aquí queda para quien administra servicios sueltos.
+  const writersMoved = isHubAdmin(hub.me);
+  const visibleTabs = TABS.filter((value) => value !== 'writers' || (!writersMoved && writerServices.length > 0));
+  useEffect(() => {
+    if (tab === 'writers' && writersMoved) window.location.replace(`#${routeToHash({ screen: 'access', env: hub.environment, search: 'tab=writers' })}`);
+  }, [tab, writersMoved, hub.environment]);
 
   return (
     <section className="hub-page">
