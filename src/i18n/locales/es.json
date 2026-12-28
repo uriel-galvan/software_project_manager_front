@@ -1241,7 +1241,11 @@
       "DEFERRED": "Imports dentro de funciones",
       "RELATIONS": "FK entre módulos",
       "CYCLES": "Ciclos",
-      "ISOLATED": "Módulos sueltos"
+      "ISOLATED": "Módulos sueltos",
+      "MIGRATIONS": "Dependencias de migraciones",
+      "HIDDEN": "Usos por texto",
+      "UNRESOLVED_HIDDEN": "Usos por texto sin resolver",
+      "DOMAIN_CYCLES": "Ciclos de negocio"
     },
     "INCOMPLETE": "No se pudo leer INSTALLED_APPS completo: algunos módulos pueden aparecer agrupados por paquete.",
     "CYCLES_TITLE": "Ciclos",
@@ -1256,7 +1260,8 @@
     "VIEW": {
       "LABEL": "Vista",
       "DIAGRAM": "Diagrama",
-      "MATRIX": "Matriz"
+      "MATRIX": "Matriz",
+      "DOMAIN_ONLY": "Solo negocio (sin infraestructura ni herramientas)"
     },
     "DIAGRAM": {
       "TITLE": "Diagrama de dependencias",
@@ -1294,7 +1299,11 @@
       "RELATIONS_one": "{{count}} FK",
       "RELATIONS_other": "{{count}} FK",
       "IN_CYCLE": "En ciclo",
-      "WHERE": "Dónde"
+      "WHERE": "Dónde",
+      "MIGRATIONS_one": "{{count}} migración",
+      "MIGRATIONS_other": "{{count}} migraciones",
+      "HIDDEN": "{{kind}} × {{count}}",
+      "HIDDEN_HELP": "Se usa por texto literal, sin import: no se ve al leer los imports."
     },
     "DOCS": {
       "TITLE": "Documentación de {{unit}}",
@@ -1318,7 +1327,26 @@
       "TEST_FILES": "Archivos de prueba",
       "MODELS": "Modelos",
       "EXTERNAL": "FK a modelos externos",
-      "UNRESOLVED": "FK sin resolver"
+      "UNRESOLVED": "FK sin resolver",
+      "UNRESOLVED_HIDDEN": "Usos por texto sin resolver",
+      "UNRESOLVED_WHERE": "Dónde no se pudo resolver"
+    },
+    "DOMAIN_CYCLES_TITLE": "Ciclos de negocio",
+    "DOMAIN_CYCLES_HELP": "Los mismos ciclos sin contar infraestructura (settings, urls raíz, Celery) ni herramientas (docs, scripts): el acoplamiento que de verdad hay que cortar para partir el servicio.",
+    "NO_DOMAIN_CYCLES": "Sin infraestructura ni herramientas no queda ningún ciclo: los de arriba existen solo por ellas.",
+    "LIMITS_V2": "Análisis estático del código, sin IA. Además de imports y FK cuenta las dependencias entre migraciones y lo que se usa por texto literal (get_model, Celery por nombre, importlib, SQL crudo, get_user_model). Lo que se arma al ejecutar no se adivina: se cuenta como «sin resolver». Las pruebas no cuentan como dependencia.",
+    "ROLE": {
+      "domain": "Negocio",
+      "infra": "Infraestructura",
+      "tooling": "Herramientas"
+    },
+    "ROLE_REASON": "Regla que lo decidió: {{reason}}",
+    "HIDDEN": {
+      "get_model": "get_model",
+      "user_model": "usuario",
+      "celery": "Celery",
+      "importlib": "importlib",
+      "raw_sql": "SQL"
     }
   },
   "CONTRACT": {

@@ -5,7 +5,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CodeUnit } from '@/types/codegraph';
-import { externalRelations, type Neighbours } from '@/utils/codeGraph';
+import { countTotal, externalRelations, type Neighbours } from '@/utils/codeGraph';
 import { exactNumber } from '@/utils/format';
 import { NeighbourList } from './NeighbourList';
 
@@ -29,6 +29,7 @@ export function ModuleNeighbours({ unit, neighbours, onSelectUnit, onClose }: Mo
     ['CODEGRAPH.UNIT.MODELS', unit.models],
     ['CODEGRAPH.UNIT.EXTERNAL', externalRelations(unit)],
     ['CODEGRAPH.UNIT.UNRESOLVED', unit.unresolvedRelations],
+    ...(unit.unresolvedHidden ? [['CODEGRAPH.UNIT.UNRESOLVED_HIDDEN', countTotal(unit.unresolvedHidden)] as [string, number]] : []),
   ];
 
   return (
@@ -52,6 +53,12 @@ export function ModuleNeighbours({ unit, neighbours, onSelectUnit, onClose }: Mo
           <span className="cg-muted">
             {unit.isApp ? t('CODEGRAPH.UNIT.IS_APP', { label: unit.label }) : t('CODEGRAPH.UNIT.NOT_APP')}
           </span>
+          {unit.role ? (
+            <span className={`cg-chip cg-chip--role-${unit.role}`} data-testid="code-unit-role"
+              title={t('CODEGRAPH.ROLE_REASON', { reason: unit.roleReason ?? '' })}>
+              {t(`CODEGRAPH.ROLE.${unit.role}`)}
+            </span>
+          ) : null}
           <dl>
             {facts.map(([key, value]) => (
               <div key={key} style={{ display: 'contents' }}>
@@ -60,6 +67,14 @@ export function ModuleNeighbours({ unit, neighbours, onSelectUnit, onClose }: Mo
               </div>
             ))}
           </dl>
+          {unit.unresolvedSamples.length > 0 ? (
+            <details>
+              <summary className="cg-muted">{t('CODEGRAPH.UNIT.UNRESOLVED_WHERE')}</summary>
+              <ul className="cg-samples cp-code">
+                {unit.unresolvedSamples.map((sample) => <li key={sample}>{sample}</li>)}
+              </ul>
+            </details>
+          ) : null}
           {Object.keys(unit.external).length > 0 ? (
             <ul className="cg-samples cp-code">
               {Object.entries(unit.external).map(([target, count]) => <li key={target}>{target} × {count}</li>)}

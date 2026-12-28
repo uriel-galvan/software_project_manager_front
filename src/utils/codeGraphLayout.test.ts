@@ -4,11 +4,13 @@ import { layoutDiagram, NODE_HEIGHT, nodeWidth, relatedTo, strokeWidthFor } from
 
 function unit(name: string): CodeUnit {
   return { name, label: name.split('.').pop() ?? name, isApp: true, files: 2, lines: 40, testFiles: 0,
-    models: 1, external: {}, unresolvedRelations: 0 };
+    models: 1, external: {}, unresolvedRelations: 0, role: null, roleReason: null, unresolvedHidden: null,
+    unresolvedSamples: [] };
 }
 
 function edge(source: string, target: string, imports = 1, deferred = 0, relations = 0): CodeEdge {
-  return { source, target, imports, deferred, relations, samples: [], relationSamples: [] };
+  return { source, target, imports, deferred, relations, migrations: null, hidden: null, samples: [],
+    relationSamples: [], migrationSamples: [], hiddenSamples: [] };
 }
 
 // vales ↔ conteo es un ciclo; vales y nomina usan core; api usa a vales; suelto no toca a nadie.

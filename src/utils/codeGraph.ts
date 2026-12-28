@@ -5,6 +5,7 @@ import type {
   CodeGraphWire,
   CodeNeighbour,
   CodeUnit,
+  HiddenKind,
 } from '@/types/codegraph';
 
 export function fromWire(wire: CodeGraphWire): CodeGraph {
@@ -24,6 +25,10 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
       models: unit.models,
       external: unit.external,
       unresolvedRelations: unit.unresolved_relations,
+      role: unit.role ?? null,
+      roleReason: unit.role_reason ?? null,
+      unresolvedHidden: unit.unresolved_hidden ?? null,
+      unresolvedSamples: unit.unresolved_samples ?? [],
     })),
     edges: wire.edges.map((edge) => ({
       source: edge.source,
@@ -31,10 +36,16 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
       imports: edge.imports,
       deferred: edge.deferred,
       relations: edge.relations,
+      migrations: edge.migrations ?? null,
+      hidden: edge.hidden ?? null,
       samples: edge.samples,
       relationSamples: edge.relation_samples,
+      migrationSamples: edge.migration_samples ?? [],
+      hiddenSamples: edge.hidden_samples ?? [],
     })),
     cycles: wire.cycles,
+    domainCycles: wire.domain_cycles ?? null,
+    version: wire.version ?? null,
     documentation: Object.fromEntries(
       Object.entries(wire.documentation ?? {}).map(([unit, docs]) => [
         unit,
@@ -51,9 +62,30 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
   };
 }
 
-/** Lo que pesa una arista en la matriz: imports más relaciones entre modelos. */
+/** Suma de los conteos por fuente (`hidden`, `unresolvedHidden`); `null` si no se calcularon. */
+export function countTotal(counts: Partial<Record<HiddenKind, number>> | null): number {
+  return Object.values(counts ?? {}).reduce((sum, count) => sum + (count ?? 0), 0);
+}
+
+/** Lo que pesa una arista en la matriz: imports, relaciones entre modelos, migraciones y usos por texto. */
 export function edgeWeight(edge: CodeEdge): number {
-  return edge.imports + edge.relations;
+  return edge.imports + edge.relations + (edge.migrations ?? 0) + countTotal(edge.hidden);
+}
+
+/** El grafo trae papeles (v2): se puede separar el negocio de la infraestructura y las herramientas. */
+export function hasRoles(graph: CodeGraph): boolean {
+  return graph.domainCycles !== null && graph.units.length > 0 && graph.units.every((unit) => unit.role !== null);
+}
+
+/** Solo los módulos de negocio, sus dependencias entre sí y sus ciclos (sin infraestructura ni herramientas). */
+export function domainOnly(graph: CodeGraph): CodeGraph {
+  const domain = new Set(graph.units.filter((unit) => unit.role === 'domain').map((unit) => unit.name));
+  return {
+    ...graph,
+    units: graph.units.filter((unit) => domain.has(unit.name)),
+    edges: graph.edges.filter((edge) => domain.has(edge.source) && domain.has(edge.target)),
+    cycles: graph.domainCycles ?? [],
+  };
 }
 
 /** Una arista solo de imports dentro de funciones: acopla, pero no se carga al importar el módulo. */
@@ -110,6 +142,10 @@ export interface GraphTotals {
   relations: number;
   /** Módulos de los que nadie depende ni dependen de nadie: se pueden mover solos. */
   isolated: number;
+  /** `null` en un grafo v1, que no las calculaba. */
+  migrations: number | null;
+  hidden: number | null;
+  unresolvedHidden: number | null;
 }
 
 export function graphTotals(graph: CodeGraph): GraphTotals {
@@ -121,6 +157,11 @@ export function graphTotals(graph: CodeGraph): GraphTotals {
     deferred: graph.edges.reduce((sum, edge) => sum + edge.deferred, 0),
     relations: graph.edges.reduce((sum, edge) => sum + edge.relations, 0),
     isolated: graph.units.filter((unit) => !connected.has(unit.name)).length,
+    migrations: hasRoles(graph) ? graph.edges.reduce((sum, edge) => sum + (edge.migrations ?? 0), 0) : null,
+    hidden: hasRoles(graph) ? graph.edges.reduce((sum, edge) => sum + countTotal(edge.hidden), 0) : null,
+    unresolvedHidden: hasRoles(graph)
+      ? graph.units.reduce((sum, unit) => sum + countTotal(unit.unresolvedHidden), 0)
+      : null,
   };
 }
 

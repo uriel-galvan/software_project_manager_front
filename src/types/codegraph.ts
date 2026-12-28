@@ -1,5 +1,13 @@
 /** Dependencias entre los módulos del código de un servicio (`apis/knowledge/services/code_graph.py` del hub). */
 
+/** Papel de un módulo (grafo v2): negocio, infraestructura del proyecto o herramientas de apoyo. */
+export type CodeRole = 'domain' | 'infra' | 'tooling';
+
+/** De dónde sale una dependencia que no es un import ni una FK: algo que el código nombra con texto literal. */
+export type HiddenKind = 'get_model' | 'user_model' | 'celery' | 'importlib' | 'raw_sql';
+
+export const HIDDEN_KINDS: readonly HiddenKind[] = ['get_model', 'user_model', 'celery', 'importlib', 'raw_sql'];
+
 export interface CodeUnit {
   /** Paquete Python: `apis.vales`. */
   name: string;
@@ -12,8 +20,15 @@ export interface CodeUnit {
   models: number;
   /** FK a modelos de fuera del repo (`settings.AUTH_USER_MODEL`) → cuántas. */
   external: Record<string, number>;
-  /** Relaciones cuyo destino el análisis no resolvió (p. ej. `get_user_model()`). */
+  /** Relaciones cuyo destino el análisis no resolvió (armadas al ejecutar). */
   unresolvedRelations: number;
+  /** `null` = la corrida es de un docpipe que aún no calculaba papeles (grafo v1). */
+  role: CodeRole | null;
+  /** La regla que decidió el papel (`settings`, `name:docs`…). */
+  roleReason: string | null;
+  /** Usos por texto que no se pudieron resolver, por fuente; `null` = grafo v1. */
+  unresolvedHidden: Partial<Record<HiddenKind, number>> | null;
+  unresolvedSamples: string[];
 }
 
 export interface CodeEdge {
@@ -23,8 +38,14 @@ export interface CodeEdge {
   /** De esos imports, los escritos dentro de una función. */
   deferred: number;
   relations: number;
+  /** Dependencias entre migraciones; `null` = grafo v1. */
+  migrations: number | null;
+  /** Usos por texto literal, por fuente; `null` = grafo v1. */
+  hidden: Partial<Record<HiddenKind, number>> | null;
   samples: string[];
   relationSamples: string[];
+  migrationSamples: string[];
+  hiddenSamples: string[];
 }
 
 export interface CodeGraph {
@@ -39,6 +60,10 @@ export interface CodeGraph {
   edges: CodeEdge[];
   /** Grupos de módulos que dependen unos de otros en círculo. */
   cycles: string[][];
+  /** Los ciclos solo entre módulos de negocio; `null` = grafo v1, sin papeles. */
+  domainCycles: string[][] | null;
+  /** Versión del grafo que mandó docpipe; `null` si no hay grafo. */
+  version: number | null;
   /** Nombre de la unidad → los módulos documentados del hub que le corresponden (ausente = ninguno). */
   documentation: Record<string, CodeUnitDoc[]>;
 }
@@ -78,6 +103,11 @@ export interface CodeUnitWire {
   models: number;
   external: Record<string, number>;
   unresolved_relations: number;
+  /** Desde el grafo v2. */
+  role?: CodeRole | null;
+  role_reason?: string | null;
+  unresolved_hidden?: Partial<Record<HiddenKind, number>> | null;
+  unresolved_samples?: string[];
 }
 
 export interface CodeEdgeWire {
@@ -88,6 +118,11 @@ export interface CodeEdgeWire {
   relations: number;
   samples: string[];
   relation_samples: string[];
+  /** Desde el grafo v2. */
+  migrations?: number | null;
+  hidden?: Partial<Record<HiddenKind, number>> | null;
+  migration_samples?: string[];
+  hidden_samples?: string[];
 }
 
 export interface CodeGraphWire {
@@ -99,6 +134,9 @@ export interface CodeGraphWire {
   units: CodeUnitWire[];
   edges: CodeEdgeWire[];
   cycles: string[][];
+  /** Un hub anterior al grafo v2 no los manda. */
+  domain_cycles?: string[][] | null;
+  version?: number | null;
   /** Un hub anterior a la documentación por unidad no lo manda. */
   documentation?: Record<string, CodeUnitDocWire[]>;
 }

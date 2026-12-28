@@ -589,3 +589,49 @@
   justify-self: start;
   font-size: 12px;
 }
+
+/* Grafo v2: migraciones, usos por texto y papel de cada módulo. */
+.cg-chip--migrations {
+  border-color: var(--cp-error-border);
+  background: var(--cp-error-surface);
+  color: var(--cp-text-primary);
+}
+
+.cg-chip--hidden {
+  border-color: var(--cp-primary-200);
+  background: var(--cp-primary-50);
+  color: var(--cp-text-primary);
+}
+
+.cg-chip--role-domain {
+  border-color: var(--cp-success-border);
+  background: var(--cp-success-surface);
+  color: var(--cp-text-primary);
+}
+
+.cg-chip--role-infra {
+  border-color: var(--cp-warning-border);
+  background: var(--cp-warning-surface);
+  color: var(--cp-text-primary);
+}
+
+.cg-chip--role-tooling {
+  border-color: var(--cp-border);
+  background: var(--cp-bg-tinted);
+  color: var(--cp-text-secondary);
+}
+
+.cg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-3);
+}
+
+.cg-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--cp-text-primary);
+}

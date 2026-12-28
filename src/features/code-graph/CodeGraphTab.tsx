@@ -12,7 +12,7 @@ import { TableSkeleton } from '@/components/common/Skeleton';
 import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
-import { cycleExample, graphTotals, matrixUnits, neighboursOf } from '@/utils/codeGraph';
+import { cycleExample, domainOnly, graphTotals, hasRoles, matrixUnits, neighboursOf } from '@/utils/codeGraph';
 import { layoutDiagram } from '@/utils/codeGraphLayout';
 import { CodeGraphGuide } from './CodeGraphGuide';
 import { CodeGraphSummary } from './CodeGraphSummary';
@@ -40,10 +40,14 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
   const selectedUnit = data?.units.find((unit) => unit.name === requested) ?? null;
   const isOnlyConnected = query.get('all') !== '1';
   const view = query.get('view') === 'matrix' ? 'matrix' : 'diagram';
-  const units = useMemo(() => (data ? matrixUnits(data, isOnlyConnected) : []), [data, isOnlyConnected]);
+  const canFilterDomain = data ? hasRoles(data) : false;
+  const isDomainOnly = canFilterDomain && query.get('domain') === '1';
+  // Lo que se dibuja: todo el grafo, o solo el negocio (sin infraestructura ni herramientas) y sus ciclos.
+  const shown = useMemo(() => (data && isDomainOnly ? domainOnly(data) : data), [data, isDomainOnly]);
+  const units = useMemo(() => (shown ? matrixUnits(shown, isOnlyConnected) : []), [shown, isOnlyConnected]);
   const layout = useMemo(
-    () => (data && view === 'diagram' ? layoutDiagram(units, data.edges, data.cycles) : null),
-    [data, units, view],
+    () => (shown && view === 'diagram' ? layoutDiagram(units, shown.edges, shown.cycles) : null),
+    [shown, units, view],
   );
   const totals = useMemo(() => (data ? graphTotals(data) : null), [data]);
   const example = useMemo(() => (data ? cycleExample(data) : null), [data]);
@@ -105,7 +109,13 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
       ) : (
         <p className="cg-muted">{t('CODEGRAPH.PICK_HINT')}</p>
       )}
-      <CodeGraphViewSwitch view={view} onChange={(next) => patch({ view: next === 'matrix' ? 'matrix' : undefined })} />
+      <CodeGraphViewSwitch
+        view={view}
+        onChange={(next) => patch({ view: next === 'matrix' ? 'matrix' : undefined })}
+        canFilterDomain={canFilterDomain}
+        isDomainOnly={isDomainOnly}
+        onToggleDomainOnly={(value) => patch({ domain: value ? '1' : undefined })}
+      />
       {layout ? (
         <DependencyDiagram
           layout={layout}
@@ -117,8 +127,8 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
       ) : (
         <DependencyMatrix
           units={units}
-          edges={data.edges}
-          cycles={data.cycles}
+          edges={(shown ?? data).edges}
+          cycles={(shown ?? data).cycles}
           selected={selectedUnit?.name ?? null}
           isOnlyConnected={isOnlyConnected}
           onSelectUnit={selectUnit}

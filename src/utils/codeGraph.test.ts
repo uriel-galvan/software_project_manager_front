@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { CodeEdgeWire, CodeGraphWire, CodeUnitWire } from '@/types/codegraph';
 import {
+  countTotal,
   cycleExample,
   cycleIndex,
+  domainOnly,
   edgeIndex,
   edgeKey,
+  edgeWeight,
   fromWire,
   graphTotals,
+  hasRoles,
   isCycleEdge,
   isDeferredOnly,
   matrixUnits,
@@ -83,7 +87,8 @@ describe('grafo de dependencias del código', () => {
   });
 
   it('suma los totales y cuenta los módulos sueltos', () => {
-    expect(graphTotals(graph)).toEqual({ units: 5, edges: 4, imports: 9, deferred: 1, relations: 2, isolated: 1 });
+    expect(graphTotals(graph)).toEqual({ units: 5, edges: 4, imports: 9, deferred: 1, relations: 2, isolated: 1,
+      migrations: null, hidden: null, unresolvedHidden: null });
   });
 
   it('la matriz puede ocultar los módulos sin aristas', () => {
@@ -104,5 +109,58 @@ describe('grafo de dependencias del código', () => {
 
   it('sin ciclos no hay ejemplo', () => {
     expect(cycleExample(fromWire({ ...WIRE, cycles: [] }))).toBeNull();
+  });
+});
+
+describe('grafo v2: papeles, migraciones y usos por texto', () => {
+  const role = (name: string, value: 'domain' | 'infra' | 'tooling'): CodeUnitWire => ({
+    ...unit(name), role: value, role_reason: value === 'infra' ? 'settings' : 'default',
+    unresolved_hidden: name === 'vales' ? { raw_sql: 2 } : {}, unresolved_samples: [],
+  });
+  const V2: CodeGraphWire = {
+    ...WIRE,
+    version: 2,
+    units: [role('vales', 'domain'), role('conteo', 'domain'), role('core', 'infra'), role('docs', 'tooling')],
+    edges: [
+      { ...edge('vales', 'conteo', 3), migrations: 1, hidden: { raw_sql: 2, celery: 1 } },
+      { ...edge('conteo', 'vales', 1, 1), migrations: 0, hidden: {} },
+      { ...edge('vales', 'core', 5), migrations: 0, hidden: {} },
+      { ...edge('core', 'vales', 1), migrations: 0, hidden: {} },
+      { ...edge('docs', 'vales', 1), migrations: 0, hidden: {} },
+    ],
+    cycles: [['conteo', 'core', 'vales']],
+    domain_cycles: [['conteo', 'vales']],
+  };
+
+  it('traduce lo nuevo y un grafo v1 queda en null, no en cero', () => {
+    const graph = fromWire(V2);
+    expect(graph.version).toBe(2);
+    expect(graph.units[2]).toMatchObject({ role: 'infra', roleReason: 'settings' });
+    expect(graph.edges[0]).toMatchObject({ migrations: 1, hidden: { raw_sql: 2, celery: 1 } });
+    const old = fromWire(WIRE);
+    expect(old.units[0]).toMatchObject({ role: null, unresolvedHidden: null, unresolvedSamples: [] });
+    expect(old.edges[0]).toMatchObject({ migrations: null, hidden: null, migrationSamples: [] });
+    expect(old.domainCycles).toBeNull();
+    expect(hasRoles(old)).toBe(false);
+  });
+
+  it('el peso suma imports, FK, migraciones y usos por texto', () => {
+    const graph = fromWire(V2);
+    expect(edgeWeight(graph.edges[0])).toBe(3 + 0 + 1 + 3);
+    expect(countTotal(null)).toBe(0);
+  });
+
+  it('solo negocio deja fuera infraestructura y herramientas, con sus ciclos de negocio', () => {
+    const graph = fromWire(V2);
+    expect(hasRoles(graph)).toBe(true);
+    const domain = domainOnly(graph);
+    expect(domain.units.map((u) => u.name)).toEqual(['vales', 'conteo']);
+    expect(domain.edges.map((e) => edgeKey(e.source, e.target))).toEqual([edgeKey('vales', 'conteo'), edgeKey('conteo', 'vales')]);
+    expect(domain.cycles).toEqual([['conteo', 'vales']]);
+  });
+
+  it('los totales nuevos solo salen si el grafo los calculaba', () => {
+    expect(graphTotals(fromWire(V2))).toMatchObject({ migrations: 1, hidden: 3, unresolvedHidden: 2 });
+    expect(graphTotals(fromWire(WIRE))).toMatchObject({ migrations: null, hidden: null, unresolvedHidden: null });
   });
 });

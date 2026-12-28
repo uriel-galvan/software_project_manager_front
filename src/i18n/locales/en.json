@@ -1241,7 +1241,11 @@
       "DEFERRED": "Imports inside functions",
       "RELATIONS": "Cross-module FKs",
       "CYCLES": "Cycles",
-      "ISOLATED": "Standalone modules"
+      "ISOLATED": "Standalone modules",
+      "MIGRATIONS": "Migration dependencies",
+      "HIDDEN": "Uses by name",
+      "UNRESOLVED_HIDDEN": "Unresolved uses by name",
+      "DOMAIN_CYCLES": "Business cycles"
     },
     "INCOMPLETE": "INSTALLED_APPS could not be read in full: some modules may be grouped by package.",
     "CYCLES_TITLE": "Cycles",
@@ -1256,7 +1260,8 @@
     "VIEW": {
       "LABEL": "View",
       "DIAGRAM": "Diagram",
-      "MATRIX": "Matrix"
+      "MATRIX": "Matrix",
+      "DOMAIN_ONLY": "Business only (no infrastructure or tooling)"
     },
     "DIAGRAM": {
       "TITLE": "Dependency diagram",
@@ -1294,7 +1299,11 @@
       "RELATIONS_one": "{{count}} FK",
       "RELATIONS_other": "{{count}} FKs",
       "IN_CYCLE": "In a cycle",
-      "WHERE": "Where"
+      "WHERE": "Where",
+      "MIGRATIONS_one": "{{count}} migration",
+      "MIGRATIONS_other": "{{count}} migrations",
+      "HIDDEN": "{{kind}} × {{count}}",
+      "HIDDEN_HELP": "Used through literal text, without an import: reading the imports does not show it."
     },
     "DOCS": {
       "TITLE": "Documentation of {{unit}}",
@@ -1318,7 +1327,26 @@
       "TEST_FILES": "Test files",
       "MODELS": "Models",
       "EXTERNAL": "FKs to external models",
-      "UNRESOLVED": "Unresolved FKs"
+      "UNRESOLVED": "Unresolved FKs",
+      "UNRESOLVED_HIDDEN": "Unresolved uses by name",
+      "UNRESOLVED_WHERE": "Where it could not be resolved"
+    },
+    "DOMAIN_CYCLES_TITLE": "Business cycles",
+    "DOMAIN_CYCLES_HELP": "The same cycles without infrastructure (settings, root urls, Celery) or tooling (docs, scripts): the coupling you actually have to cut to split the service.",
+    "NO_DOMAIN_CYCLES": "Without infrastructure and tooling no cycle is left: the ones above exist only because of them.",
+    "LIMITS_V2": "Static code analysis, no AI. Besides imports and FKs it counts migration dependencies and what is used through literal text (get_model, Celery by name, importlib, raw SQL, get_user_model). What is built at runtime is not guessed: it is counted as \"unresolved\". Tests do not count as a dependency.",
+    "ROLE": {
+      "domain": "Business",
+      "infra": "Infrastructure",
+      "tooling": "Tooling"
+    },
+    "ROLE_REASON": "Rule that decided it: {{reason}}",
+    "HIDDEN": {
+      "get_model": "get_model",
+      "user_model": "user",
+      "celery": "Celery",
+      "importlib": "importlib",
+      "raw_sql": "SQL"
     }
   },
   "CONTRACT": {

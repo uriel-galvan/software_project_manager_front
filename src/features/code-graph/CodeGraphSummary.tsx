@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { CodeGraph } from '@/types/codegraph';
 import type { GraphTotals } from '@/utils/codeGraph';
 import { exactNumber, formatDateTime } from '@/utils/format';
+import { CycleChips } from './CycleChips';
 
 interface CodeGraphSummaryProps {
   graph: CodeGraph;
@@ -12,12 +13,20 @@ interface CodeGraphSummaryProps {
 
 export function CodeGraphSummary({ graph, totals, onSelectUnit }: CodeGraphSummaryProps): React.ReactElement {
   const { t } = useTranslation();
+  const optional: ReadonlyArray<[string, number | null]> = [
+    ['CODEGRAPH.STAT.MIGRATIONS', totals.migrations],
+    ['CODEGRAPH.STAT.HIDDEN', totals.hidden],
+    ['CODEGRAPH.STAT.UNRESOLVED_HIDDEN', totals.unresolvedHidden],
+    ['CODEGRAPH.STAT.DOMAIN_CYCLES', graph.domainCycles ? graph.domainCycles.length : null],
+  ];
+  // Un grafo v1 no calculaba migraciones, usos por texto ni papeles: esas cifras no salen (no son cero).
   const stats: ReadonlyArray<[string, number]> = [
     ['CODEGRAPH.STAT.UNITS', totals.units],
     ['CODEGRAPH.STAT.EDGES', totals.edges],
     ['CODEGRAPH.STAT.IMPORTS', totals.imports],
     ['CODEGRAPH.STAT.DEFERRED', totals.deferred],
     ['CODEGRAPH.STAT.RELATIONS', totals.relations],
+    ...optional.filter((stat): stat is [string, number] => stat[1] !== null),
     ['CODEGRAPH.STAT.CYCLES', graph.cycles.length],
     ['CODEGRAPH.STAT.ISOLATED', totals.isolated],
   ];
@@ -43,26 +52,23 @@ export function CodeGraphSummary({ graph, totals, onSelectUnit }: CodeGraphSumma
         <div>
           <h3 style={{ fontSize: 13, margin: '0 0 var(--cp-sp-2)' }}>{t('CODEGRAPH.CYCLES_TITLE')}</h3>
           <p className="cg-muted" style={{ marginBottom: 'var(--cp-sp-2)' }}>{t('CODEGRAPH.CYCLES_HELP')}</p>
-          <ul className="cg-cycles">
-            {graph.cycles.map((members, position) => (
-              <li key={members.join('|')} className="cg-chip cg-chip--cycle">
-                <span>{t('CODEGRAPH.CYCLE_N', { n: position + 1 })}</span>
-                {members.map((member, index) => (
-                  <span key={member}>
-                    {index > 0 ? <span className="cg-arrow"> ⇄ </span> : null}
-                    <button type="button" className="cg-link cp-code" onClick={() => onSelectUnit(member)}>
-                      {member}
-                    </button>
-                  </span>
-                ))}
-              </li>
-            ))}
-          </ul>
+          <CycleChips cycles={graph.cycles} onSelectUnit={onSelectUnit} testId="code-cycles" />
         </div>
       ) : (
         <p className="cg-muted">{t('CODEGRAPH.NO_CYCLES')}</p>
       )}
-      <p className="cg-muted">{t('CODEGRAPH.LIMITS')}</p>
+      {graph.domainCycles && graph.cycles.length > 0 ? (
+        <div>
+          <h3 style={{ fontSize: 13, margin: '0 0 var(--cp-sp-2)' }}>{t('CODEGRAPH.DOMAIN_CYCLES_TITLE')}</h3>
+          <p className="cg-muted" style={{ marginBottom: 'var(--cp-sp-2)' }}>{t('CODEGRAPH.DOMAIN_CYCLES_HELP')}</p>
+          {graph.domainCycles.length > 0 ? (
+            <CycleChips cycles={graph.domainCycles} onSelectUnit={onSelectUnit} testId="code-domain-cycles" />
+          ) : (
+            <p className="cg-muted">{t('CODEGRAPH.NO_DOMAIN_CYCLES')}</p>
+          )}
+        </div>
+      ) : null}
+      <p className="cg-muted">{t(graph.domainCycles ? 'CODEGRAPH.LIMITS_V2' : 'CODEGRAPH.LIMITS')}</p>
     </section>
   );
 }
