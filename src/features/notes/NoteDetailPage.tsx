@@ -1,6 +1,7 @@
 /** SMART — una nota completa: su cuerpo en markdown y de dónde sale. */
 import { useTranslation } from 'react-i18next';
 import { fetchNote } from '@/api/notes.api';
+import { fetchServiceRoutine } from '@/api/routine.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useServiceName } from '@/features/shell/HubContext';
@@ -8,6 +9,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import { formatDateTime } from '@/utils/format';
 import type { Environment } from '@/types/api';
+import { ContractChecksSection } from './contract/ContractChecksSection';
 import { MarkdownView } from './MarkdownView';
 import './notes.css';
 
@@ -20,6 +22,13 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
   const { t } = useTranslation();
   const serviceName = useServiceName();
   const request = useAsync((signal) => fetchNote(noteSlug, signal), [noteSlug]);
+  const contractRows = request.data?.contract_checks ?? [];
+  // La rutina solo importa si la nota tiene endpoints que comprobar; si no, ni se pide.
+  const routineService = contractRows.length > 0 ? request.data?.service ?? null : null;
+  const routine = useAsync(
+    (signal) => (routineService ? fetchServiceRoutine(routineService, signal) : Promise.resolve(null)),
+    [routineService],
+  );
 
   if (request.error) return <ErrorState error={request.error} onRetry={request.reload} />;
   if (!request.data) return <TableSkeleton rows={4} columns="1fr 1fr" />;
@@ -52,6 +61,8 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
       <article className="cp-card note-article">
         <MarkdownView source={note.body} links={note.links} noteHref={noteHref} />
       </article>
+
+      {contractRows.length > 0 ? <ContractChecksSection rows={contractRows} routine={routine.data} /> : null}
 
       {note.source_files.length > 0 ? (
         <section className="cp-card note-side">

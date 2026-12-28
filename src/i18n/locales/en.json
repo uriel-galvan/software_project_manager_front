@@ -1321,6 +1321,113 @@
       "UNRESOLVED": "Unresolved FKs"
     }
   },
+  "CONTRACT": {
+    "TITLE": "Contract against the live service",
+    "INTRO": "Every night the documented contract (route, method, parameters, headers, body and response) is compared with what the service answers, without changing data.",
+    "CHECKED_AT": "Checked on {{date}} against {{url}}",
+    "RETIRED": "Retired endpoint",
+    "COLUMN": {
+      "ASPECT": "Aspect",
+      "RESULT": "Result",
+      "VERDICT": "Status"
+    },
+    "STATUS": {
+      "ok": "Up to date",
+      "differs": "Differs from the documentation",
+      "error": "Check failed",
+      "unverifiable": "Could not be checked",
+      "never": "Not checked yet"
+    },
+    "VERDICT": {
+      "ok": "Matches",
+      "differs": "Differs",
+      "error": "Error",
+      "unverifiable": "Unchecked"
+    },
+    "ASPECT": {
+      "route": "Route",
+      "method": "Method",
+      "path": "URL parameter",
+      "query": "Query parameter",
+      "auth": "Authentication",
+      "header": "Header",
+      "body": "Body",
+      "response": "Response"
+    },
+    "CODE": {
+      "route_found": "The route exists (answered {{observed}}).",
+      "route_missing": "The documented route no longer exists: the service answers 404.",
+      "route_sentinel_rejected": "The route rejected a test identifier; it could not be checked.",
+      "route_redirect": "The route redirects ({{observed}}); the redirect was not followed.",
+      "route_unreachable": "The service did not answer: {{observed}}",
+      "probe_skipped": "Route that exports, sends or triggers processes: only route, method and credential were checked.",
+      "path_type_enforced": "“{{name}}” is {{documented}}: a value of another type gives {{observed}}.",
+      "path_type_mismatch": "“{{name}}” is documented as {{documented}}, but the route only accepts {{observed}}.",
+      "auth_match": "Authentication as documented ({{observed}}).",
+      "auth_required_undocumented": "The service requires a credential, but it is documented as public.",
+      "auth_documented_not_required": "It is documented as requiring a credential, but the service answers without one.",
+      "auth_undocumented": "The documentation does not say whether a credential is required; the service: {{observed}}.",
+      "auth_unverifiable_unsafe": "Whether the write requires a credential cannot be confirmed without writing.",
+      "auth_scheme_match": "Authentication scheme: {{observed}}, as documented.",
+      "auth_scheme_mismatch": "Documented scheme {{documented}}, the service asks for {{observed}}.",
+      "header_not_probed": "Header “{{name}}” ({{documented}}): not checked by request.",
+      "method_allowed": "{{name}} allowed (the service accepts {{observed}}).",
+      "method_not_allowed": "{{name}} is no longer allowed; the service accepts {{observed}}.",
+      "method_unverifiable": "The service does not say which methods it accepts.",
+      "query_validated": "“{{name}}” ({{documented}}) exists: an invalid value gives {{observed}}.",
+      "query_not_validated": "“{{name}}” ({{documented}}) accepted an invalid value: it does not exist or does not validate its type.",
+      "query_server_error": "“{{name}}” with an invalid value breaks the service ({{observed}}).",
+      "query_unverifiable": "Free-text parameters that cannot be checked: {{name}}.",
+      "response_match": "The response has the documented fields ({{observed}}).",
+      "response_field_missing": "The response no longer has “{{name}}”.",
+      "response_field_undocumented": "The response has “{{name}}”, which is not documented.",
+      "response_undocumented": "The 200 response is not documented.",
+      "response_empty": "The response was empty; there are no fields to compare.",
+      "response_not_json": "The response is not JSON ({{observed}}).",
+      "response_status_undocumented": "Answered {{observed}}; documented: {{documented}}.",
+      "response_needs_record": "A real record is needed to read the detail; none was found.",
+      "response_server_error": "The service failed while reading ({{observed}}).",
+      "body_match": "The body matches: {{documented}} documented fields, {{observed}} in the service.",
+      "body_field_missing": "“{{name}}” is documented ({{documented}}), but the service no longer accepts it.",
+      "body_field_undocumented": "The service accepts “{{name}}” ({{observed}}) and it is not documented.",
+      "body_type_mismatch": "“{{name}}” is documented as {{documented}}; the service expects {{observed}}.",
+      "body_required_mismatch": "“{{name}}” is documented as {{documented}}; in the service it is {{observed}}.",
+      "body_no_credential": "Without a service account the body cannot be read.",
+      "body_needs_record": "A real record is needed to read the update body; none was found.",
+      "body_not_described": "The service does not describe its body (the view uses no serializer or permission is missing).",
+      "body_probe_rejected": "A deliberately invalid body was rejected ({{observed}}): the view validates.",
+      "body_probe_accepted": "The view accepted an invalid body ({{observed}})! It does not validate its input.",
+      "body_probe_blocked": "The test write was not sent: another view of the service accepted an invalid body.",
+      "body_probe_skipped": "The test write was not sent: no field can be made invalid.",
+      "body_probe_unexpected": "The test write answered {{observed}} instead of {{documented}}.",
+      "body_server_error": "The service failed with the invalid body ({{observed}}).",
+      "credential_rejected": "The service account has no permission here ({{observed}}).",
+      "path_type_rejected": "“{{name}}” ({{documented}}): a value of another type is rejected by the view ({{observed}}).",
+      "path_type_server_error": "“{{name}}” with a value of another type breaks the service ({{observed}}).",
+      "path_type_accepted": "“{{name}}” is documented as {{documented}}, but the service accepts any value ({{observed}}).",
+      "path_type_unverified": "The type of “{{name}}” ({{documented}}) could not be checked without a service account.",
+      "auth_unverifiable_status": "The service answered {{observed}} before saying whether a credential is required.",
+      "route_server_error": "The service failed while resolving the route ({{observed}})."
+    },
+    "ROUTINE": {
+      "TITLE": "Nightly routine",
+      "KIND": {
+        "check": "Code check",
+        "contract": "API contracts"
+      },
+      "STATUS": {
+        "ok": "done",
+        "failed": "failed",
+        "aborted": "cut short",
+        "missing": "did not run"
+      },
+      "DAY": "{{date}}: {{status}}",
+      "LAST_OK": "Last done: {{date}}",
+      "STALE": "More than {{hours}} h without running (last: {{date}})",
+      "NEVER": "Has not run yet",
+      "ONLY_MANUAL": "Not in the nightly routine yet; last manual run: {{date}} ({{status}})"
+    }
+  },
   "FRONTCALLS": {
     "TAB": "Calls",
     "LOADING": "Loading the code's calls…",

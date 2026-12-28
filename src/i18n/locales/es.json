@@ -1321,6 +1321,113 @@
       "UNRESOLVED": "FK sin resolver"
     }
   },
+  "CONTRACT": {
+    "TITLE": "Contrato contra el servicio vivo",
+    "INTRO": "Cada noche se compara lo documentado (ruta, método, parámetros, cabeceras, cuerpo y respuesta) con lo que el servicio responde, sin alterar datos.",
+    "CHECKED_AT": "Comprobado el {{date}} contra {{url}}",
+    "RETIRED": "Endpoint retirado",
+    "COLUMN": {
+      "ASPECT": "Aspecto",
+      "RESULT": "Resultado",
+      "VERDICT": "Estado"
+    },
+    "STATUS": {
+      "ok": "Al día",
+      "differs": "Difiere de lo documentado",
+      "error": "Error al comprobar",
+      "unverifiable": "Sin poder comprobar",
+      "never": "Aún no se comprueba"
+    },
+    "VERDICT": {
+      "ok": "Coincide",
+      "differs": "Difiere",
+      "error": "Error",
+      "unverifiable": "Sin comprobar"
+    },
+    "ASPECT": {
+      "route": "Ruta",
+      "method": "Método",
+      "path": "Parámetro de URL",
+      "query": "Parámetro de consulta",
+      "auth": "Autenticación",
+      "header": "Cabecera",
+      "body": "Cuerpo",
+      "response": "Respuesta"
+    },
+    "CODE": {
+      "route_found": "La ruta existe (respondió {{observed}}).",
+      "route_missing": "La ruta documentada ya no existe: el servicio responde 404.",
+      "route_sentinel_rejected": "La ruta no aceptó un identificador de prueba; no se pudo comprobar.",
+      "route_redirect": "La ruta redirige ({{observed}}); no se siguió la redirección.",
+      "route_unreachable": "El servicio no respondió: {{observed}}",
+      "probe_skipped": "Ruta que exporta, envía o dispara procesos: solo se comprobó ruta, método y credencial.",
+      "path_type_enforced": "«{{name}}» es {{documented}}: un valor de otro tipo da {{observed}}.",
+      "path_type_mismatch": "«{{name}}» está documentado como {{documented}}, pero la ruta solo acepta {{observed}}.",
+      "auth_match": "Autenticación como está documentada ({{observed}}).",
+      "auth_required_undocumented": "El servicio pide credencial, pero está documentado como público.",
+      "auth_documented_not_required": "Está documentado que pide credencial, pero el servicio responde sin ella.",
+      "auth_undocumented": "La documentación no dice si pide credencial; el servicio: {{observed}}.",
+      "auth_unverifiable_unsafe": "No se puede afirmar si la escritura pide credencial sin escribir.",
+      "auth_scheme_match": "Esquema de autenticación: {{observed}}, como está documentado.",
+      "auth_scheme_mismatch": "Esquema documentado {{documented}}, el servicio pide {{observed}}.",
+      "header_not_probed": "Cabecera «{{name}}» ({{documented}}): no se comprueba por solicitud.",
+      "method_allowed": "{{name}} permitido (el servicio admite {{observed}}).",
+      "method_not_allowed": "{{name}} ya no está permitido; el servicio admite {{observed}}.",
+      "method_unverifiable": "El servicio no dice qué métodos admite.",
+      "query_validated": "«{{name}}» ({{documented}}) existe: un valor inválido da {{observed}}.",
+      "query_not_validated": "«{{name}}» ({{documented}}) aceptó un valor inválido: no existe o no valida su tipo.",
+      "query_server_error": "«{{name}}» con un valor inválido rompe el servicio ({{observed}}).",
+      "query_unverifiable": "Parámetros de texto libre que no se pueden comprobar: {{name}}.",
+      "response_match": "La respuesta trae los campos documentados ({{observed}}).",
+      "response_field_missing": "La respuesta ya no trae «{{name}}».",
+      "response_field_undocumented": "La respuesta trae «{{name}}», que no está documentado.",
+      "response_undocumented": "La respuesta 200 no está documentada.",
+      "response_empty": "La respuesta llegó vacía; no hay campos que comparar.",
+      "response_not_json": "La respuesta no es JSON ({{observed}}).",
+      "response_status_undocumented": "Respondió {{observed}}; lo documentado es {{documented}}.",
+      "response_needs_record": "Hace falta un registro real para leer el detalle; no se encontró uno.",
+      "response_server_error": "El servicio falló al leer ({{observed}}).",
+      "body_match": "El cuerpo coincide: {{documented}} campos documentados, {{observed}} en el servicio.",
+      "body_field_missing": "«{{name}}» está documentado ({{documented}}), pero el servicio ya no lo acepta.",
+      "body_field_undocumented": "El servicio acepta «{{name}}» ({{observed}}) y no está documentado.",
+      "body_type_mismatch": "«{{name}}» está documentado como {{documented}}; el servicio espera {{observed}}.",
+      "body_required_mismatch": "«{{name}}» está documentado como {{documented}}; en el servicio es {{observed}}.",
+      "body_no_credential": "Sin cuenta de servicio no se puede leer el cuerpo.",
+      "body_needs_record": "Hace falta un registro real para leer el cuerpo de la edición; no se encontró uno.",
+      "body_not_described": "El servicio no describe su cuerpo (la vista no usa un serializer o falta permiso).",
+      "body_probe_rejected": "Un cuerpo inválido a propósito fue rechazado ({{observed}}): la vista valida.",
+      "body_probe_accepted": "¡La vista aceptó un cuerpo inválido ({{observed}})! No valida su entrada.",
+      "body_probe_blocked": "No se mandó la escritura de prueba: otra vista del servicio aceptó un cuerpo inválido.",
+      "body_probe_skipped": "No se mandó la escritura de prueba: no hay campos que se puedan invalidar.",
+      "body_probe_unexpected": "La escritura de prueba respondió {{observed}} en vez de {{documented}}.",
+      "body_server_error": "El servicio falló con el cuerpo inválido ({{observed}}).",
+      "credential_rejected": "La cuenta de servicio no tiene permiso aquí ({{observed}}).",
+      "path_type_rejected": "«{{name}}» ({{documented}}): un valor de otro tipo se rechaza en la vista ({{observed}}).",
+      "path_type_server_error": "«{{name}}» con un valor de otro tipo rompe el servicio ({{observed}}).",
+      "path_type_accepted": "«{{name}}» está documentado como {{documented}}, pero el servicio acepta cualquier valor ({{observed}}).",
+      "path_type_unverified": "No se pudo comprobar el tipo de «{{name}}» ({{documented}}) sin cuenta de servicio.",
+      "auth_unverifiable_status": "El servicio respondió {{observed}} antes de decir si pide credencial.",
+      "route_server_error": "El servicio falló al resolver la ruta ({{observed}})."
+    },
+    "ROUTINE": {
+      "TITLE": "Rutina nocturna",
+      "KIND": {
+        "check": "Comprobación del código",
+        "contract": "Contratos de API"
+      },
+      "STATUS": {
+        "ok": "hecha",
+        "failed": "fallida",
+        "aborted": "cortada",
+        "missing": "no corrió"
+      },
+      "DAY": "{{date}}: {{status}}",
+      "LAST_OK": "Última hecha: {{date}}",
+      "STALE": "Lleva más de {{hours}} h sin hacerse (última: {{date}})",
+      "NEVER": "Aún no ha corrido",
+      "ONLY_MANUAL": "Aún no corre de noche; última corrida manual: {{date}} ({{status}})"
+    }
+  },
   "FRONTCALLS": {
     "TAB": "Llamadas",
     "LOADING": "Cargando las llamadas del código…",

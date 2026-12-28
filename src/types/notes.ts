@@ -2,6 +2,7 @@
  * Contratos de las notas de la base de conocimiento (flujos, módulos, glosario, endpoints).
  * Espejan `apis/knowledge/services/note_reader.py` del hub.
  */
+import type { EndpointContractCheck } from './contract';
 
 export type NoteState = 'current' | 'unverified' | 'orphan' | 'obsolete';
 
@@ -49,6 +50,8 @@ export interface NoteDetail extends NoteSummary {
   view_exists_in_ast: boolean | null;
   endpoint_ids: number[];
   links: NoteLink[];
+  /** La última comprobación de contrato de cada endpoint de la nota (vacío si no tiene endpoints). */
+  contract_checks?: EndpointContractCheck[];
   body: string;
 }
 
