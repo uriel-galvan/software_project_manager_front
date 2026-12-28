@@ -1,8 +1,8 @@
 .search-query {
   flex: 1;
   min-width: 0;
-  height: 26px;
-  font-size: 14px;
+  height: var(--cp-control-h);
+  font-size: var(--cp-fs-body);
 }
 
 .search-filter,

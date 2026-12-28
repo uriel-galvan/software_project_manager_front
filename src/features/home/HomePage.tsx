@@ -1,55 +1,50 @@
-/** DUMB — punto de partida: enlaces a lo que se puede hacer en el hub. La pantalla completa llega con la fase de Inicio. */
+/** SMART — Inicio: buscar, elegir por dónde empezar, ver los servicios de un vistazo y, para HUB.ADMIN, lo que requiere atención. */
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components/common/Icon';
-import { routeToHash } from '@/hooks/useHashRoute';
-import type { Environment } from '@/types/api';
+import { ErrorState } from '@/components/common/ErrorState';
+import { useHub } from '@/features/shell/HubContext';
 import type { Route } from '@/types/ui';
+import { attentionItems, type AttentionItem } from '@/utils/attention';
+import { HomeAttention } from './HomeAttention';
+import { HomeSearch } from './HomeSearch';
+import { HomeServices } from './HomeServices';
+import { HomeStart } from './HomeStart';
+
+const GLANCE_ROWS = 5;
 
 interface HomePageProps {
-  env: Environment;
-  /** Muestra «Documentar» solo a quien puede entregar documentación. */
   canDocument: boolean;
-  onOpenSearch: () => void;
+  isAdmin: boolean;
+  navigate: (route: Route) => void;
+  onOpenEndpoint: (slug: string, endpointId: number) => void;
+  onOpenGuide: (slug: string, guideSlug: string) => void;
 }
 
-interface Shortcut {
-  target: Route;
-  icon: string;
-  title: string;
-  description: string;
-}
-
-export function HomePage({ env, canDocument, onOpenSearch }: HomePageProps): React.ReactElement {
+export function HomePage({ canDocument, isAdmin, navigate, onOpenEndpoint, onOpenGuide }: HomePageProps): React.ReactElement {
   const { t } = useTranslation();
-  const shortcuts: Shortcut[] = [
-    { target: { screen: 'services', env }, icon: 'api', title: 'NAV.SERVICES', description: 'UX.HOME_SERVICES_DESC' },
-    { target: { screen: 'technical', env }, icon: 'description', title: 'UX.TECHNICAL_NOTES', description: 'UX.HOME_NOTES_DESC' },
-    { target: { screen: 'globalGuides', env }, icon: 'menu_book', title: 'UX.MANUALS', description: 'UX.HOME_GUIDES_DESC' },
-    ...(canDocument ? [{ target: { screen: 'docs', env } as Route, icon: 'upload_file', title: 'UX.MANAGEMENT', description: 'UX.HOME_DOCUMENT_DESC' }] : []),
-  ];
+  const hub = useHub();
+  const env = hub.environment;
+  if (hub.error) return <ErrorState error={hub.error} onRetry={hub.reload} />;
+
+  const openService = (slug: string, search?: string): void => navigate({ screen: 'service', env, slug, search });
+  const endpointTotal = hub.rows.reduce((sum, row) => sum + row.endpointCount, 0);
+  // Los más usados primero: es el mismo orden por defecto del catálogo.
+  const glance = [...hub.rows].sort((a, b) => b.consumerCount - a.consumerCount || a.name.localeCompare(b.name)).slice(0, GLANCE_ROWS);
+  const items = attentionItems(hub.rows, hub.unresolved?.hosts ?? [], hub.services);
+
+  const act = (item: AttentionItem): void => {
+    if (item.kind === 'noReporting' && item.slugs[0]) hub.openHealthPanel(item.slugs[0]);
+    else if (item.kind === 'noTeam' && item.slugs[0]) openService(item.slugs[0], 'tab=admin');
+    else navigate({ screen: 'services', env });
+  };
+
   return (
-    <section className="hub-page">
-      <div className="hub-page-heading">
-        <h1>{t('UX.HOME')}</h1>
-        <p>{t('UX.HOME_INTRO')}</p>
+    <section className="hub-page hub-home" aria-label={t('UX.HOME')}>
+      <HomeSearch endpointTotal={endpointTotal} onOpenService={(slug) => openService(slug)} onOpenEndpoint={onOpenEndpoint} onOpenGuide={onOpenGuide} />
+      <HomeStart env={env} serviceCount={hub.rows.length} canDocument={canDocument} />
+      <div className={isAdmin ? 'hub-home-columns' : undefined}>
+        <HomeServices env={env} rows={glance} isLoading={hub.isLoading} onOpenHealth={hub.openHealthPanel} />
+        {isAdmin ? <HomeAttention items={items} env={env} onAct={act} /> : null}
       </div>
-      <button type="button" className="cp-btn hub-home-search" onClick={onOpenSearch}>
-        <Icon name="search" />
-        {t('UX.HOME_SEARCH')}
-      </button>
-      <ul className="hub-home-links" aria-label={t('UX.HOME_START')}>
-        {shortcuts.map((shortcut) => (
-          <li key={shortcut.title}>
-            <a className="hub-home-link" href={`#${routeToHash(shortcut.target)}`}>
-              <Icon name={shortcut.icon} size={22} />
-              <span>
-                <strong>{t(shortcut.title)}</strong>
-                <span>{t(shortcut.description)}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

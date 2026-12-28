@@ -118,6 +118,8 @@ function parsePath(hash: string): Route {
   const env = parts[0] && isEnvironment(parts[0]) ? parts[0] : DEFAULT_ENV;
 
   if (parts[1] === 'home') return { screen: 'home', env };
+  // Entrar sin ruta (o solo con el entorno) abre Inicio.
+  if (parts.length === 0 || (parts.length === 1 && parts[0] === env)) return { screen: 'home', env };
   if (parts[1] === 'templates') return { screen: 'globalTemplates', env };
 
   if (parts[1] === '_estados') return { screen: 'states', env };

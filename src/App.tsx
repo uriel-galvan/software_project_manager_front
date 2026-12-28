@@ -68,6 +68,7 @@ export default function App(): React.ReactElement {
         isLinkCopied={isLinkCopied}
         onCopyLink={copyLink}
         onOpenSearch={() => setIsSearchOpen(true)}
+        showSearch={route.screen !== 'home'}
         theme={theme}
         onToggleTheme={toggleTheme}
         onGoHome={() => navigate({ screen: 'home', env: route.env })}
@@ -86,7 +87,6 @@ export default function App(): React.ReactElement {
           isSearchOpen={isSearchOpen}
           onCloseHealth={() => setHealthFor(null)}
           onCloseSearch={() => setIsSearchOpen(false)}
-          onOpenSearch={() => setIsSearchOpen(true)}
           navigate={navigate}
           isMenuOpen={isMenuOpen}
           onCloseMenu={() => setIsMenuOpen(false)}

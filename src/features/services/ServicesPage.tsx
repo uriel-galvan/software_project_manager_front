@@ -74,12 +74,8 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
       <div className="hub-catalog-heading">
         <div>
           <h1>{t('SERVICES.TITLE')}</h1>
-          <div style={{ fontSize: 12, color: 'var(--cp-text-secondary)', marginTop: 3 }}>
-            {t('SERVICES.SUMMARY', {
-              instrumented: hub.rows.length,
-              uninstrumented: hosts.length,
-              env: hub.environment,
-            })}
+          <div style={{ fontSize: 'var(--cp-fs-body)', color: 'var(--cp-text-secondary)', marginTop: 3 }}>
+            {t('SERVICES.SUMMARY', { instrumented: hub.rows.length, env: hub.environment })}
           </div>
         </div>
         <div className="hub-catalog-actions">
@@ -104,9 +100,8 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
             flexWrap: 'wrap',
             gap: 'var(--cp-sp-2)',
             marginBottom: 'var(--cp-sp-4)',
-            fontSize: 12,
-            color: 'var(--cp-text-secondary)',
           }}
+          className="hub-registered-only"
         >
           <span>{t('SERVICES.REGISTERED_ONLY', { env: hub.environment })}</span>
           {registeredOnly.map((service) => (
@@ -119,6 +114,7 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
               {service.reg_slug}
             </button>
           ))}
+          <span className="hub-registered-hint">{t('SERVICES.REGISTERED_HINT')}</span>
         </div>
       ) : null}
 

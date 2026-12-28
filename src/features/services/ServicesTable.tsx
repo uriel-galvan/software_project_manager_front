@@ -100,7 +100,7 @@ export function ServicesTable(props: ServicesTableProps): React.ReactElement {
                   <span className="hub-table-meta cp-code">{row.slug}</span>
                 )}
               </td>
-              <td>{row.team || '—'}</td>
+              <td className={row.team ? undefined : 'hub-muted'}>{row.team || t('UX.TEAM_UNASSIGNED')}</td>
               <td className="cp-num">{row.endpointCount}</td>
               <td className="cp-num">{row.consumerCount}</td>
               <td className="cp-num">{row.dependencyCount}</td>

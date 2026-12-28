@@ -144,7 +144,9 @@ describe('las rutas existentes siguen igual', () => {
     expect(parseHash('#/prod/_documentacion').screen).toBe('docs');
     expect(parseHash('#/prod/_accesos')).toEqual({ screen: 'access', env: 'prod' });
     expect(routeToHash({ screen: 'access', env: 'dev' })).toBe('/dev/_accesos');
-    expect(parseHash('').screen).toBe('services');
+    expect(parseHash('')).toEqual({ screen: 'home', env: 'prod' });
+    expect(parseHash('#/dev')).toEqual({ screen: 'home', env: 'dev' });
+    expect(parseHash('#/dev/lo-que-no-existe')).toEqual({ screen: 'services', env: 'dev' });
     expect(parseHash('#/staging/services')).toEqual({ screen: 'services', env: 'staging' });
   });
 });

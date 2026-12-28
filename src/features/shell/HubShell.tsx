@@ -45,7 +45,6 @@ interface HubShellProps {
   isSearchOpen: boolean;
   onCloseHealth: () => void;
   onCloseSearch: () => void;
-  onOpenSearch: () => void;
   navigate: (route: Route) => void;
 }
 
@@ -114,6 +113,10 @@ export function HubShell(props: HubShellProps): React.ReactElement {
           key={`search-${env}`}
           environment={env}
           onClose={props.onCloseSearch}
+          onOpenService={(slug) => {
+            props.onCloseSearch();
+            openService(slug);
+          }}
           onOpenEndpoint={(slug, endpointId) => {
             props.onCloseSearch();
             openEndpoint(slug, endpointId);
@@ -131,7 +134,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     // Entró con Keycloak pero el administrador aún no le da acceso (o se lo quitó): nada más tiene sentido.
     if (hub.me && isAwaitingAccess(hub.me)) return <PendingAccessPage me={hub.me} onLogout={logout} />;
     if (props.route.screen === 'access') return isHubAdmin(hub.me) ? <AccessPage /> : <DocsPage />;
-    if (props.route.screen === 'home') return <HomePage env={env} canDocument={canSeeDocumentar(hub.me)} onOpenSearch={props.onOpenSearch} />;
+    if (props.route.screen === 'home') return <HomePage canDocument={canSeeDocumentar(hub.me)} isAdmin={isHubAdmin(hub.me)} navigate={props.navigate} onOpenEndpoint={openEndpoint} onOpenGuide={openGuide} />;
     if (props.route.screen === 'technical') return <NotesListPage key={`notes-${env}`} env={env} />;
     if (props.route.screen === 'globalTemplates') return <GlobalTemplatesPage env={env} navigate={props.navigate} />;
     if (props.route.screen === 'states') return <StatesPage />;
