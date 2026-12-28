@@ -1,0 +1,48 @@
+/* Detalle de endpoint (rediseño F4). */
+.epd-header { padding: var(--cp-sp-5) var(--cp-sp-5) 0; background: var(--cp-bg-card); border-bottom: 1px solid var(--cp-border); }
+.epd-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cp-sp-4); }
+.epd-path { font-size: var(--cp-fs-title); font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.epd-summary { margin: var(--cp-sp-2) 0 0; font-size: 15px; color: var(--cp-text-secondary); max-width: 80ch; }
+.epd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cp-sp-2) var(--cp-sp-3); margin-top: var(--cp-sp-3); }
+.epd-stats { margin-left: auto; display: flex; border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); overflow: hidden; }
+.epd-stat { padding: 8px var(--cp-sp-5); border-right: 1px solid var(--cp-border); text-align: left; }
+.epd-stat:last-child { border-right: 0; }
+.epd-stat-label { font-size: var(--cp-fs-small); color: var(--cp-text-secondary); }
+.epd-stat-value { font-size: 22px; font-weight: 700; }
+.epd-stat-note { font-size: var(--cp-fs-small); color: var(--cp-text-muted); }
+.epd-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-top: var(--cp-sp-4); }
+.epd-tab { display: flex; align-items: center; gap: 7px; min-height: var(--cp-control-h); padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: inherit; font-weight: 500; color: var(--cp-text-secondary); cursor: pointer; }
+.epd-tab[aria-current='page'] { color: var(--cp-text-primary); border-bottom-color: var(--cp-primary-500); font-weight: 600; }
+
+.epd-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--cp-sp-5); align-items: start; padding: var(--cp-sp-5); }
+.epd-main { padding: var(--cp-sp-5) var(--cp-sp-6); display: flex; flex-direction: column; gap: var(--cp-sp-5); }
+.epd-main section + section, .epd-main section + details { padding-top: var(--cp-sp-5); border-top: 1px solid var(--cp-border-subtle); }
+.epd-main h2, .epd-source h2 { margin: 0 0 var(--cp-sp-3); font-size: 18px; }
+.epd-main .epd-text { font-size: var(--cp-fs-body); color: var(--cp-text-primary); max-width: 72ch; line-height: 1.6; }
+.epd-where { display: flex; flex-direction: column; gap: 4px; margin: var(--cp-sp-4) 0; padding: var(--cp-sp-3) var(--cp-sp-4); background: var(--cp-bg-inset); border: 1px solid var(--cp-border); border-radius: var(--cp-r); }
+.epd-requirements { display: flex; flex-direction: column; gap: var(--cp-sp-3); margin: 0; }
+.epd-requirements > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: var(--cp-sp-4); }
+.epd-requirements dt { color: var(--cp-text-secondary); }
+.epd-requirements dd { margin: 0; overflow-wrap: anywhere; }
+.epd-requirements ul { margin: 0; padding-left: 18px; }
+.epd-source { padding: var(--cp-sp-4) var(--cp-sp-5); }
+.epd-facts { display: flex; flex-direction: column; gap: var(--cp-sp-2); margin: 0; }
+.epd-facts > div { display: flex; justify-content: space-between; gap: var(--cp-sp-3); align-items: baseline; }
+.epd-facts dt { color: var(--cp-text-secondary); }
+.epd-facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.epd-details { margin-top: var(--cp-sp-3); }
+.epd-details > summary { min-height: var(--cp-target-min); display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.epd-details > summary::before { content: '\25B8'; display: inline-block; width: 18px; color: var(--cp-text-secondary); }
+.epd-details[open] > summary::before { content: '\25BE'; }
+.epd-details[open] > summary { margin-bottom: var(--cp-sp-2); }
+.epd-json { margin: 0; padding: var(--cp-sp-3); background: var(--cp-bg-inset); border-radius: var(--cp-r-sm); overflow-x: auto; font-size: var(--cp-fs-small); }
+
+@media (max-width: 1099px) {
+  .epd-layout { grid-template-columns: minmax(0, 1fr); }
+  .epd-stats { margin-left: 0; }
+}
+@media (max-width: 767px) {
+  .epd-header { padding-left: var(--cp-sp-4); padding-right: var(--cp-sp-4); }
+  .epd-layout { padding: var(--cp-sp-4); }
+  .epd-requirements > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
