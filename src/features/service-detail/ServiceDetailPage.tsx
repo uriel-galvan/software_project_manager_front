@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { fetchService, fetchServiceEndpoints } from '@/api/registry.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { CodeGraphTab } from '@/features/code-graph/CodeGraphTab';
+import { FrontCallsTab } from '@/features/front-calls/FrontCallsTab';
+import { FrontConsumersPanel } from '@/features/front-calls/FrontConsumersPanel';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { ServiceGuides } from '@/features/guides/ServiceGuides';
 import { HealthBanner } from '@/features/health/HealthBanner';
@@ -63,12 +65,13 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
   const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(new Set());
   const isGrouped = query.get('view') !== 'list';
   const requestedTab = query.get('tab');
-  const selectedTab: ServiceTab = requestedTab === 'dependencies' || requestedTab === 'code' || requestedTab === 'admin' || (requestedTab === 'notes' && !props.technicalOnly) ? requestedTab : 'endpoints';
+  const selectedTab: ServiceTab = requestedTab === 'dependencies' || requestedTab === 'calls' || requestedTab === 'code' || requestedTab === 'admin' || (requestedTab === 'notes' && !props.technicalOnly) ? requestedTab : 'endpoints';
   const canManage = canManageService(hub.me, props.slug);
-  const tab = props.showGuides ? 'guides' : selectedTab === 'admin' && !canManage ? 'endpoints' : selectedTab;
+  const requested: ServiceTab = props.showGuides ? 'guides' : selectedTab === 'admin' && !canManage ? 'endpoints' : selectedTab;
   const onTabChange = (next: ServiceTab): void => {
     if (!props.technicalOnly || next === 'guides' || props.showGuides) props.onChangeGuidesTab(next === 'guides', next);
-    else patch({ tab: next === 'endpoints' ? undefined : next });
+    // En un frontend la pestaña por omisión es «Llamadas»: volver a «Endpoints» tiene que quedar explícito.
+    else patch({ tab: next === 'endpoints' && !bundle.data?.service.is_frontend ? undefined : next });
   };
   const filters: EndpointFilters = {
     ...EMPTY_FILTERS, query: query.get('q') || '', tag: query.get('tag') || '',
@@ -116,6 +119,10 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
 
   const service = bundle.data.service;
   const displayName = service.reg_name || service.reg_slug;
+  // Un frontend no tiene endpoints propios: abre en «Llamadas»; un backend no tiene esa pestaña.
+  const tab: ServiceTab = service.is_frontend
+    ? (requested === 'endpoints' && !requestedTab ? 'calls' : requested)
+    : (requested === 'calls' ? 'endpoints' : requested);
   const hasFilters =
     filters.methods.length > 0 ||
     Boolean(filters.query) ||
@@ -217,6 +224,8 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             )}
           />
         </div>
+      ) : tab === 'calls' ? (
+        <FrontCallsTab slug={props.slug} onOpenEndpoint={props.onOpenEndpoint} onOpenService={props.onOpenService} />
       ) : tab === 'code' ? (
         <CodeGraphTab slug={props.slug} />
       ) : tab === 'guides' ? (
@@ -237,13 +246,20 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
           }}
         />
       ) : (
-        <ServiceDependencies
-          slug={props.slug}
-          incoming={neighbours.incoming}
-          outgoing={neighbours.outgoing}
-          serviceName={serviceName}
-          onOpenService={props.onOpenService}
-        />
+        <>
+          <ServiceDependencies
+            slug={props.slug}
+            incoming={neighbours.incoming}
+            outgoing={neighbours.outgoing}
+            serviceName={serviceName}
+            onOpenService={props.onOpenService}
+          />
+          {service.is_frontend ? null : (
+            <div style={{ padding: '0 var(--cp-sp-5)' }}>
+              <FrontConsumersPanel slug={props.slug} onOpenEndpoint={props.onOpenEndpoint} onOpenService={props.onOpenService} />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

@@ -70,6 +70,8 @@ export interface ServiceDetail extends ServiceSummary {
   hosts: HostAlias[];
   /** El sistema al que pertenece (backend + frontend juntos), o `null` si va suelto. */
   system: ServiceSystemRef | null;
+  /** Registrado como frontend: sin endpoints propios; su código dice qué llama (pestaña «Llamadas»). */
+  is_frontend: boolean;
 }
 
 /* ── administración ───────────────────────────────────────── */
