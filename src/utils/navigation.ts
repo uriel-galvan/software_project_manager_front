@@ -35,18 +35,6 @@ export function isNavigationLinkActive(route: Route, target: Route): boolean {
 }
 
 /**
- * Búsqueda de la ficha de un servicio al cambiar de pestaña. `q` y `type` son filtros de la
- * pestaña que se deja (endpoints o notas): se descartan para no filtrar la nueva por accidente.
- */
-export function serviceTabSearch(current: string | undefined, tab: string): string {
-  const params = new URLSearchParams(current);
-  params.delete('q');
-  params.delete('type');
-  params.set('tab', tab);
-  return params.toString();
-}
-
-/**
  * «Documentar» solo se ofrece a quien puede entregar documentación: administración del hub o
  * permiso `SERVICE.DOCUMENT` en algún servicio. Solo decide si el enlace aparece; el backend sigue
  * siendo quien autoriza cada entrega.

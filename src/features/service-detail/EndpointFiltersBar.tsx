@@ -1,134 +1,107 @@
+/** DUMB — filtros del catálogo de endpoints: texto, grupo, orden, verbo y tres casillas. */
 import { useTranslation } from 'react-i18next';
+import { Icon } from '@/components/common/Icon';
 import { methodTokens } from '@/utils/tokens';
 import type { HttpMethod } from '@/types/api';
-import type { EndpointFilters } from '@/types/ui';
+import type { EndpointFilters, EndpointSortKey } from '@/types/ui';
 
 const METHODS: readonly HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
+const SORT_OPTIONS: readonly { key: EndpointSortKey; labelKey: string }[] = [
+  { key: 'consumers', labelKey: 'UX.EP_SORT_CONSUMERS' },
+  { key: 'calls', labelKey: 'UX.EP_SORT_CALLS' },
+  { key: 'outgoing', labelKey: 'UX.EP_SORT_OUTGOING' },
+  { key: 'path', labelKey: 'UX.EP_SORT_PATH' },
+];
+
+const TOGGLES: readonly { key: 'onlyUndocumented' | 'onlyDeprecated' | 'includeRetired'; labelKey: string }[] = [
+  { key: 'onlyUndocumented', labelKey: 'UX.SUMMARY_MISSING' },
+  { key: 'onlyDeprecated', labelKey: 'ENDPOINTS.ONLY_DEPRECATED' },
+  { key: 'includeRetired', labelKey: 'ENDPOINTS.INCLUDE_RETIRED' },
+];
+
 interface EndpointFiltersBarProps {
   filters: EndpointFilters;
-  /** Cuántos endpoints del catálogo usan cada verbo, sin aplicar filtros. */
   methodCounts: Record<string, number>;
   tags: string[];
+  sortKey: EndpointSortKey;
+  onSortChange: (key: EndpointSortKey) => void;
   onChange: (filters: EndpointFilters) => void;
 }
 
-export function EndpointFiltersBar({
-  filters,
-  methodCounts,
-  tags,
-  onChange,
-}: EndpointFiltersBarProps): React.ReactElement {
+export function EndpointFiltersBar(props: EndpointFiltersBarProps): React.ReactElement {
   const { t } = useTranslation();
+  const { filters, onChange } = props;
+  const allCount = Object.values(props.methodCounts).reduce((sum, count) => sum + count, 0);
 
   const toggleMethod = (method: HttpMethod): void => {
     const isOn = filters.methods.includes(method);
-    onChange({
-      ...filters,
-      methods: isOn
-        ? filters.methods.filter((item) => item !== method)
-        : [...filters.methods, method],
-    });
+    onChange({ ...filters, methods: isOn ? filters.methods.filter((item) => item !== method) : [...filters.methods, method] });
   };
 
-  const toggles: { key: keyof EndpointFilters; labelKey: string }[] = [
-    { key: 'onlyDeprecated', labelKey: 'ENDPOINTS.ONLY_DEPRECATED' },
-    { key: 'onlyUndocumented', labelKey: 'UX.SUMMARY_MISSING' },
-    { key: 'includeRetired', labelKey: 'ENDPOINTS.INCLUDE_RETIRED' },
-  ];
-
   return (
-    <div
-      className="cp-card hub-endpoint-filters"
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 'var(--cp-sp-3)',
-        padding: '10px var(--cp-sp-4)',
-      }}
-    >
-      <div style={{ display: 'flex', gap: 'var(--cp-sp-2)' }}>
-        {METHODS.map((method) => {
-          const isOn = filters.methods.includes(method);
-          const { fg, bg } = methodTokens(method);
-          return (
-            <button
-              key={method}
-              type="button"
-              className="cp-chip cp-code"
-              aria-pressed={isOn}
-              onClick={() => toggleMethod(method)}
-              style={{
-                fontWeight: 600,
-                background: isOn ? bg : 'transparent',
-                color: isOn ? fg : 'var(--cp-text-secondary)',
-                borderColor: isOn ? fg : 'var(--cp-border)',
-              }}
-            >
-              <span>{method}</span>
-              <span style={{ fontWeight: 400, opacity: 0.75 }}>
-                {methodCounts[method] ?? 0}
-              </span>
-            </button>
-          );
-        })}
+    <div className="cp-card svc-filters">
+      <div className="svc-filters-row">
+        <label className="svc-filters-search">
+          <span className="svc-visually-hidden">{t('UX.EP_SEARCH_PLACEHOLDER')}</span>
+          <Icon name="search" size={18} color="var(--cp-text-muted)" />
+          <input
+            className="cp-input"
+            type="search"
+            value={filters.query}
+            placeholder={t('UX.EP_SEARCH_PLACEHOLDER')}
+            onChange={(event) => onChange({ ...filters, query: event.target.value })}
+          />
+        </label>
+        <label className="hub-catalog-select">
+          {t('UX.EP_GROUP')}
+          <select className="cp-select" value={filters.tag} onChange={(event) => onChange({ ...filters, tag: event.target.value })}>
+            <option value="">{t('UX.EP_GROUP_ALL')}</option>
+            {props.tags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+          </select>
+        </label>
+        <label className="hub-catalog-select">
+          {t('UX.EP_SORT')}
+          <select className="cp-select" value={props.sortKey} onChange={(event) => {
+            const next = SORT_OPTIONS.find((option) => option.key === event.target.value);
+            if (next) props.onSortChange(next.key);
+          }}>
+            {SORT_OPTIONS.map((option) => <option key={option.key} value={option.key}>{t(option.labelKey)}</option>)}
+          </select>
+        </label>
       </div>
 
-      <span style={{ width: 1, height: 22, background: 'var(--cp-border)' }} />
-
-      <input
-        className="cp-input cp-code"
-        style={{ width: 200 }}
-        value={filters.query}
-        placeholder={t('ENDPOINTS.FILTER_PLACEHOLDER')}
-        aria-label={t('ENDPOINTS.FILTER_PLACEHOLDER')}
-        onChange={(event) => onChange({ ...filters, query: event.target.value })}
-      />
-
-      <select
-        className="cp-select"
-        value={filters.tag}
-        aria-label={t('ENDPOINTS.ALL_TAGS')}
-        onChange={(event) => onChange({ ...filters, tag: event.target.value })}
-      >
-        <option value="">{t('ENDPOINTS.ALL_TAGS')}</option>
-        {tags.map((tag) => (
-          <option key={tag} value={tag}>
-            {tag}
-          </option>
-        ))}
-      </select>
-
-      <div style={{ display: 'flex', gap: 'var(--cp-sp-2)', marginLeft: 'auto' }}>
-        {toggles.map((toggle) => {
-          const isOn = Boolean(filters[toggle.key]);
-          return (
-            <button
-              key={toggle.key}
-              type="button"
-              className="cp-chip"
-              aria-pressed={isOn}
-              onClick={() => onChange({ ...filters, [toggle.key]: !isOn })}
-              style={{
-                fontWeight: 600,
-                background: isOn ? 'var(--cp-primary-50)' : 'transparent',
-                color: isOn ? 'var(--cp-primary-500)' : 'var(--cp-text-secondary)',
-                borderColor: isOn ? 'var(--cp-primary-500)' : 'var(--cp-border)',
-              }}
-            >
-              <span
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 2,
-                  background: isOn ? 'var(--cp-primary-500)' : 'var(--cp-border-strong)',
-                }}
-              />
+      <div className="svc-filters-row">
+        <div className="svc-filters-types" role="group" aria-label={t('UX.EP_TYPE')}>
+          <span className="hub-muted">{t('UX.EP_TYPE')}</span>
+          <button type="button" className="cp-chip" aria-pressed={filters.methods.length === 0} onClick={() => onChange({ ...filters, methods: [] })}>
+            {t('UX.EP_TYPE_ALL')} <span className="cp-code">{allCount}</span>
+          </button>
+          {METHODS.map((method) => {
+            const isOn = filters.methods.includes(method);
+            const { fg, bg } = methodTokens(method);
+            return (
+              <button
+                key={method}
+                type="button"
+                className="cp-chip cp-code"
+                aria-pressed={isOn}
+                onClick={() => toggleMethod(method)}
+                style={{ fontWeight: 600, background: isOn ? bg : 'transparent', color: isOn ? fg : 'var(--cp-text-secondary)', borderColor: isOn ? fg : 'var(--cp-border)' }}
+              >
+                {method} <span style={{ fontWeight: 400 }}>{props.methodCounts[method] ?? 0}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="svc-filters-checks">
+          {TOGGLES.map((toggle) => (
+            <label key={toggle.key}>
+              <input type="checkbox" checked={filters[toggle.key]} onChange={(event) => onChange({ ...filters, [toggle.key]: event.target.checked })} />
               {t(toggle.labelKey)}
-            </button>
-          );
-        })}
+            </label>
+          ))}
+        </div>
       </div>
     </div>
   );

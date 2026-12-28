@@ -206,7 +206,7 @@
   "SERVICE": {
     "TAB_ADMIN": "Administración",
     "TAB_ENDPOINTS": "Endpoints",
-    "TAB_DEPENDENCIES": "Dependencias del servicio",
+    "TAB_DEPENDENCIES": "Dependencias",
     "TEAM": "Equipo",
     "MANIFEST": "Último manifest",
     "REPO": "Repositorio",
@@ -231,9 +231,9 @@
   "ENDPOINTS": {
     "FILTER_PLACEHOLDER": "path o summary…",
     "ALL_TAGS": "Todos los tags",
-    "ONLY_DEPRECATED": "solo deprecados",
+    "ONLY_DEPRECATED": "Solo deprecados",
     "ONLY_UNDOCUMENTED": "solo sin documentar",
-    "INCLUDE_RETIRED": "incluir retirados",
+    "INCLUDE_RETIRED": "Incluir retirados",
     "COL_METHOD": "Método",
     "COL_PATH": "Path",
     "COL_SUMMARY": "Summary",

@@ -1,22 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Me } from '@/types/api';
-import { canSeeDocumentar, isNavigationLinkActive, navigationArea, serviceTabSearch } from './navigation';
+import { canSeeDocumentar, isNavigationLinkActive, navigationArea } from './navigation';
 
 const services = { screen: 'services', env: 'dev' } as const;
 const notes = { screen: 'technical', env: 'dev' } as const;
 const manuals = { screen: 'globalGuides', env: 'dev' } as const;
 const people = { screen: 'access', env: 'dev', search: 'tab=people' } as const;
 const mcp = { screen: 'access', env: 'dev', search: 'tab=connections' } as const;
-
-describe('pestañas de la ficha de servicio (B3)', () => {
-  it('fija la pestaña y descarta los filtros q y type de la anterior', () => {
-    expect(serviceTabSearch('tab=notes&type=modulo&q=ticket', 'endpoints')).toBe('tab=endpoints');
-    expect(serviceTabSearch(undefined, 'notes')).toBe('tab=notes');
-  });
-  it('conserva el resto de parámetros', () => {
-    expect(serviceTabSearch('sort=path&q=x', 'dependencies')).toBe('sort=path&tab=dependencies');
-  });
-});
 
 describe('Explorar APIs: Servicios y Notas técnicas (F1)', () => {
   it('una nota abierta desde la ficha deja activo Servicios; desde la lista, Notas técnicas', () => {

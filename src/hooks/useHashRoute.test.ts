@@ -24,13 +24,13 @@ describe('una sola página de notas (B2)', () => {
   it('/notes es la lista única de notas técnicas', () => {
     expect(parseHash('#/dev/notes')).toEqual({ screen: 'technical', env: 'dev' });
   });
-  it('/services/<slug>/notes abre la pestaña de notas de la ficha del servicio (B3)', () => {
-    expect(parseHash('#/prod/services/helpdesk/notes')).toEqual({ screen: 'service', env: 'prod', slug: 'helpdesk', search: 'tab=notes' });
-    expect(`#${routeToHash(parseHash('#/prod/services/helpdesk/notes'))}`).toBe('#/prod/services/helpdesk?tab=notes');
+  it('/services/<slug>/notes abre Documentación › Notas de la ficha del servicio', () => {
+    expect(parseHash('#/prod/services/helpdesk/notes')).toEqual({ screen: 'service', env: 'prod', slug: 'helpdesk', search: 'tab=docs&section=notes' });
+    expect(`#${routeToHash(parseHash('#/prod/services/helpdesk/notes'))}`).toBe('#/prod/services/helpdesk?tab=docs&section=notes');
   });
   it('los filtros del enlace se suman al alias y mandan sobre él', () => {
     expect(parseHash('#/dev/notes?q=ticket')).toEqual({ screen: 'technical', env: 'dev', search: 'q=ticket' });
-    expect(parseHash('#/dev/services/helpdesk/notes?q=ticket&type=modulo')).toMatchObject({ screen: 'service', search: 'tab=notes&q=ticket&type=modulo' });
+    expect(parseHash('#/dev/services/helpdesk/notes?q=ticket&type=modulo')).toMatchObject({ screen: 'service', search: 'tab=docs&section=notes&q=ticket&type=modulo' });
   });
   it('la nota abierta desde una ficha conserva su origen', () => {
     expect(parseHash('#/dev/notes/helpdesk/nota-0?from=helpdesk')).toMatchObject({ screen: 'note', noteSlug: 'helpdesk/nota-0', search: 'from=helpdesk' });

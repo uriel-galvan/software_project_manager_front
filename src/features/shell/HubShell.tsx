@@ -28,7 +28,7 @@ import { GlobalTemplatesPage } from '@/features/templates/GlobalTemplatesPage';
 import { notesListRoute } from '@/hooks/useHashRoute';
 import { isAwaitingAccess } from '@/utils/access';
 import { dataRoute, viewOf } from '@/utils/datamodel';
-import { canSeeDocumentar, serviceTabSearch } from '@/utils/navigation';
+import { canSeeDocumentar } from '@/utils/navigation';
 import { canCreateService, isHubAdmin } from '@/utils/permissions';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
 import { useHub, useServiceName } from './HubContext';
@@ -201,10 +201,11 @@ export function HubShell(props: HubShellProps): React.ReactElement {
           key={slug}
           slug={slug}
           showGuides={screen === 'guides'}
-          onChangeGuidesTab={(show, tab) => go({ screen: show ? 'guides' : 'service', slug, search: !show && tab ? serviceTabSearch(props.route.search, tab) : undefined })}
+          onNavigate={(search) => go({ screen: 'service', slug, search })}
           onOpenEndpoint={openEndpoint}
           onOpenService={openService}
           onOpenData={(target) => go(dataRoute(env, target))}
+          onOpenCoverage={() => go({ screen: 'docs', search: 'tab=coverage' })}
         />
       );
     }
@@ -244,9 +245,10 @@ export function HubShell(props: HubShellProps): React.ReactElement {
       const fromService = new URLSearchParams(props.route.search).get('from');
       if (fromService) {
         return [
+          { label: t('UX.EXPLORE') },
           { label: t('NAV.SERVICES'), onClick: () => go({ screen: 'services' }) },
           { label: serviceName(fromService), onClick: () => openService(fromService) },
-          { label: t('UX.TECHNICAL_NOTES'), onClick: () => go({ screen: 'service', slug: fromService, search: 'tab=notes' }) },
+          { label: t('UX.TECHNICAL_NOTES'), onClick: () => go({ screen: 'service', slug: fromService, search: 'tab=docs&section=notes' }) },
           { label: props.route.noteSlug ?? '', isCode: true },
         ];
       }
@@ -257,6 +259,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     }
 
     const list: Crumb[] = [
+      { label: t('UX.EXPLORE') },
       { label: t('NAV.SERVICES'), onClick: () => go({ screen: 'services' }) },
     ];
     if (!props.route.slug) return list;
@@ -271,6 +274,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
       if (screen === 'guideRevision') list.push({ label: t('GUIDES.REVISION', { number: revision }) });
     }
     if (screen === 'data' || screen === 'dataModule') {
+      list.push({ label: t('UX.SVC_TAB_ARCHITECTURE'), onClick: () => go({ screen: 'service', slug, search: 'tab=architecture' }) });
       list.push({ label: t('DATAMODEL.BREADCRUMB'), onClick: () => go(dataRoute(env, slug)) });
       if (props.route.moduleKey) list.push({ label: props.route.moduleKey, isCode: true });
     }

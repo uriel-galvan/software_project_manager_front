@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useEndpointTraffic } from '@/hooks/useEndpointTraffic';
 import { isDocumented } from '@/hooks/useEndpointMarks';
 import { groupEndpoints, type EndpointGroup } from '@/utils/endpointGroups';
+import { endpointStats } from './endpointStats';
 import type { EndpointSummary } from '@/types/api';
 import type { EndpointFilters, EndpointSortKey, SortDirection } from '@/types/ui';
 
@@ -76,16 +77,10 @@ export function useEndpointList(
     });
   }, [visible, sortKey, sortDirection, traffic.byEndpoint]);
 
-  const methodCounts = useMemo<Record<string, number>>(() => {
-    const counts: Record<string, number> = {};
-    for (const endpoint of allEndpoints) counts[endpoint.regd3_method] = (counts[endpoint.regd3_method] ?? 0) + 1;
-    return counts;
-  }, [allEndpoints]);
+  const { methodCounts, undocumentedCount, deprecatedCount } = useMemo(() => endpointStats(allEndpoints), [allEndpoints]);
 
   const tags = useMemo<string[]>(() => [...new Set(allEndpoints.flatMap((endpoint) => endpoint.regd3_tags))].sort(), [allEndpoints]);
   const groups = useMemo(() => groupEndpoints(sorted, filters.tag), [sorted, filters.tag]);
-  const undocumentedCount = useMemo(() => allEndpoints.filter((endpoint) => !isDocumented(endpoint)).length, [allEndpoints]);
-  const deprecatedCount = useMemo(() => allEndpoints.filter((endpoint) => endpoint.regd3_isdeprecated).length, [allEndpoints]);
 
   return { sorted, groups, traffic, showAllGroups, openGroups, methodCounts, tags, undocumentedCount, deprecatedCount };
 }

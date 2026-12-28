@@ -157,7 +157,7 @@ function parsePath(hash: string): Route {
       return { screen: 'dataModule', env, slug, moduleKey: safeDecode(parts[4]) };
     }
     // Las notas de un servicio viven en su ficha (pestaña Notas).
-    if (parts[3] === 'notes' && parts.length === 4) return { screen: 'service', env, slug, search: 'tab=notes' };
+    if (parts[3] === 'notes' && parts.length === 4) return { screen: 'service', env, slug, search: 'tab=docs&section=notes' };
     if (parts[3] === 'guides') {
       if (!parts[4]) return { screen: 'guides', env, slug };
       const guideSlug = safeDecode(parts[4]);

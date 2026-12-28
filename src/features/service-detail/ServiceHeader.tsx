@@ -1,261 +1,107 @@
+/** DUMB — cabecera de la ficha: identidad del servicio, su estado y las cinco pestañas. */
 import { useTranslation } from 'react-i18next';
 import { HealthDot } from '@/components/common/HealthDot';
+import { Icon } from '@/components/common/Icon';
 import { ServiceRef } from '@/components/common/ServiceRef';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { daysSince, formatDate } from '@/utils/format';
-import { cleanPlaceholder } from '@/utils/placeholder';
 import type { ServiceDetail } from '@/types/api';
 import type { HealthView } from '@/types/ui';
+import type { ServiceTab } from './serviceTabs';
+import './service-detail.css';
 
 /** Un manifest de más de dos semanas ya merece una mirada. */
 const STALE_MANIFEST_DAYS = 14;
 
-export type ServiceTab = 'endpoints' | 'calls' | 'dependencies' | 'code' | 'guides' | 'notes' | 'admin' | 'data';
-
 interface ServiceHeaderProps {
   service: ServiceDetail;
-  /** Entorno activo: los alias de red son por entorno, no globales. */
-  environment: string;
   health: HealthView;
   endpointCount: number;
   activeTab: ServiceTab;
+  /** Quien puede administrar el servicio ve «Ajustes del servicio». */
   canManage: boolean;
-  technicalOnly?: boolean;
   onTabChange: (tab: ServiceTab) => void;
-  /** Abre la pantalla del modelo de datos; sin él no se ofrece la entrada. */
-  onOpenData?: () => void;
   onOpenHealth: () => void;
+}
+
+interface TabDef {
+  tab: ServiceTab;
+  labelKey: string;
+  count?: number;
 }
 
 export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
   const { t } = useTranslation();
   const copy = useHealthCopy();
   const manifestAt = props.health.raw?.last_manifest_at ?? null;
-  const hosts = props.service.hosts.filter(
-    (host) => host.regd1_environment === props.environment,
-  );
   const isManifestStale = daysSince(manifestAt) > STALE_MANIFEST_DAYS;
 
-  const tabStyle = (tab: ServiceTab): React.CSSProperties => ({
-    padding: '8px 13px',
-    fontSize: 14,
-    fontWeight: 500,
-    border: 0,
-    background: 'transparent',
-    cursor: 'pointer',
-    color: props.activeTab === tab ? 'var(--cp-text-primary)' : 'var(--cp-text-secondary)',
-    borderBottom: `2px solid ${
-      props.activeTab === tab ? 'var(--cp-primary-500)' : 'transparent'
-    }`,
-  });
+  const tabs: TabDef[] = [
+    { tab: 'summary', labelKey: 'UX.SVC_TAB_SUMMARY' },
+    { tab: 'endpoints', labelKey: 'SERVICE.TAB_ENDPOINTS', count: props.endpointCount },
+    ...(props.service.is_frontend ? [{ tab: 'calls' as const, labelKey: 'FRONTCALLS.TAB' }] : []),
+    { tab: 'dependencies', labelKey: 'SERVICE.TAB_DEPENDENCIES' },
+    { tab: 'architecture', labelKey: 'UX.SVC_TAB_ARCHITECTURE' },
+    { tab: 'docs', labelKey: 'UX.SVC_TAB_DOCS' },
+  ];
 
   return (
-    <div
-      style={{
-        padding: '20px var(--cp-sp-5) 0',
-        background: 'var(--cp-bg-card)',
-        borderBottom: '1px solid var(--cp-border)',
-      }}
-    >
+    <header className="svc-header">
       <div className="hub-service-header-main">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--cp-sp-3)' }}>
-          <ServiceRef slug={props.service.reg_slug} size={30} iconOnly />
-          <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--cp-sp-3)' }}>
-              <h1 style={{ fontSize: 20 }}>
-                {props.service.reg_name || props.service.reg_slug}
-              </h1>
-              <span className="cp-code" style={{ fontSize: 12, color: 'var(--cp-text-secondary)' }}>
-                {props.service.reg_slug}
-              </span>
+        <div className="svc-identity">
+          <ServiceRef slug={props.service.reg_slug} size={44} iconOnly />
+          <div className="svc-identity-text">
+            <div className="svc-title-row">
+              <h1>{props.service.reg_name || props.service.reg_slug}</h1>
+              <span className="cp-code svc-slug">{props.service.reg_slug}</span>
             </div>
-            <div style={{ fontSize: 12, color: 'var(--cp-text-secondary)', marginTop: 2 }}>
-              {props.service.reg_description || '—'}
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 'var(--cp-sp-2)',
-                marginTop: 4,
-                flexWrap: 'wrap',
-              }}
-            >
-              <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
-                {t('SERVICE.HOSTS')}
+            <p className="svc-description">{props.service.reg_description || t('UX.SUMMARY_MISSING')}</p>
+            <div className="svc-status">
+              <button type="button" className="svc-status-health" onClick={props.onOpenHealth}>
+                <HealthDot
+                  status={props.health.status}
+                  label={copy.label(props.health.status)}
+                  tooltip={copy.tooltip(props.health, true)}
+                />
+              </button>
+              <span className={isManifestStale ? 'svc-status-stale' : undefined}>
+                {manifestAt
+                  ? t('UX.SVC_CATALOG_UPDATED', { date: formatDate(manifestAt) })
+                  : t('UX.SVC_CATALOG_NEVER')}
               </span>
-              {hosts.length === 0 ? (
-                <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-muted)' }}>—</span>
-              ) : (
-                hosts.map((host) => (
-                  <span key={host.regd1_index} className="cp-tag cp-code">
-                    {host.regd1_host}
-                  </span>
-                ))
-              )}
               {props.service.reg_repo_url ? (
-                <a
-                  href={props.service.reg_repo_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ fontSize: 11 }}
-                >
-                  {t('SERVICE.REPO')}
-                </a>
+                <a href={props.service.reg_repo_url} target="_blank" rel="noreferrer">{t('SERVICE.REPO')}</a>
               ) : null}
             </div>
           </div>
         </div>
-
-        <div className="hub-service-metadata"
-          style={{
-            marginLeft: 'auto',
-            display: 'flex',
-            border: '1px solid var(--cp-border)',
-            borderRadius: 'var(--cp-r)',
-            overflow: 'hidden',
-          }}
-        >
-          <MetaCell label={t('SERVICE.TEAM')}>
-            <span className="cp-code">{cleanPlaceholder(props.service.reg_owner_team) || '—'}</span>
-          </MetaCell>
-          <MetaCell label={t('SERVICE.MANIFEST')}>
-            <span className="cp-code">{formatDate(manifestAt)}</span>
-            <span
-              style={{
-                marginLeft: 6,
-                fontSize: 'var(--cp-fs-small)',
-                color: isManifestStale ? 'var(--cp-warning)' : 'var(--cp-text-secondary)',
-              }}
-            >
-              {copy.relative(manifestAt)}
-            </span>
-          </MetaCell>
+        {props.canManage ? (
           <button
             type="button"
-            onClick={props.onOpenHealth}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--cp-sp-3)',
-              padding: '8px var(--cp-sp-4)',
-              border: 0,
-              cursor: 'pointer',
-              textAlign: 'left',
-              background: 'var(--cp-bg-inset)',
-            }}
-          >
-            <HealthDot
-              status={props.health.status}
-              label={copy.label(props.health.status)}
-              tooltip={copy.tooltip(props.health, true)}
-            />
-            <span style={{ fontSize: 'var(--cp-fs-small)', color: 'var(--cp-text-secondary)' }}>
-              {t('SERVICE.LAST_BATCH', {
-                value: copy.relative(props.health.raw?.last_batch_at),
-              })}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <div className="hub-service-tabs">
-        <button
-          type="button"
-          style={tabStyle('endpoints')}
-          aria-current={props.activeTab === 'endpoints' ? 'page' : undefined}
-          onClick={() => props.onTabChange('endpoints')}
-        >
-          {t('SERVICE.TAB_ENDPOINTS')}{' '}
-          <span className="cp-code" style={{ color: 'var(--cp-text-secondary)' }}>
-            {props.endpointCount}
-          </span>
-        </button>
-        {props.service.is_frontend ? (
-          <button
-            type="button"
-            style={tabStyle('calls')}
-            aria-current={props.activeTab === 'calls' ? 'page' : undefined}
-            onClick={() => props.onTabChange('calls')}
-          >
-            {t('FRONTCALLS.TAB')}
-          </button>
-        ) : null}
-        <button
-          type="button"
-          style={tabStyle('dependencies')}
-          aria-current={props.activeTab === 'dependencies' ? 'page' : undefined}
-          onClick={() => props.onTabChange('dependencies')}
-        >
-          {t('SERVICE.TAB_DEPENDENCIES')}
-        </button>
-        <button
-          type="button"
-          style={tabStyle('code')}
-          aria-current={props.activeTab === 'code' ? 'page' : undefined}
-          onClick={() => props.onTabChange('code')}
-        >
-          {t('CODEGRAPH.TAB')}
-        </button>
-        {props.onOpenData ? (
-          <button type="button" style={tabStyle('data')} onClick={props.onOpenData}>
-            {t('DATAMODEL.TAB')}
-          </button>
-        ) : null}
-        {!props.technicalOnly && <>
-        <button
-          type="button"
-          style={tabStyle('guides')}
-          aria-current={props.activeTab === 'guides' ? 'page' : undefined}
-          onClick={() => props.onTabChange('guides')}
-        >
-          {t('UX.MANUALS')}
-        </button>
-        <button
-          type="button"
-          style={tabStyle('notes')}
-          aria-current={props.activeTab === 'notes' ? 'page' : undefined}
-          onClick={() => props.onTabChange('notes')}
-        >
-          {t('UX.TECHNICAL_NOTES')}
-        </button>
-        </>}
-        {props.canManage && !props.technicalOnly ? (
-          <button
-            type="button"
-            style={{ ...tabStyle('admin'), marginLeft: 'auto' }}
+            className="cp-btn cp-btn--ghost svc-settings"
             aria-current={props.activeTab === 'admin' ? 'page' : undefined}
             onClick={() => props.onTabChange('admin')}
           >
-            {t('SERVICE.TAB_ADMIN')}
+            <Icon name="settings" size={18} />
+            {t('UX.SVC_SETTINGS')}
           </button>
         ) : null}
       </div>
-    </div>
-  );
-}
 
-function MetaCell({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}): React.ReactElement {
-  return (
-    <div style={{ padding: '8px var(--cp-sp-4)', borderRight: '1px solid var(--cp-border)' }}>
-      <div
-        style={{
-          fontSize: 'var(--cp-fs-small)',
-          fontWeight: 600,
-          letterSpacing: '.06em',
-          textTransform: 'uppercase',
-          color: 'var(--cp-text-secondary)',
-        }}
-      >
-        {label}
-      </div>
-      <div style={{ fontSize: 12, marginTop: 2 }}>{children}</div>
-    </div>
+      <nav className="hub-service-tabs" aria-label={t('UX.SVC_TABS')}>
+        {tabs.map((item) => (
+          <button
+            key={item.tab}
+            type="button"
+            className="svc-tab"
+            aria-current={props.activeTab === item.tab ? 'page' : undefined}
+            onClick={() => props.onTabChange(item.tab)}
+          >
+            {t(item.labelKey)}
+            {item.count === undefined ? null : <span className="cp-code svc-tab-count">{item.count}</span>}
+          </button>
+        ))}
+      </nav>
+    </header>
   );
 }
