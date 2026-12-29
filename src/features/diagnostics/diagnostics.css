@@ -1,0 +1,107 @@
+.dg-panel {
+  display: grid;
+  gap: var(--cp-sp-3);
+  padding: var(--cp-sp-3) var(--cp-sp-4);
+  min-width: 0;
+}
+
+.dg-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-sp-2) var(--cp-sp-3);
+}
+
+.dg-heading h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.dg-muted {
+  font-size: 12px;
+  color: var(--cp-text-secondary);
+}
+
+.dg-section {
+  border-top: 1px solid var(--cp-border-subtle);
+  padding-top: var(--cp-sp-2);
+}
+
+.dg-section > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-2) var(--cp-sp-3);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dg-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--cp-surface-sunken, rgba(127, 127, 127, 0.12));
+  color: var(--cp-text-secondary);
+}
+
+.dg-badge--danger {
+  background: var(--cp-error-surface);
+  color: var(--cp-error);
+}
+
+.dg-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cp-border-subtle);
+}
+
+.dg-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-2) var(--cp-sp-3);
+  min-width: 0;
+}
+
+.dg-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-1) var(--cp-sp-4);
+  padding-left: 22px;
+  font-size: var(--cp-fs-small);
+  color: var(--cp-text-secondary);
+}
+
+.dg-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--cp-primary-500);
+  cursor: pointer;
+}
+
+.dg-tree {
+  display: grid;
+  gap: 2px;
+  margin: var(--cp-sp-2) 0 0;
+  padding: var(--cp-sp-2) var(--cp-sp-3);
+  border: 1px solid var(--cp-border-subtle);
+  border-radius: var(--cp-r-xs);
+  font-size: 12px;
+}
+
+.dg-span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-2);
+}
+
+.dg-span--missing {
+  color: var(--cp-error);
+}

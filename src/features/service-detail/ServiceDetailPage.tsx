@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchService, fetchServiceEndpoints } from '@/api/registry.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
+import { DiagnosticsPanel } from '@/features/diagnostics/DiagnosticsPanel';
 import { FrontCallsTab } from '@/features/front-calls/FrontCallsTab';
 import { FrontConsumersPanel } from '@/features/front-calls/FrontConsumersPanel';
 import { HealthBanner } from '@/features/health/HealthBanner';
@@ -158,6 +159,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
           />
           {service.is_frontend ? null : (
             <div className="svc-body">
+              <DiagnosticsPanel slug={props.slug} onOpenEndpoint={props.onOpenEndpoint} onOpenService={props.onOpenService} />
               <FrontConsumersPanel slug={props.slug} onOpenEndpoint={props.onOpenEndpoint} onOpenService={props.onOpenService} />
             </div>
           )}

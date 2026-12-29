@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { CallVolume } from '@/components/common/CallVolume';
+import { ErrorBreakdown } from '@/components/common/ErrorBreakdown';
 import { MethodBadge } from '@/components/common/MethodBadge';
 import { ServiceRef } from '@/components/common/ServiceRef';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
@@ -161,6 +162,12 @@ export function ConsumersPanel(props: ConsumersPanelProps): React.ReactElement {
                 </span>
                 {consumer.errors > 0 ? (
                   <span>{t('ENDPOINT.ERROR_RATE', { value: percentage(errorRate) })}</span>
+                ) : null}
+                <ErrorBreakdown codes={consumer.error_codes} types={consumer.error_types} />
+                {consumer.last_error_at ? (
+                  <span>
+                    {t('ENDPOINT.LAST_ERROR', { value: copy.relative(consumer.last_error_at) })}
+                  </span>
                 ) : null}
                 <span className="cp-code">
                   {consumer.call_site || t('ENDPOINT.CALL_SITE_NONE')}

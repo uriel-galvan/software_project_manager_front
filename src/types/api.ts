@@ -289,6 +289,11 @@ export interface ObservedConsumer {
   calls_total: number;
   estimated_calls: number;
   errors: number;
+  /** Errores por código HTTP (>= 400): `{"503": 2}`. Vacío en clientes anteriores a 0.1.2. */
+  error_codes: Record<string, number>;
+  /** Fallas sin respuesta por tipo de excepción (timeout, conexión). Nunca el mensaje. */
+  error_types: Record<string, number>;
+  last_error_at: string | null;
   last_seen: string;
   health: ConsumerHealth;
 }
@@ -323,6 +328,9 @@ export interface OutgoingCall {
   calls_window: number;
   calls_total: number;
   errors: number;
+  error_codes: Record<string, number>;
+  error_types: Record<string, number>;
+  last_error_at: string | null;
   last_seen: string;
 }
 

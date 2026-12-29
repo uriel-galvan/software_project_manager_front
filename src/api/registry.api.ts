@@ -46,6 +46,9 @@ function normalizeConsumer(raw: RawObservedConsumer): ObservedConsumer {
     calls_total: raw.calls_total,
     estimated_calls: raw.estimated_calls,
     errors: raw.errors,
+    error_codes: raw.error_codes ?? {},
+    error_types: raw.error_types ?? {},
+    last_error_at: raw.last_error_at ?? null,
     last_seen: raw.last_seen,
     health: raw.health,
   };
@@ -115,6 +118,9 @@ export async function fetchDependencies(
       calls_window: windowCalls(raw),
       calls_total: raw.calls_total,
       errors: raw.errors,
+      error_codes: raw.error_codes ?? {},
+      error_types: raw.error_types ?? {},
+      last_error_at: raw.last_error_at ?? null,
       last_seen: raw.last_seen,
     })),
   };
