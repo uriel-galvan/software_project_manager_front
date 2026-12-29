@@ -1490,6 +1490,28 @@
       "raw_sql": "SQL",
       "shared_table": "shared table",
       "urls": "urls include()"
+    },
+    "CONSUMERS": {
+      "FULL": "Frontend coverage complete",
+      "PARTIAL": "Frontend coverage partial",
+      "REASON": {
+        "no_declaration": "Nobody declared the consumer list complete: there may be unregistered frontends, so the hub does not say which modules nobody uses.",
+        "new_consumer": "A consumer appeared after the declaration: review it and declare again.",
+        "not_analyzed": "Some frontends that call it have no analyzed code."
+      },
+      "ANALYZED": "Analyzed: {{list}}",
+      "NONE": "none",
+      "NOT_ANALYZED": "Not analyzed: {{list}}",
+      "DECLARED_BY": "Declared complete by {{by}} on {{date}}: {{reason}}",
+      "DECLARE": "Declare list complete",
+      "REDECLARE": "Declare again",
+      "RETRACT": "Withdraw declaration",
+      "MODAL_TITLE": "Declare complete consumers",
+      "HELP": "State that the list of frontends consuming this backend is complete. It holds until a new consumer appears. Needs write permission on the service.",
+      "REASON_LABEL": "What you base it on",
+      "SAVE": "Declare",
+      "SAVED": "Consumer list declared",
+      "RETRACTED": "Declaration withdrawn"
     }
   },
   "CONTRACT": {

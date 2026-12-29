@@ -208,3 +208,32 @@ export interface CodeNeighbour {
   edge: CodeEdge;
   isInCycle: boolean;
 }
+
+/** Quién declaró que la lista de frontends consumidores está completa (I2), y si sigue valiendo. */
+export interface ConsumerDeclaration {
+  by: string;
+  at: string;
+  reason: string;
+  consumers: string[];
+  /** `false`: apareció un consumidor después de declarar. */
+  valid: boolean;
+}
+
+export type ConsumerPartialReason = 'no_declaration' | 'new_consumer' | 'not_analyzed';
+
+/** Cobertura de los frontends que pueden llamar a un backend; `unused` solo se dice con `full`. */
+export interface ConsumerCoverage {
+  analyzed: string[];
+  notAnalyzed: string[];
+  coverage: 'full' | 'partial';
+  reason: ConsumerPartialReason | null;
+  declaration: ConsumerDeclaration | null;
+}
+
+export interface ConsumerCoverageWire {
+  analyzed: string[];
+  not_analyzed: string[];
+  coverage: 'full' | 'partial';
+  reason?: ConsumerPartialReason;
+  declaration?: ConsumerDeclaration;
+}

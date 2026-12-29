@@ -5,7 +5,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchCodeGraph } from '@/api/codegraph.api';
+import { fetchCodeGraph, fetchConsumers, retractConsumers } from '@/api/codegraph.api';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
@@ -18,6 +18,8 @@ import { CodeCommunitiesSection } from './CodeCommunitiesSection';
 import { CodeGraphGuide } from './CodeGraphGuide';
 import { CodeGraphSummary } from './CodeGraphSummary';
 import { CodeGraphViewSwitch, type CodeGraphView } from './CodeGraphViewSwitch';
+import { ConsumerCoverage } from './ConsumerCoverage';
+import { ConsumerDeclarationModal } from './ConsumerDeclarationModal';
 import { DependencyDiagram } from './DependencyDiagram';
 import { DependencyMatrix } from './DependencyMatrix';
 import { ModuleDocumentation } from './ModuleDocumentation';
@@ -44,6 +46,9 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
   const hub = useHub();
   const { environment } = hub;
   const [isEditingRole, setEditingRole] = useState<boolean>(false);
+  const [isDeclaring, setDeclaring] = useState<boolean>(false);
+  // Si el servicio no tiene frontends que lo llamen, `null` y el panel no sale. Un error aquí no tumba el grafo.
+  const consumers = useAsync((signal) => fetchConsumers(slug, signal), [slug]);
 
   const data = graph.data;
   const requested = query.get('unit');
@@ -107,6 +112,31 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
             graph: data.snapshotsDiffer.codeGraph.slice(0, 12), data: data.snapshotsDiffer.dataModel.slice(0, 12),
           })}
         </p>
+      ) : null}
+      {consumers.data ? (
+        <ConsumerCoverage
+          coverage={consumers.data}
+          onDeclare={() => setDeclaring(true)}
+          onRetract={() => {
+            retractConsumers(slug)
+              .then(() => {
+                hub.notify(t('CODEGRAPH.CONSUMERS.RETRACTED'), 'success');
+                consumers.reload();
+              })
+              .catch((cause: unknown) => hub.notify(cause instanceof Error ? cause.message : String(cause), 'error'));
+          }}
+        />
+      ) : null}
+      {isDeclaring ? (
+        <ConsumerDeclarationModal
+          slug={slug}
+          onClose={() => setDeclaring(false)}
+          onSaved={() => {
+            setDeclaring(false);
+            hub.notify(t('CODEGRAPH.CONSUMERS.SAVED'), 'success');
+            consumers.reload();
+          }}
+        />
       ) : null}
       <CodeGraphSummary graph={data} totals={totals} onSelectUnit={selectUnit} />
       {selectedUnit && neighbours ? (

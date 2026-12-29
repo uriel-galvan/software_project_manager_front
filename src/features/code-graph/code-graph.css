@@ -709,3 +709,34 @@
   background: var(--cp-warning-surface);
   color: var(--cp-text-primary);
 }
+
+/* I2: cobertura de los frontends que pueden llamar al backend. */
+.cg-consumers {
+  display: grid;
+  gap: var(--cp-sp-2);
+  padding: var(--cp-sp-3);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r);
+  background: var(--cp-bg-card);
+  font-size: 12px;
+}
+
+.cg-consumers--partial {
+  border-color: var(--cp-warning);
+}
+
+.cg-consumers--full {
+  border-color: var(--cp-success);
+}
+
+.cg-consumers-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-sp-2);
+  align-items: baseline;
+}
+
+.cg-consumers-actions {
+  display: flex;
+  gap: var(--cp-sp-2);
+}

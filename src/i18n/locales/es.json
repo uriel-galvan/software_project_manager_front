@@ -1490,6 +1490,28 @@
       "raw_sql": "SQL",
       "shared_table": "tabla compartida",
       "urls": "include() de urls"
+    },
+    "CONSUMERS": {
+      "FULL": "Cobertura de frontends completa",
+      "PARTIAL": "Cobertura de frontends parcial",
+      "REASON": {
+        "no_declaration": "Nadie declaró que la lista de consumidores esté completa: puede haber frontends sin registrar, así que no se dice qué módulos nadie usa.",
+        "new_consumer": "Apareció un consumidor después de la declaración: revísala y vuelve a declarar.",
+        "not_analyzed": "Hay frontends que lo llaman sin su código analizado."
+      },
+      "ANALYZED": "Analizados: {{list}}",
+      "NONE": "ninguno",
+      "NOT_ANALYZED": "Sin analizar: {{list}}",
+      "DECLARED_BY": "Declarada completa por {{by}} el {{date}}: {{reason}}",
+      "DECLARE": "Declarar lista completa",
+      "REDECLARE": "Volver a declarar",
+      "RETRACT": "Retirar declaración",
+      "MODAL_TITLE": "Declarar consumidores completos",
+      "HELP": "Di que la lista de frontends que consumen este backend está completa. Vale hasta que aparezca un consumidor nuevo. Pide permiso de escritura en el servicio.",
+      "REASON_LABEL": "En qué te basas",
+      "SAVE": "Declarar",
+      "SAVED": "Lista de consumidores declarada",
+      "RETRACTED": "Declaración retirada"
     }
   },
   "CONTRACT": {
