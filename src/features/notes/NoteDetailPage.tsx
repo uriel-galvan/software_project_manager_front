@@ -60,10 +60,11 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
           {note.note_state ? (
             <span
               className={`note-state note-state--${note.note_state}`}
-              title={note.change_detected ? t('NOTES.STATE_CHANGED') : undefined}
+              title={note.change_detected ? t('NOTES.STATE_CHANGED') : note.never_compared ? t('NOTES.STATE_NEVER_COMPARED') : undefined}
             >
               {t(`NOTES.STATE.${note.note_state}`)}
               {note.change_detected ? ` · ${t('NOTES.STATE_CHANGED_SHORT')}` : ''}
+              {note.never_compared ? ` · ${t('NOTES.STATE_NEVER_COMPARED_SHORT')}` : ''}
             </span>
           ) : null}
           {note.status ? <span className="note-muted">{note.status}</span> : null}

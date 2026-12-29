@@ -129,7 +129,9 @@
       "REVIEWED": "reviewed {{commit}}",
       "NOT_CHECKED": "no code fingerprint",
       "ATTESTED": "confirmed without checking the code"
-    }
+    },
+    "STATE_NEVER_COMPARED": "It was confirmed without code: it must be compared against the code once.",
+    "STATE_NEVER_COMPARED_SHORT": "never compared with the code"
   },
   "NAV": {
     "STATES": "States",

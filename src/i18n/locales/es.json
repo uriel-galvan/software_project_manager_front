@@ -129,7 +129,9 @@
       "REVIEWED": "revisó {{commit}}",
       "NOT_CHECKED": "sin huella de código",
       "ATTESTED": "confirmada sin comprobar el código"
-    }
+    },
+    "STATE_NEVER_COMPARED": "Se confirmó sin código: hay que compararla una vez contra el código.",
+    "STATE_NEVER_COMPARED_SHORT": "sin comparar con el código"
   },
   "NAV": {
     "STATES": "Estados",

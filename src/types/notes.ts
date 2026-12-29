@@ -42,6 +42,8 @@ export interface NoteDetail extends NoteSummary {
   note_state?: NoteState;
   /** Sin verificar PORQUE el código o contrato de un endpoint suyo cambió desde que se validó. */
   change_detected?: boolean;
+  /** Se confirmó sin código y nunca se comparó (I4): sin verificar, pero no es un cambio. */
+  never_compared?: boolean;
   tags: string[];
   aliases: string[];
   source_files: string[];

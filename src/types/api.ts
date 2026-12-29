@@ -558,8 +558,10 @@ export interface DocStatusRow {
   doc_status: DocStatusKind;
   change_detected?: boolean;
   stale_reasons?: StaleReason[];
-  /** Dónde cambió el código: la vista o lo que llama directo (`core`) o un modelo (`model`). */
-  code_scope?: 'core' | 'model';
+  /** Dónde cambió el código: la vista o lo que llama directo (`core`), un modelo (`model`) o `baseline` si nunca se comparó. */
+  code_scope?: 'core' | 'model' | 'baseline';
+  /** Confirmada sin código y nunca comparada (I4): sin verificar, pero no se afirma un cambio. */
+  never_compared?: boolean;
   changed_functions?: string[];
   /** `code:deep`: la nota sigue validada, pero cambió código lejano de su ruta (`notice_functions`). */
   notice?: 'code:deep';
