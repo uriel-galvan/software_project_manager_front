@@ -4,9 +4,20 @@
 export type CodeRole = 'domain' | 'infra' | 'tooling';
 
 /** De dónde sale una dependencia que no es un import ni una FK: algo que el código nombra con texto literal. */
-export type HiddenKind = 'get_model' | 'user_model' | 'celery' | 'importlib' | 'raw_sql';
+export type HiddenKind = 'get_model' | 'user_model' | 'celery' | 'importlib' | 'raw_sql' | 'shared_table' | 'urls';
 
-export const HIDDEN_KINDS: readonly HiddenKind[] = ['get_model', 'user_model', 'celery', 'importlib', 'raw_sql'];
+/** Lo que solo sale como pendiente de un módulo (grafo v4): una variable de entorno armada o un router ilegible. */
+export type UnresolvedKind = HiddenKind | 'env' | 'router';
+
+export const HIDDEN_KINDS: readonly HiddenKind[] = [
+  'get_model', 'user_model', 'celery', 'importlib', 'raw_sql', 'shared_table', 'urls',
+];
+
+/** Qué es una unidad (grafo v4): una app de Django, un subpaquete de una app o un paquete suelto. */
+export type CodeUnitKind = 'app' | 'subpackage' | 'package';
+
+/** A qué nivel sirve el hub el grafo: subpaquetes sumados en su app (por omisión) o por separado. */
+export type CodeGraphLevel = 'app' | 'subpackage';
 
 export interface CodeUnit {
   /** Paquete Python: `apis.vales`. */
@@ -27,8 +38,37 @@ export interface CodeUnit {
   /** La regla que decidió el papel (`settings`, `name:docs`…). */
   roleReason: string | null;
   /** Usos por texto que no se pudieron resolver, por fuente; `null` = grafo v1. */
-  unresolvedHidden: Partial<Record<HiddenKind, number>> | null;
+  unresolvedHidden: Partial<Record<UnresolvedKind, number>> | null;
   unresolvedSamples: string[];
+  /** La app que la contiene (ella misma si no es un subpaquete). */
+  app: string;
+  kind: CodeUnitKind;
+  /** Por app: los subpaquetes que se sumaron en ella. */
+  subpackages: string[];
+  /** Módulo → imports que le hacen las pruebas de este (no es dependencia); `null` = grafo anterior a v4. */
+  testImports: Record<string, number> | null;
+  /** Variables de entorno que lee; `null` = grafo anterior a v4. */
+  env: string[] | null;
+  /** Bases a las que lo mandan los routers; `null` = grafo anterior a v4. */
+  databases: string[] | null;
+  /** Si una persona o un agente corrigió el papel (AC-D5): lo que había decidido el analizador. */
+  roleDetected: CodeRole | null;
+  roleOverride: CodeRoleOverride | null;
+}
+
+/** Corrección manual del papel de un módulo, guardada en el hub. */
+export interface CodeRoleOverride {
+  unit: string;
+  role: CodeRole;
+  reason: string;
+  by: string;
+  at: string;
+}
+
+/** El mapa de datos que se sirve es de otro commit que el grafo de código. */
+export interface CodeSnapshotsDiffer {
+  codeGraph: string;
+  dataModel: string;
 }
 
 export interface CodeEdge {
@@ -66,6 +106,10 @@ export interface CodeGraph {
   domainCycles: string[][] | null;
   /** Versión del grafo que mandó docpipe; `null` si no hay grafo. */
   version: number | null;
+  level: CodeGraphLevel;
+  /** El grafo trae subpaquetes (v4): se pueden ver por separado. */
+  hasSubpackages: boolean;
+  snapshotsDiffer: CodeSnapshotsDiffer | null;
   /** Nombre de la unidad → los módulos documentados del hub que le corresponden (ausente = ninguno). */
   documentation: Record<string, CodeUnitDoc[]>;
 }
@@ -108,8 +152,17 @@ export interface CodeUnitWire {
   /** Desde el grafo v2. */
   role?: CodeRole | null;
   role_reason?: string | null;
-  unresolved_hidden?: Partial<Record<HiddenKind, number>> | null;
+  unresolved_hidden?: Partial<Record<UnresolvedKind, number>> | null;
   unresolved_samples?: string[];
+  /** Desde el grafo v4. */
+  app?: string;
+  kind?: CodeUnitKind;
+  subpackages?: string[];
+  test_imports?: Record<string, number> | null;
+  env?: string[] | null;
+  databases?: string[] | null;
+  role_detected?: CodeRole;
+  role_override?: CodeRoleOverride;
 }
 
 export interface CodeEdgeWire {
@@ -141,6 +194,10 @@ export interface CodeGraphWire {
   /** Un hub anterior al grafo v2 no los manda. */
   domain_cycles?: string[][] | null;
   version?: number | null;
+  /** Un hub anterior a la fase C no los manda. */
+  level?: CodeGraphLevel;
+  has_subpackages?: boolean;
+  snapshots_differ?: { code_graph: string; data_model: string } | null;
   /** Un hub anterior a la documentación por unidad no lo manda. */
   documentation?: Record<string, CodeUnitDocWire[]>;
 }

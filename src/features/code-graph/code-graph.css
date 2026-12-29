@@ -635,3 +635,25 @@
   font-size: 13px;
   color: var(--cp-text-primary);
 }
+
+/* Corrección manual del papel (AC-D5) */
+.cg-modal-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cg-role-form {
+  display: grid;
+  gap: var(--cp-sp-4);
+  font-size: 12px;
+}
+
+.cg-role-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.cg-error {
+  color: var(--cp-error);
+}

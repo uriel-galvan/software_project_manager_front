@@ -1271,7 +1271,10 @@
       "LABEL": "Vista",
       "DIAGRAM": "Diagrama",
       "MATRIX": "Matriz",
-      "DOMAIN_ONLY": "Solo negocio (sin infraestructura ni herramientas)"
+      "DOMAIN_ONLY": "Solo negocio (sin infraestructura ni herramientas)",
+      "SUBPACKAGES": "Separar los subpaquetes de cada app",
+      "SUBPACKAGES_WARNING": "Por subpaquete: sacar un subpaquete a otro repo pide antes convertirlo en app, porque sus modelos y migraciones pertenecen a la app que lo contiene.",
+      "NO_SUBPACKAGES": "El último análisis es de una versión de docpipe anterior a la 4 y no trae subpaquetes: se muestra por app."
     },
     "DIAGRAM": {
       "TITLE": "Diagrama de dependencias",
@@ -1334,6 +1337,11 @@
     "UNIT": {
       "IS_APP": "App de Django «{{label}}»",
       "NOT_APP": "Paquete fuera de INSTALLED_APPS",
+      "SUBPACKAGE_OF": "Subpaquete de la app {{app}}",
+      "SUBPACKAGES": "Subpaquetes: {{list}}",
+      "DATABASES": "Bases de datos según los routers ({{count}})",
+      "ENV": "Variables de entorno que lee ({{count}})",
+      "TEST_IMPORTS": "Lo que importan sus pruebas de otros módulos ({{count}})",
       "FILES": "Archivos",
       "LINES": "Líneas",
       "TEST_FILES": "Archivos de prueba",
@@ -1352,13 +1360,30 @@
       "infra": "Infraestructura",
       "tooling": "Herramientas"
     },
+    "ROLE_EDIT": {
+      "OPEN": "Corregir papel",
+      "TITLE": "Papel de {{unit}}",
+      "HELP": "El análisis estático decide el papel por reglas fijas. Si se equivocó, corrígelo: cambia los ciclos de negocio y los cortes propuestos, y lo que decidió el analizador se sigue viendo. Pide permiso de escritura en el servicio.",
+      "ROLE": "Papel",
+      "REASON": "Por qué",
+      "REASON_PLACEHOLDER": "Mínimo 10 caracteres",
+      "SAVE": "Guardar corrección",
+      "RESTORE": "Volver al del analizador ({{role}})",
+      "SAVED": "Papel corregido",
+      "RESTORED": "Vuelve a valer el papel del analizador",
+      "DETECTED": "El analizador decía: {{role}}",
+      "BY": "Corregido por {{by}}: {{reason}}"
+    },
+    "SNAPSHOTS_DIFFER": "El mapa de datos es de otro commit ({{data}}) que este grafo ({{graph}}): comparar los dos puede mezclar código de fechas distintas.",
     "ROLE_REASON": "Regla que lo decidió: {{reason}}",
     "HIDDEN": {
       "get_model": "get_model",
       "user_model": "usuario",
       "celery": "Celery",
       "importlib": "importlib",
-      "raw_sql": "SQL"
+      "raw_sql": "SQL",
+      "shared_table": "tabla compartida",
+      "urls": "include() de urls"
     }
   },
   "CONTRACT": {

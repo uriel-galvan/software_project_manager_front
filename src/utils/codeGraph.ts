@@ -5,7 +5,7 @@ import type {
   CodeGraphWire,
   CodeNeighbour,
   CodeUnit,
-  HiddenKind,
+  UnresolvedKind,
 } from '@/types/codegraph';
 
 export function fromWire(wire: CodeGraphWire): CodeGraph {
@@ -29,6 +29,14 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
       roleReason: unit.role_reason ?? null,
       unresolvedHidden: unit.unresolved_hidden ?? null,
       unresolvedSamples: unit.unresolved_samples ?? [],
+      app: unit.app ?? unit.name,
+      kind: unit.kind ?? (unit.is_app ? 'app' : 'package'),
+      subpackages: unit.subpackages ?? [],
+      testImports: unit.test_imports ?? null,
+      env: unit.env ?? null,
+      databases: unit.databases ?? null,
+      roleDetected: unit.role_detected ?? null,
+      roleOverride: unit.role_override ?? null,
     })),
     edges: wire.edges.map((edge) => ({
       source: edge.source,
@@ -47,6 +55,10 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
     cycles: wire.cycles,
     domainCycles: wire.domain_cycles ?? null,
     version: wire.version ?? null,
+    level: wire.level ?? 'app',
+    hasSubpackages: wire.has_subpackages ?? false,
+    snapshotsDiffer: wire.snapshots_differ
+      ? { codeGraph: wire.snapshots_differ.code_graph, dataModel: wire.snapshots_differ.data_model } : null,
     documentation: Object.fromEntries(
       Object.entries(wire.documentation ?? {}).map(([unit, docs]) => [
         unit,
@@ -64,7 +76,7 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
 }
 
 /** Suma de los conteos por fuente (`hidden`, `unresolvedHidden`); `null` si no se calcularon. */
-export function countTotal(counts: Partial<Record<HiddenKind, number>> | null): number {
+export function countTotal(counts: Partial<Record<UnresolvedKind, number>> | null): number {
   return Object.values(counts ?? {}).reduce((sum, count) => sum + (count ?? 0), 0);
 }
 

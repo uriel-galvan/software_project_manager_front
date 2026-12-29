@@ -176,3 +176,44 @@ describe('grafo v2: papeles, migraciones y usos por texto', () => {
     expect(samplesNotShown(3, 2)).toBe(2);
   });
 });
+
+describe('grafo v4: subpaquetes', () => {
+  it('trae la app, el tipo y los subpaquetes de cada unidad, y a qué nivel se sirvió', () => {
+    const units = WIRE.units.map((unit) => unit.name === 'vales'
+      ? { ...unit, app: 'vales', kind: 'app' as const, subpackages: ['vales.reportes'] } : unit);
+    const graph = fromWire({ ...WIRE, units, level: 'app', has_subpackages: true });
+    expect(graph.level).toBe('app');
+    expect(graph.hasSubpackages).toBe(true);
+    expect(graph.units.find((unit) => unit.name === 'vales')?.subpackages).toEqual(['vales.reportes']);
+  });
+
+  it('un hub anterior a la fase C sirve por app y cada unidad es su propia app', () => {
+    const graph = fromWire(WIRE);
+    expect(graph.level).toBe('app');
+    expect(graph.hasSubpackages).toBe(false);
+    const [first] = graph.units;
+    expect(first?.app).toBe(first?.name);
+    expect(first?.kind).toBe(first?.isApp ? 'app' : 'package');
+    expect(first?.subpackages).toEqual([]);
+  });
+});
+
+describe('papel corregido y mapa de datos de otro commit', () => {
+  it('trae lo que decidió el analizador junto a la corrección', () => {
+    const units = WIRE.units.map((unit) => unit.name === 'vales'
+      ? { ...unit, role: 'infra' as const, role_detected: 'domain' as const,
+        role_override: { unit: 'vales', role: 'infra' as const, reason: 'utilidades', by: 'ana', at: '2026-12-29' } }
+      : unit);
+    const graph = fromWire({ ...WIRE, units, snapshots_differ: { code_graph: 'c4', data_model: 'c3' } });
+    const vales = graph.units.find((unit) => unit.name === 'vales');
+    expect(vales?.roleDetected).toBe('domain');
+    expect(vales?.roleOverride?.by).toBe('ana');
+    expect(graph.snapshotsDiffer).toEqual({ codeGraph: 'c4', dataModel: 'c3' });
+  });
+
+  it('sin corrección ni diferencia, nulos', () => {
+    const graph = fromWire(WIRE);
+    expect(graph.units[0]?.roleOverride).toBeNull();
+    expect(graph.snapshotsDiffer).toBeNull();
+  });
+});

@@ -1,4 +1,7 @@
-/** DUMB — elige cómo ver las dependencias (diagrama o matriz) y, si el grafo trae papeles, si ver solo el negocio. */
+/**
+ * DUMB — elige cómo ver las dependencias (diagrama o matriz), si ver solo el negocio (grafo con papeles) y si separar
+ * los subpaquetes de cada app (grafo v4).
+ */
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 
@@ -11,10 +14,14 @@ interface CodeGraphViewSwitchProps {
   canFilterDomain: boolean;
   isDomainOnly: boolean;
   onToggleDomainOnly: (value: boolean) => void;
+  /** El grafo trae subpaquetes (v4): se ofrece verlos por separado. */
+  canSplitSubpackages: boolean;
+  isSplit: boolean;
+  onToggleSplit: (value: boolean) => void;
 }
 
 export function CodeGraphViewSwitch({
-  view, onChange, canFilterDomain, isDomainOnly, onToggleDomainOnly,
+  view, onChange, canFilterDomain, isDomainOnly, onToggleDomainOnly, canSplitSubpackages, isSplit, onToggleSplit,
 }: CodeGraphViewSwitchProps): React.ReactElement {
   const { t } = useTranslation();
   const option = (value: CodeGraphView, icon: string, label: string): React.ReactElement => (
@@ -46,6 +53,22 @@ export function CodeGraphViewSwitch({
           />
           {t('CODEGRAPH.VIEW.DOMAIN_ONLY')}
         </label>
+      ) : null}
+      {canSplitSubpackages || isSplit ? (
+        <label className="cg-filter">
+          <input
+            type="checkbox"
+            checked={isSplit}
+            onChange={(event) => onToggleSplit(event.target.checked)}
+            data-testid="code-split-subpackages"
+          />
+          {t('CODEGRAPH.VIEW.SUBPACKAGES')}
+        </label>
+      ) : null}
+      {isSplit ? (
+        <p className="cg-muted" role="note" data-testid="code-split-warning">
+          {t(canSplitSubpackages ? 'CODEGRAPH.VIEW.SUBPACKAGES_WARNING' : 'CODEGRAPH.VIEW.NO_SUBPACKAGES')}
+        </p>
       ) : null}
     </div>
   );

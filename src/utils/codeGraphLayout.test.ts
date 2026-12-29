@@ -5,7 +5,8 @@ import { layoutDiagram, NODE_HEIGHT, nodeWidth, relatedTo, strokeWidthFor } from
 function unit(name: string): CodeUnit {
   return { name, label: name.split('.').pop() ?? name, isApp: true, files: 2, lines: 40, testFiles: 0,
     models: 1, external: {}, unresolvedRelations: 0, role: null, roleReason: null, unresolvedHidden: null,
-    unresolvedSamples: [] };
+    unresolvedSamples: [], app: name, kind: 'app', subpackages: [], testImports: null, env: null, databases: null,
+    roleDetected: null, roleOverride: null };
 }
 
 function edge(source: string, target: string, imports = 1, deferred = 0, relations = 0): CodeEdge {

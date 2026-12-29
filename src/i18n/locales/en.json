@@ -1271,7 +1271,10 @@
       "LABEL": "View",
       "DIAGRAM": "Diagram",
       "MATRIX": "Matrix",
-      "DOMAIN_ONLY": "Business only (no infrastructure or tooling)"
+      "DOMAIN_ONLY": "Business only (no infrastructure or tooling)",
+      "SUBPACKAGES": "Split each app into its subpackages",
+      "SUBPACKAGES_WARNING": "By subpackage: moving a subpackage to another repo first requires turning it into an app, because its models and migrations belong to the app that contains it.",
+      "NO_SUBPACKAGES": "The last analysis comes from a docpipe older than version 4 and has no subpackages: it is shown by app."
     },
     "DIAGRAM": {
       "TITLE": "Dependency diagram",
@@ -1334,6 +1337,11 @@
     "UNIT": {
       "IS_APP": "Django app “{{label}}”",
       "NOT_APP": "Package outside INSTALLED_APPS",
+      "SUBPACKAGE_OF": "Subpackage of the {{app}} app",
+      "SUBPACKAGES": "Subpackages: {{list}}",
+      "DATABASES": "Databases according to the routers ({{count}})",
+      "ENV": "Environment variables it reads ({{count}})",
+      "TEST_IMPORTS": "What its tests import from other modules ({{count}})",
       "FILES": "Files",
       "LINES": "Lines",
       "TEST_FILES": "Test files",
@@ -1352,13 +1360,30 @@
       "infra": "Infrastructure",
       "tooling": "Tooling"
     },
+    "ROLE_EDIT": {
+      "OPEN": "Correct role",
+      "TITLE": "Role of {{unit}}",
+      "HELP": "Static analysis decides the role with fixed rules. If it got it wrong, correct it: business cycles and proposed cuts change, and the analyzer's decision stays visible. Requires write permission on the service.",
+      "ROLE": "Role",
+      "REASON": "Why",
+      "REASON_PLACEHOLDER": "At least 10 characters",
+      "SAVE": "Save correction",
+      "RESTORE": "Back to the analyzer's ({{role}})",
+      "SAVED": "Role corrected",
+      "RESTORED": "The analyzer's role applies again",
+      "DETECTED": "The analyzer said: {{role}}",
+      "BY": "Corrected by {{by}}: {{reason}}"
+    },
+    "SNAPSHOTS_DIFFER": "The data map comes from another commit ({{data}}) than this graph ({{graph}}): comparing both may mix code from different dates.",
     "ROLE_REASON": "Rule that decided it: {{reason}}",
     "HIDDEN": {
       "get_model": "get_model",
       "user_model": "user",
       "celery": "Celery",
       "importlib": "importlib",
-      "raw_sql": "SQL"
+      "raw_sql": "SQL",
+      "shared_table": "shared table",
+      "urls": "urls include()"
     }
   },
   "CONTRACT": {

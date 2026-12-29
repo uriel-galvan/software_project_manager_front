@@ -3,7 +3,7 @@
  * último `docpipe check` (análisis estático, sin IA). El módulo elegido vive en la URL (`?unit=`); al elegirlo se ve
  * su detalle y la documentación del hub que le corresponde.
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchCodeGraph } from '@/api/codegraph.api';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -21,6 +21,7 @@ import { DependencyDiagram } from './DependencyDiagram';
 import { DependencyMatrix } from './DependencyMatrix';
 import { ModuleDocumentation } from './ModuleDocumentation';
 import { ModuleNeighbours } from './ModuleNeighbours';
+import { UnitRoleModal } from './UnitRoleModal';
 import { useGuidePreference } from './useGuidePreference';
 import './code-graph.css';
 
@@ -31,9 +32,12 @@ interface CodeGraphTabProps {
 export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
   const { t } = useTranslation();
   const [query, patch] = useRouteQuery();
-  const graph = useAsync((signal) => fetchCodeGraph(slug, signal), [slug]);
+  const level = query.get('level') === 'subpackage' ? 'subpackage' : 'app';
+  const graph = useAsync((signal) => fetchCodeGraph(slug, level, signal), [slug, level]);
   const [isGuideOpen, setGuideOpen] = useGuidePreference();
-  const { environment } = useHub();
+  const hub = useHub();
+  const { environment } = hub;
+  const [isEditingRole, setEditingRole] = useState<boolean>(false);
 
   const data = graph.data;
   const requested = query.get('unit');
@@ -91,6 +95,13 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
         onToggle={setGuideOpen}
         onSelectUnit={selectUnit}
       />
+      {data.snapshotsDiffer ? (
+        <p className="cg-muted" role="note" data-testid="code-snapshots-differ">
+          {t('CODEGRAPH.SNAPSHOTS_DIFFER', {
+            graph: data.snapshotsDiffer.codeGraph.slice(0, 12), data: data.snapshotsDiffer.dataModel.slice(0, 12),
+          })}
+        </p>
+      ) : null}
       <CodeGraphSummary graph={data} totals={totals} onSelectUnit={selectUnit} />
       {selectedUnit && neighbours ? (
         <>
@@ -99,7 +110,20 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
             neighbours={neighbours}
             onSelectUnit={selectUnit}
             onClose={() => selectUnit(undefined)}
+            onEditRole={() => setEditingRole(true)}
           />
+          {isEditingRole ? (
+            <UnitRoleModal
+              slug={slug}
+              unit={selectedUnit}
+              onClose={() => setEditingRole(false)}
+              onSaved={(isOverride) => {
+                setEditingRole(false);
+                hub.notify(t(isOverride ? 'CODEGRAPH.ROLE_EDIT.SAVED' : 'CODEGRAPH.ROLE_EDIT.RESTORED'), 'success');
+                graph.reload();
+              }}
+            />
+          ) : null}
           <ModuleDocumentation
             unit={selectedUnit.name}
             docs={data.documentation[selectedUnit.name] ?? []}
@@ -115,6 +139,9 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
         canFilterDomain={canFilterDomain}
         isDomainOnly={isDomainOnly}
         onToggleDomainOnly={(value) => patch({ domain: value ? '1' : undefined })}
+        canSplitSubpackages={data.hasSubpackages}
+        isSplit={level === 'subpackage'}
+        onToggleSplit={(value) => patch({ level: value ? 'subpackage' : undefined, unit: undefined })}
       />
       {layout ? (
         <DependencyDiagram
