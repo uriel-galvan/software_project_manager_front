@@ -54,6 +54,8 @@ export interface NoteDetail extends NoteSummary {
   contract_checks?: EndpointContractCheck[];
   /** Su estado de vida y la bitácora de cambios (fase F); falta en un hub anterior. */
   lifecycle?: NoteLifecycle;
+  /** Confirmaciones e invalidaciones y la línea base de hoy (fase H); falta en un hub anterior. */
+  validations?: NoteValidations;
   body: string;
 }
 
@@ -68,7 +70,8 @@ export type NoteAction =
   | 'por-confirmar'
   | 'aceptar-propuesta'
   | 'rechazar-propuesta'
-  | 'restaurar-version';
+  | 'restaurar-version'
+  | 'invalidar';
 
 export interface NoteRetirement {
   by: string | null;
@@ -141,4 +144,33 @@ export interface NoteVersionDiff {
   added: number;
   removed: number;
   diff: string[];
+}
+
+export type ValidationKind = 'confirmacion' | 'invalidacion';
+
+export interface NoteValidationEvent {
+  kind: ValidationKind;
+  by: string;
+  at: string;
+  reason: string;
+  /** El commit del AST contra el que quedó la nota (vacío si el servicio no publicaba AST). */
+  commit: string;
+  reviewed_commit: string;
+  without_ast: boolean;
+}
+
+export interface NoteBasisRow {
+  method: string;
+  path: string;
+  commit: string;
+  recorded_at: string;
+  code_checked: boolean;
+  attested: boolean;
+  /** `agent:invalidated`, `version:restored` o vacío. */
+  invalidated: string;
+}
+
+export interface NoteValidations {
+  events: NoteValidationEvent[];
+  basis: NoteBasisRow[];
 }

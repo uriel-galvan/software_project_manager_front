@@ -458,7 +458,8 @@ export interface DocUpload {
  */
 export type DocStatusKind = 'missing' | 'current' | 'unverified';
 /** Por qué una nota quedó sin verificar por un cambio: cambió el contrato y/o el código. */
-export type StaleReason = 'contract' | 'code';
+/** `agent:invalidated` (fase H) y `version:restored` (fase G): alguien la dejó sin verificar a propósito. */
+export type StaleReason = 'contract' | 'code' | 'agent:invalidated' | 'version:restored';
 
 /** Por qué el contador de cambios sin atribuir no trae un número (nunca es un cero inventado). */
 export type UnattributedReason = 'no_head' | 'no_diff' | 'no_reach' | 'outdated';

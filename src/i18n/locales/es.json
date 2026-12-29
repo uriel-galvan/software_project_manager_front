@@ -86,7 +86,8 @@
         "por-confirmar": "Marcar por confirmar",
         "aceptar-propuesta": "Aceptar la propuesta",
         "rechazar-propuesta": "Rechazar la propuesta",
-        "restaurar-version": "Restaurar esta versión"
+        "restaurar-version": "Restaurar esta versión",
+        "invalidar": "Invalidar"
       },
       "EXPLAIN": {
         "retirar": "«{{note}}» sale de la búsqueda y del avance; su texto se conserva y el pipeline ya no la revive. Se puede restaurar.",
@@ -95,7 +96,8 @@
         "por-confirmar": "«{{note}}» pasa a pista sin verificar (status «por-confirmar»).",
         "aceptar-propuesta": "El texto de «{{note}}» se reemplaza por la versión que dejó el pipeline.",
         "rechazar-propuesta": "Se descarta la versión que dejó el pipeline; «{{note}}» conserva su texto.",
-        "restaurar-version": "El texto de la v{{version}} vuelve como versión nueva de «{{note}}» (la historia no se borra). La nota queda sin verificar contra el código de hoy hasta que alguien la confirme."
+        "restaurar-version": "El texto de la v{{version}} vuelve como versión nueva de «{{note}}» (la historia no se borra). La nota queda sin verificar contra el código de hoy hasta que alguien la confirme.",
+        "invalidar": "«{{note}}» queda sin verificar porque contradice el código: otra persona o agente la reescribe o, tras releerla, la confirma. Di qué del código no cuadra."
       }
     },
     "VERSIONS": {
@@ -113,6 +115,20 @@
         "estado": "Cambio de status",
         "restauracion": "Restaurada"
       }
+    },
+    "VALIDATIONS": {
+      "TITLE": "Validaciones contra el código",
+      "EVENTS": "Confirmaciones e invalidaciones",
+      "BASIS": "Línea base de hoy",
+      "KIND": {
+        "confirmacion": "Confirmada",
+        "invalidacion": "Invalidada"
+      },
+      "AGAINST": "contra {{commit}}",
+      "WITHOUT_AST": "sin AST",
+      "REVIEWED": "revisó {{commit}}",
+      "NOT_CHECKED": "sin huella de código",
+      "ATTESTED": "confirmada sin comprobar el código"
     }
   },
   "NAV": {
@@ -687,7 +703,9 @@
     "TOKEN_LABEL": "Token",
     "TOKEN_COMMAND": "Conectar Claude Code",
     "TOKEN_COMMAND_HINT": "La persona lo corre una vez en su máquina. La lectura sigue abierta; este token añade la escritura.",
-    "TOKEN_DONE": "Ya lo copié"
+    "TOKEN_DONE": "Ya lo copié",
+    "REASON_INVALIDATED": "la invalidó un agente",
+    "REASON_RESTORED": "se restauró una versión"
   },
   "ADMIN": {
     "SAVE": "Guardar",

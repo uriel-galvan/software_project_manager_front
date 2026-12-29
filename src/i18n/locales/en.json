@@ -86,7 +86,8 @@
         "por-confirmar": "Mark to confirm",
         "aceptar-propuesta": "Accept the proposal",
         "rechazar-propuesta": "Reject the proposal",
-        "restaurar-version": "Restore this version"
+        "restaurar-version": "Restore this version",
+        "invalidar": "Invalidate"
       },
       "EXPLAIN": {
         "retirar": "“{{note}}” leaves search and progress; its text is kept and the pipeline will not bring it back. It can be restored.",
@@ -95,7 +96,8 @@
         "por-confirmar": "“{{note}}” becomes an unverified hint (status “por-confirmar”).",
         "aceptar-propuesta": "The text of “{{note}}” is replaced by the version the pipeline left.",
         "rechazar-propuesta": "The version the pipeline left is discarded; “{{note}}” keeps its text.",
-        "restaurar-version": "The text of v{{version}} comes back as a new version of “{{note}}” (history is kept). The note stays unverified against today’s code until someone confirms it."
+        "restaurar-version": "The text of v{{version}} comes back as a new version of “{{note}}” (history is kept). The note stays unverified against today’s code until someone confirms it.",
+        "invalidar": "“{{note}}” becomes unverified because it contradicts the code: someone else rewrites it or, after rereading it, confirms it. Say what in the code does not match."
       }
     },
     "VERSIONS": {
@@ -113,6 +115,20 @@
         "estado": "Status change",
         "restauracion": "Restored"
       }
+    },
+    "VALIDATIONS": {
+      "TITLE": "Validations against the code",
+      "EVENTS": "Confirmations and invalidations",
+      "BASIS": "Current baseline",
+      "KIND": {
+        "confirmacion": "Confirmed",
+        "invalidacion": "Invalidated"
+      },
+      "AGAINST": "against {{commit}}",
+      "WITHOUT_AST": "without AST",
+      "REVIEWED": "reviewed {{commit}}",
+      "NOT_CHECKED": "no code fingerprint",
+      "ATTESTED": "confirmed without checking the code"
     }
   },
   "NAV": {
@@ -687,7 +703,9 @@
     "TOKEN_LABEL": "Token",
     "TOKEN_COMMAND": "Connect Claude Code",
     "TOKEN_COMMAND_HINT": "The person runs it once on their machine. Reading stays open; this token adds writing.",
-    "TOKEN_DONE": "I copied it"
+    "TOKEN_DONE": "I copied it",
+    "REASON_INVALIDATED": "invalidated by an agent",
+    "REASON_RESTORED": "a version was restored"
   },
   "ADMIN": {
     "SAVE": "Save",

@@ -26,6 +26,11 @@ describe('availableActions', () => {
     ]);
   });
 
+  it('una nota de endpoint o de módulo además se invalida', () => {
+    expect(availableActions(live, 'confirmada', 'endpoint')).toEqual(['por-confirmar', 'invalidar', 'retirar']);
+    expect(availableActions(live, 'confirmada', 'glosario')).toEqual(['por-confirmar', 'retirar']);
+  });
+
   it('retirada u obsoleta solo se restaura', () => {
     expect(availableActions({ ...live, state: 'retirada' }, 'confirmada')).toEqual(['restaurar']);
     expect(availableActions({ ...live, state: 'obsoleta' }, 'confirmada')).toEqual(['restaurar']);

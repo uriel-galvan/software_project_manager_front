@@ -210,8 +210,14 @@ export function canConfirmService(me: Me | null, slug: string, allSlugs: readonl
 
 /** Clave i18n del motivo de desfase (contrato o código). */
 export function staleReasonKey(reason: StaleReason): string {
-  return reason === 'contract' ? 'DOCS.REASON_CONTRACT' : 'DOCS.REASON_CODE';
+  return reviewReasonKey(reason);
 }
+
+/** Los motivos que no vienen del código sino de una persona o agente (fases G y H). */
+const MANUAL_REASON_KEYS: Readonly<Record<string, string>> = {
+  'agent:invalidated': 'DOCS.REASON_INVALIDATED',
+  'version:restored': 'DOCS.REASON_RESTORED',
+};
 
 /**
  * Clave i18n de por qué una nota está por revisar. Además de `contract` y `code`, la nota de módulo
@@ -219,6 +225,7 @@ export function staleReasonKey(reason: StaleReason): string {
  */
 export function reviewReasonKey(reason: string): string {
   if (reason === 'contract') return 'DOCS.REASON_CONTRACT';
+  if (Object.hasOwn(MANUAL_REASON_KEYS, reason)) return MANUAL_REASON_KEYS[reason] ?? 'DOCS.REASON_CODE';
   if (reason === 'new_endpoint') return 'DOCS.REVIEW_NEW_ENDPOINT';
   return 'DOCS.REASON_CODE';
 }

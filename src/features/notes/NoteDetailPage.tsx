@@ -16,6 +16,7 @@ import type { NoteAction } from '@/types/notes';
 import { ContractChecksSection } from './contract/ContractChecksSection';
 import { NoteLifecycleSection } from './lifecycle/NoteLifecycleSection';
 import { NoteStatusModal } from './lifecycle/NoteStatusModal';
+import { NoteValidationsSection } from './lifecycle/NoteValidationsSection';
 import { NoteVersionsSection } from './lifecycle/NoteVersionsSection';
 import { MarkdownView } from './MarkdownView';
 import './notes.css';
@@ -46,7 +47,7 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
   const noteHref = (slug: string): string => `#${routeToHash({ screen: 'note', env, noteSlug: slug })}`;
   // El hub vuelve a comprobar el permiso; aquí solo se esconde lo que no se podría hacer.
   const canChange = note.service !== null && (isHubAdmin(me) || canDocumentService(me, note.service));
-  const actions = canChange ? availableActions(note.lifecycle, note.status) : [];
+  const actions = canChange ? availableActions(note.lifecycle, note.status, note.type) : [];
 
   return (
     <section className="note-page">
@@ -95,6 +96,8 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
           }}
         />
       ) : null}
+
+      {note.validations ? <NoteValidationsSection validations={note.validations} /> : null}
 
       {note.lifecycle ? (
         <NoteVersionsSection

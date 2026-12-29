@@ -8,14 +8,18 @@ const CONFIRMED_STATUS = 'confirmada';
  * Las acciones que tienen sentido para la nota tal como está: una vigente se retira, cambia su `status`
  * o resuelve la propuesta del pipeline; una retirada u obsoleta solo se restaura (el hub explica si no puede).
  */
-export function availableActions(lifecycle: NoteLifecycle | undefined, status: string): NoteAction[] {
+export function availableActions(lifecycle: NoteLifecycle | undefined, status: string, type = ''): NoteAction[] {
   if (!lifecycle) return [];
   if (lifecycle.state !== 'vigente') return ['restaurar'];
   const actions: NoteAction[] = [status === CONFIRMED_STATUS ? 'por-confirmar' : 'confirmar'];
   if (lifecycle.has_proposal) actions.push('aceptar-propuesta', 'rechazar-propuesta');
+  // Solo las notas de endpoint y de módulo se juzgan contra el código (fase H).
+  if (INVALIDABLE_TYPES.includes(type)) actions.push('invalidar');
   actions.push('retirar');
   return actions;
 }
+
+const INVALIDABLE_TYPES: readonly string[] = ['endpoint', 'modulo'];
 
 /** `retirar` es la única que pide (opcional) la nota que la reemplaza. */
 export function asksForReplacement(action: NoteAction): boolean {
@@ -24,7 +28,7 @@ export function asksForReplacement(action: NoteAction): boolean {
 
 /** Las acciones que sacan la nota de la búsqueda y del avance van en rojo. */
 export function isDestructive(action: NoteAction): boolean {
-  return action === 'retirar' || action === 'rechazar-propuesta' || action === 'restaurar-version';
+  return action === 'retirar' || action === 'rechazar-propuesta' || action === 'restaurar-version' || action === 'invalidar';
 }
 
 export type DiffLineKind = 'file' | 'hunk' | 'add' | 'remove' | 'context';
