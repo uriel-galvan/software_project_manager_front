@@ -52,7 +52,57 @@ export interface NoteDetail extends NoteSummary {
   links: NoteLink[];
   /** La última comprobación de contrato de cada endpoint de la nota (vacío si no tiene endpoints). */
   contract_checks?: EndpointContractCheck[];
+  /** Su estado de vida y la bitácora de cambios (fase F); falta en un hub anterior. */
+  lifecycle?: NoteLifecycle;
   body: string;
+}
+
+/** `apis/knowledge/services/note_status_log.py`: vigente, retirada a mano u obsoleta (su vista salió del código). */
+export type NoteLifecycleState = 'vigente' | 'retirada' | 'obsoleta';
+
+/** `NoteAction` del hub: lo que `POST /doc-status/state/` acepta. */
+export type NoteAction =
+  | 'retirar'
+  | 'restaurar'
+  | 'confirmar'
+  | 'por-confirmar'
+  | 'aceptar-propuesta'
+  | 'rechazar-propuesta';
+
+export interface NoteRetirement {
+  by: string | null;
+  at: string | null;
+  reason: string | null;
+  /** La nota vigente que la cubre ahora, si quien la retiró lo dijo. */
+  replaced_by: string | null;
+}
+
+export interface NoteStatusEntry {
+  action: NoteAction;
+  from: string;
+  to: string;
+  reason: string;
+  by: string;
+  at: string;
+  replaced_by: string | null;
+}
+
+export interface NoteLifecycle {
+  state: NoteLifecycleState;
+  /** El pipeline dejó una versión nueva sobre una nota revisada, pendiente de aceptar o rechazar. */
+  has_proposal: boolean;
+  retired?: NoteRetirement;
+  /** Del cambio más reciente al más viejo. */
+  state_history: NoteStatusEntry[];
+}
+
+export interface NoteStatusChangeResult {
+  service: string;
+  note: string;
+  action: NoteAction;
+  state: NoteLifecycleState;
+  status: string;
+  has_proposal: boolean;
 }
 
 export interface NoteFilters {

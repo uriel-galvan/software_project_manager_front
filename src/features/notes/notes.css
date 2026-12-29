@@ -257,3 +257,71 @@
   color: var(--cp-error);
   font-weight: 600;
 }
+
+/* Fase F: estado de vida de la nota y su bitácora. */
+.note-life {
+  font-weight: 600;
+}
+
+.note-life--vigente {
+  color: var(--cp-success);
+}
+
+.note-life--retirada {
+  color: var(--cp-warning);
+}
+
+.note-life--obsoleta {
+  color: var(--cp-text-secondary);
+}
+
+.note-lifecycle__retired {
+  font-size: 12px;
+}
+
+.note-lifecycle__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-sp-2);
+  margin: var(--cp-sp-3) 0;
+}
+
+.note-action--destructive {
+  color: var(--cp-error);
+}
+
+.note-lifecycle__history {
+  margin: 0;
+  padding-left: var(--cp-sp-4);
+  font-size: 12px;
+}
+
+.note-modal {
+  display: grid;
+  gap: var(--cp-sp-4);
+  font-size: 12px;
+}
+
+.note-modal__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.note-modal__submit {
+  margin-left: auto;
+}
+
+.note-modal__field {
+  display: grid;
+  gap: 4px;
+}
+
+.note-modal__field > span:first-child {
+  font-weight: 600;
+}
+
+.note-modal__textarea {
+  height: auto;
+  padding: var(--cp-sp-3);
+  resize: vertical;
+}

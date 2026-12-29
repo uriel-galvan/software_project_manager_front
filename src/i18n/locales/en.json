@@ -62,7 +62,40 @@
       "obsolete": "Obsolete"
     },
     "STATE_CHANGED": "The code or contract of one of its endpoints changed after the note was validated.",
-    "STATE_CHANGED_SHORT": "code changed"
+    "STATE_CHANGED_SHORT": "code changed",
+    "LIFECYCLE": {
+      "TITLE": "Note status",
+      "HAS_PROPOSAL": "the pipeline left a new version to review",
+      "RETIRED_BY": "Retired by {{by}} on {{date}}",
+      "REPLACED_BY": "covered by",
+      "HISTORY": "Status log",
+      "BY": "by {{by}}",
+      "SUBMIT": "Save",
+      "REASON": "Why?",
+      "REPLACED_BY_FIELD": "Note that replaces it (optional)",
+      "REPLACED_BY_HINT": "service/live-note",
+      "STATE": {
+        "vigente": "Live",
+        "retirada": "Retired",
+        "obsoleta": "Obsolete"
+      },
+      "ACTION": {
+        "retirar": "Retire",
+        "restaurar": "Restore",
+        "confirmar": "Mark confirmed",
+        "por-confirmar": "Mark to confirm",
+        "aceptar-propuesta": "Accept the proposal",
+        "rechazar-propuesta": "Reject the proposal"
+      },
+      "EXPLAIN": {
+        "retirar": "“{{note}}” leaves search and progress; its text is kept and the pipeline will not bring it back. It can be restored.",
+        "restaurar": "“{{note}}” returns to search and progress.",
+        "confirmar": "“{{note}}” becomes a verified interpretation (status “confirmada”).",
+        "por-confirmar": "“{{note}}” becomes an unverified hint (status “por-confirmar”).",
+        "aceptar-propuesta": "The text of “{{note}}” is replaced by the version the pipeline left.",
+        "rechazar-propuesta": "The version the pipeline left is discarded; “{{note}}” keeps its text."
+      }
+    }
   },
   "NAV": {
     "STATES": "States",

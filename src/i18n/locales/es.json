@@ -62,7 +62,40 @@
       "obsolete": "Obsoleta"
     },
     "STATE_CHANGED": "El código o el contrato de un endpoint suyo cambió después de que se validó la nota.",
-    "STATE_CHANGED_SHORT": "el código cambió"
+    "STATE_CHANGED_SHORT": "el código cambió",
+    "LIFECYCLE": {
+      "TITLE": "Estado de la nota",
+      "HAS_PROPOSAL": "el pipeline dejó una versión nueva por revisar",
+      "RETIRED_BY": "Retirada por {{by}} el {{date}}",
+      "REPLACED_BY": "la cubre",
+      "HISTORY": "Bitácora de estado",
+      "BY": "por {{by}}",
+      "SUBMIT": "Guardar",
+      "REASON": "¿Por qué?",
+      "REPLACED_BY_FIELD": "Nota que la reemplaza (opcional)",
+      "REPLACED_BY_HINT": "servicio/nota-vigente",
+      "STATE": {
+        "vigente": "Vigente",
+        "retirada": "Retirada",
+        "obsoleta": "Obsoleta"
+      },
+      "ACTION": {
+        "retirar": "Retirar",
+        "restaurar": "Restaurar",
+        "confirmar": "Marcar confirmada",
+        "por-confirmar": "Marcar por confirmar",
+        "aceptar-propuesta": "Aceptar la propuesta",
+        "rechazar-propuesta": "Rechazar la propuesta"
+      },
+      "EXPLAIN": {
+        "retirar": "«{{note}}» sale de la búsqueda y del avance; su texto se conserva y el pipeline ya no la revive. Se puede restaurar.",
+        "restaurar": "«{{note}}» vuelve a la búsqueda y al avance.",
+        "confirmar": "«{{note}}» pasa a interpretación verificada (status «confirmada»).",
+        "por-confirmar": "«{{note}}» pasa a pista sin verificar (status «por-confirmar»).",
+        "aceptar-propuesta": "El texto de «{{note}}» se reemplaza por la versión que dejó el pipeline.",
+        "rechazar-propuesta": "Se descarta la versión que dejó el pipeline; «{{note}}» conserva su texto."
+      }
+    }
   },
   "NAV": {
     "STATES": "Estados",
