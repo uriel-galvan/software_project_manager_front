@@ -12,11 +12,20 @@ interface NoteStatusModalProps {
   service: string;
   note: string;
   action: NoteAction;
+  /** Con `restaurar-version`: la versión que se trae. */
+  version?: number | null;
   onClose: () => void;
   onChanged: (result: NoteStatusChangeResult) => void;
 }
 
-export function NoteStatusModal({ service, note, action, onClose, onChanged }: NoteStatusModalProps): React.ReactElement {
+export function NoteStatusModal({
+  service,
+  note,
+  action,
+  version = null,
+  onClose,
+  onChanged,
+}: NoteStatusModalProps): React.ReactElement {
   const { t } = useTranslation();
   const [reason, setReason] = useState<string>('');
   const [replacedBy, setReplacedBy] = useState<string>('');
@@ -28,7 +37,7 @@ export function NoteStatusModal({ service, note, action, onClose, onChanged }: N
   const save = (): void => {
     setIsSaving(true);
     setError('');
-    changeNoteStatus(service, note, action, reason.trim(), replacedBy.trim())
+    changeNoteStatus(service, note, action, reason.trim(), replacedBy.trim(), version)
       .then(onChanged)
       .catch((cause: unknown) => {
         setError(cause instanceof ApiError ? cause.message : String(cause));
@@ -52,7 +61,7 @@ export function NoteStatusModal({ service, note, action, onClose, onChanged }: N
       }
     >
       <div className="note-modal">
-        <div>{t(`NOTES.LIFECYCLE.EXPLAIN.${action}`, { note })}</div>
+        <div>{t(`NOTES.LIFECYCLE.EXPLAIN.${action}`, { note, version })}</div>
 
         <label className="note-modal__field">
           <span>{t('NOTES.LIFECYCLE.REASON')}</span>

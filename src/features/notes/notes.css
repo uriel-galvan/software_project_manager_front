@@ -325,3 +325,53 @@
   padding: var(--cp-sp-3);
   resize: vertical;
 }
+
+/* Fase G: versiones de la nota y su diff. */
+.note-versions {
+  list-style: none;
+  margin: 0 0 var(--cp-sp-3);
+  padding: 0;
+  font-size: 12px;
+}
+
+.note-versions__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-sp-2);
+  padding: 2px 0;
+}
+
+.note-versions__row.is-selected {
+  background: var(--cp-bg-tinted);
+}
+
+.note-versions__actions {
+  display: inline-flex;
+  gap: var(--cp-sp-2);
+  margin-left: auto;
+}
+
+.note-diff__body {
+  margin: 0;
+  padding: var(--cp-sp-3);
+  overflow-x: auto;
+  font-family: Verdana, sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  background: var(--cp-bg-card);
+  border: 1px solid var(--cp-border);
+}
+
+.note-diff__line--add {
+  color: var(--cp-success);
+}
+
+.note-diff__line--remove {
+  color: var(--cp-error);
+}
+
+.note-diff__line--hunk,
+.note-diff__line--file {
+  color: var(--cp-text-secondary);
+}

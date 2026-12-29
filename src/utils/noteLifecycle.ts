@@ -24,5 +24,21 @@ export function asksForReplacement(action: NoteAction): boolean {
 
 /** Las acciones que sacan la nota de la búsqueda y del avance van en rojo. */
 export function isDestructive(action: NoteAction): boolean {
-  return action === 'retirar' || action === 'rechazar-propuesta';
+  return action === 'retirar' || action === 'rechazar-propuesta' || action === 'restaurar-version';
+}
+
+export type DiffLineKind = 'file' | 'hunk' | 'add' | 'remove' | 'context';
+
+/** Cómo pintar una línea del diff unificado que devuelve el hub (`difflib.unified_diff`). */
+export function diffLineKind(line: string): DiffLineKind {
+  if (line.startsWith('+++') || line.startsWith('---')) return 'file';
+  if (line.startsWith('@@')) return 'hunk';
+  if (line.startsWith('+')) return 'add';
+  if (line.startsWith('-')) return 'remove';
+  return 'context';
+}
+
+/** La versión con la que se compara por omisión: la anterior a la de hoy (o ninguna si solo hay una). */
+export function defaultCompareVersion(current: number | null): number | null {
+  return current !== null && current > 1 ? current - 1 : null;
 }

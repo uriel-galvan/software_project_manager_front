@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { NoteLifecycle } from '@/types/notes';
-import { asksForReplacement, availableActions, isDestructive } from './noteLifecycle';
+import {
+  asksForReplacement,
+  availableActions,
+  defaultCompareVersion,
+  diffLineKind,
+  isDestructive,
+} from './noteLifecycle';
 
 const live: NoteLifecycle = { state: 'vigente', has_proposal: false, state_history: [] };
 
@@ -36,5 +42,19 @@ describe('acciones', () => {
     expect(isDestructive('retirar')).toBe(true);
     expect(isDestructive('rechazar-propuesta')).toBe(true);
     expect(isDestructive('confirmar')).toBe(false);
+  });
+});
+
+describe('diff', () => {
+  it('clasifica las líneas del diff unificado', () => {
+    expect(['--- v1', '+++ v2', '@@ -1 +1 @@', '+nuevo', '-viejo', ' igual'].map(diffLineKind)).toEqual([
+      'file', 'file', 'hunk', 'add', 'remove', 'context',
+    ]);
+  });
+
+  it('compara por omisión con la versión anterior', () => {
+    expect(defaultCompareVersion(3)).toBe(2);
+    expect(defaultCompareVersion(1)).toBeNull();
+    expect(defaultCompareVersion(null)).toBeNull();
   });
 });

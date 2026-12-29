@@ -85,7 +85,8 @@
         "confirmar": "Mark confirmed",
         "por-confirmar": "Mark to confirm",
         "aceptar-propuesta": "Accept the proposal",
-        "rechazar-propuesta": "Reject the proposal"
+        "rechazar-propuesta": "Reject the proposal",
+        "restaurar-version": "Restore this version"
       },
       "EXPLAIN": {
         "retirar": "“{{note}}” leaves search and progress; its text is kept and the pipeline will not bring it back. It can be restored.",
@@ -93,7 +94,24 @@
         "confirmar": "“{{note}}” becomes a verified interpretation (status “confirmada”).",
         "por-confirmar": "“{{note}}” becomes an unverified hint (status “por-confirmar”).",
         "aceptar-propuesta": "The text of “{{note}}” is replaced by the version the pipeline left.",
-        "rechazar-propuesta": "The version the pipeline left is discarded; “{{note}}” keeps its text."
+        "rechazar-propuesta": "The version the pipeline left is discarded; “{{note}}” keeps its text.",
+        "restaurar-version": "The text of v{{version}} comes back as a new version of “{{note}}” (history is kept). The note stays unverified against today’s code until someone confirms it."
+      }
+    },
+    "VERSIONS": {
+      "TITLE": "Versions ({{count}})",
+      "CURRENT": "current",
+      "COMPARE": "Compare with current",
+      "FROM": "brings back v{{version}}",
+      "DIFF_SUMMARY": "From v{{from}} to v{{to}}: {{added}} lines added, {{removed}} removed.",
+      "NO_DIFF": "The text is the same.",
+      "ORIGIN": {
+        "inicial": "Initial text",
+        "entrega": "Delivery",
+        "pipeline": "Pipeline",
+        "propuesta": "Proposal accepted",
+        "estado": "Status change",
+        "restauracion": "Restored"
       }
     }
   },

@@ -16,6 +16,7 @@ import type { NoteAction } from '@/types/notes';
 import { ContractChecksSection } from './contract/ContractChecksSection';
 import { NoteLifecycleSection } from './lifecycle/NoteLifecycleSection';
 import { NoteStatusModal } from './lifecycle/NoteStatusModal';
+import { NoteVersionsSection } from './lifecycle/NoteVersionsSection';
 import { MarkdownView } from './MarkdownView';
 import './notes.css';
 
@@ -29,6 +30,7 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
   const serviceName = useServiceName();
   const { me } = useHub();
   const [pendingAction, setPendingAction] = useState<NoteAction | null>(null);
+  const [restoreVersion, setRestoreVersion] = useState<number | null>(null);
   const request = useAsync((signal) => fetchNote(noteSlug, signal), [noteSlug]);
   const contractRows = request.data?.contract_checks ?? [];
   // La rutina solo importa si la nota tiene endpoints que comprobar; si no, ni se pide.
@@ -74,7 +76,10 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
       </article>
 
       {note.lifecycle ? (
-        <NoteLifecycleSection lifecycle={note.lifecycle} actions={actions} noteHref={noteHref} onAction={setPendingAction} />
+        <NoteLifecycleSection lifecycle={note.lifecycle} actions={actions} noteHref={noteHref} onAction={(action) => {
+          setRestoreVersion(null);
+          setPendingAction(action);
+        }} />
       ) : null}
 
       {pendingAction && note.service ? (
@@ -82,10 +87,23 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
           service={note.service}
           note={note.slug}
           action={pendingAction}
+          version={restoreVersion}
           onClose={() => setPendingAction(null)}
           onChanged={() => {
             setPendingAction(null);
             request.reload();
+          }}
+        />
+      ) : null}
+
+      {note.lifecycle ? (
+        <NoteVersionsSection
+          slug={note.slug}
+          refreshKey={note.updated_at}
+          canRestore={canChange && note.lifecycle.state === 'vigente' && !note.lifecycle.has_proposal}
+          onRestore={(version) => {
+            setRestoreVersion(version);
+            setPendingAction('restaurar-version');
           }}
         />
       ) : null}

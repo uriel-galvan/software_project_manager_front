@@ -67,7 +67,8 @@ export type NoteAction =
   | 'confirmar'
   | 'por-confirmar'
   | 'aceptar-propuesta'
-  | 'rechazar-propuesta';
+  | 'rechazar-propuesta'
+  | 'restaurar-version';
 
 export interface NoteRetirement {
   by: string | null;
@@ -108,4 +109,36 @@ export interface NoteStatusChangeResult {
 export interface NoteFilters {
   service?: string;
   includeObsolete?: boolean;
+}
+
+/** `apis/knowledge/models/note_hist.py`: de dónde vino el texto de una versión. */
+export type NoteVersionOrigin = 'inicial' | 'entrega' | 'pipeline' | 'propuesta' | 'estado' | 'restauracion';
+
+export interface NoteVersion {
+  version: number;
+  origin: NoteVersionOrigin;
+  by: string;
+  at: string;
+  /** El commit del código contra el que estaba escrita (vacío si no se supo). */
+  commit: string;
+  content_hash: string;
+  upload: number | null;
+  restored_from: number | null;
+  title: string;
+}
+
+/** `GET /notes/<slug>/versions/`: de la más nueva a la más vieja. */
+export interface NoteVersionList {
+  current: number | null;
+  total: number;
+  versions: NoteVersion[];
+}
+
+/** `GET /notes/<slug>/versions/?from_version=&to_version=`: diff unificado por líneas. */
+export interface NoteVersionDiff {
+  from: number;
+  to: number;
+  added: number;
+  removed: number;
+  diff: string[];
 }

@@ -85,7 +85,8 @@
         "confirmar": "Marcar confirmada",
         "por-confirmar": "Marcar por confirmar",
         "aceptar-propuesta": "Aceptar la propuesta",
-        "rechazar-propuesta": "Rechazar la propuesta"
+        "rechazar-propuesta": "Rechazar la propuesta",
+        "restaurar-version": "Restaurar esta versión"
       },
       "EXPLAIN": {
         "retirar": "«{{note}}» sale de la búsqueda y del avance; su texto se conserva y el pipeline ya no la revive. Se puede restaurar.",
@@ -93,7 +94,24 @@
         "confirmar": "«{{note}}» pasa a interpretación verificada (status «confirmada»).",
         "por-confirmar": "«{{note}}» pasa a pista sin verificar (status «por-confirmar»).",
         "aceptar-propuesta": "El texto de «{{note}}» se reemplaza por la versión que dejó el pipeline.",
-        "rechazar-propuesta": "Se descarta la versión que dejó el pipeline; «{{note}}» conserva su texto."
+        "rechazar-propuesta": "Se descarta la versión que dejó el pipeline; «{{note}}» conserva su texto.",
+        "restaurar-version": "El texto de la v{{version}} vuelve como versión nueva de «{{note}}» (la historia no se borra). La nota queda sin verificar contra el código de hoy hasta que alguien la confirme."
+      }
+    },
+    "VERSIONS": {
+      "TITLE": "Versiones ({{count}})",
+      "CURRENT": "la de hoy",
+      "COMPARE": "Comparar con la de hoy",
+      "FROM": "trae la v{{version}}",
+      "DIFF_SUMMARY": "De la v{{from}} a la v{{to}}: {{added}} líneas añadidas, {{removed}} quitadas.",
+      "NO_DIFF": "El texto es el mismo.",
+      "ORIGIN": {
+        "inicial": "Texto inicial",
+        "entrega": "Entrega",
+        "pipeline": "Pipeline",
+        "propuesta": "Propuesta aceptada",
+        "estado": "Cambio de status",
+        "restauracion": "Restaurada"
       }
     }
   },
