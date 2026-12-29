@@ -8,6 +8,7 @@ import type { CodeUnit } from '@/types/codegraph';
 import { countTotal, externalRelations, type Neighbours } from '@/utils/codeGraph';
 import { exactNumber } from '@/utils/format';
 import { NeighbourList } from './NeighbourList';
+import { SampleList } from './SampleList';
 
 interface ModuleNeighboursProps {
   unit: CodeUnit;
@@ -70,9 +71,7 @@ export function ModuleNeighbours({ unit, neighbours, onSelectUnit, onClose }: Mo
           {unit.unresolvedSamples.length > 0 ? (
             <details>
               <summary className="cg-muted">{t('CODEGRAPH.UNIT.UNRESOLVED_WHERE')}</summary>
-              <ul className="cg-samples cp-code">
-                {unit.unresolvedSamples.map((sample) => <li key={sample}>{sample}</li>)}
-              </ul>
+              <SampleList samples={unit.unresolvedSamples} />
             </details>
           ) : null}
           {Object.keys(unit.external).length > 0 ? (

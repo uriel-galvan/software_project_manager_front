@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CodeEdge, CodeUnit } from '@/types/codegraph';
 import { cycleIndex, edgeIndex, edgeKey, edgeWeight, isCycleEdge, isDeferredOnly } from '@/utils/codeGraph';
+import { exactNumber } from '@/utils/format';
 
 interface DependencyMatrixProps {
   units: CodeUnit[];
@@ -83,7 +84,7 @@ export function DependencyMatrix(props: DependencyMatrixProps): React.ReactEleme
                         imports: edge.imports, deferred: edge.deferred, relations: edge.relations,
                       })}
                     >
-                      {edgeWeight(edge)}
+                      {exactNumber(edgeWeight(edge))}
                     </td>
                   );
                 })}

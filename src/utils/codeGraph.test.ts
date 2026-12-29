@@ -12,6 +12,8 @@ import {
   graphTotals,
   hasRoles,
   isCycleEdge,
+  MAX_SHOWN_SAMPLES,
+  samplesNotShown,
   isDeferredOnly,
   matrixUnits,
   neighboursOf,
@@ -75,7 +77,8 @@ describe('grafo de dependencias del código', () => {
     const vales = neighboursOf(graph, 'vales');
     expect(vales.outgoing.map((n) => n.unit)).toEqual(['core', 'conteo']);
     expect(vales.incoming.map((n) => [n.unit, n.isInCycle])).toEqual([['conteo', true]]);
-    expect(neighboursOf(graph, 'core').incoming.map((n) => n.unit)).toEqual(['vales', 'nomina']);
+    // 2 FK (peso 10) pesan más que 5 imports (peso 5).
+    expect(neighboursOf(graph, 'core').incoming.map((n) => n.unit)).toEqual(['nomina', 'vales']);
   });
 
   it('una arista solo de imports dentro de funciones es diferida', () => {
@@ -144,9 +147,11 @@ describe('grafo v2: papeles, migraciones y usos por texto', () => {
     expect(hasRoles(old)).toBe(false);
   });
 
-  it('el peso suma imports, FK, migraciones y usos por texto', () => {
+  it('el peso es el mismo del hub: diferidos a la mitad, FK ×5, migraciones ×3, usos por texto ×1', () => {
     const graph = fromWire(V2);
-    expect(edgeWeight(graph.edges[0])).toBe(3 + 0 + 1 + 3);
+    expect(edgeWeight(graph.edges[0])).toBe(3 + 3 * 1 + 3);
+    expect(edgeWeight(graph.edges[1])).toBe(0.5);
+    expect(edgeWeight({ ...graph.edges[0], relations: 1 })).toBe(3 + 5 + 3 + 3);
     expect(countTotal(null)).toBe(0);
   });
 
@@ -162,5 +167,12 @@ describe('grafo v2: papeles, migraciones y usos por texto', () => {
   it('los totales nuevos solo salen si el grafo los calculaba', () => {
     expect(graphTotals(fromWire(V2))).toMatchObject({ migrations: 1, hidden: 3, unresolvedHidden: 2 });
     expect(graphTotals(fromWire(WIRE))).toMatchObject({ migrations: null, hidden: null, unresolvedHidden: null });
+  });
+
+  it('una lista de archivo:línea muestra 20 y cuenta el resto, también lo que docpipe no guardó', () => {
+    expect(samplesNotShown(5, null)).toBe(0);
+    expect(samplesNotShown(MAX_SHOWN_SAMPLES + 7, 0)).toBe(7);
+    expect(samplesNotShown(MAX_SHOWN_SAMPLES + 7, 4)).toBe(11);
+    expect(samplesNotShown(3, 2)).toBe(2);
   });
 });

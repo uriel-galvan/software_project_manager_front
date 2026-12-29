@@ -1,6 +1,7 @@
-/** DUMB — una columna de vecinos: cada uno con sus conteos y, desplegados, los `archivo:línea` de ejemplo. */
+/** DUMB — una columna de vecinos: cada uno con sus conteos y, desplegados, sus `archivo:línea`. */
 import { useTranslation } from 'react-i18next';
 import { HIDDEN_KINDS, type CodeNeighbour } from '@/types/codegraph';
+import { SampleList } from './SampleList';
 
 interface NeighbourListProps {
   title: string;
@@ -55,9 +56,7 @@ export function NeighbourList({ title, emptyText, neighbours, testId, onSelectUn
               {samplesOf(edge).length > 0 ? (
                 <details>
                   <summary className="cg-muted">{t('CODEGRAPH.NEIGHBOURS.WHERE')}</summary>
-                  <ul className="cg-samples cp-code">
-                    {samplesOf(edge).map((sample) => <li key={sample}>{sample}</li>)}
-                  </ul>
+                  <SampleList samples={samplesOf(edge)} omitted={edge.samplesOmitted} />
                 </details>
               ) : null}
             </li>

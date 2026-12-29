@@ -46,6 +46,8 @@ export interface CodeEdge {
   relationSamples: string[];
   migrationSamples: string[];
   hiddenSamples: string[];
+  /** `archivo:línea` que no cupieron en el tope de docpipe; `null` = grafo anterior a v3 (guardaba solo ejemplos). */
+  samplesOmitted: number | null;
 }
 
 export interface CodeGraph {
@@ -123,6 +125,8 @@ export interface CodeEdgeWire {
   hidden?: Partial<Record<HiddenKind, number>> | null;
   migration_samples?: string[];
   hidden_samples?: string[];
+  /** Desde el grafo v3. */
+  samples_omitted?: number | null;
 }
 
 export interface CodeGraphWire {

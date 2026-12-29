@@ -10,7 +10,7 @@ function unit(name: string): CodeUnit {
 
 function edge(source: string, target: string, imports = 1, deferred = 0, relations = 0): CodeEdge {
   return { source, target, imports, deferred, relations, migrations: null, hidden: null, samples: [],
-    relationSamples: [], migrationSamples: [], hiddenSamples: [] };
+    relationSamples: [], migrationSamples: [], hiddenSamples: [], samplesOmitted: null };
 }
 
 // vales ↔ conteo es un ciclo; vales y nomina usan core; api usa a vales; suelto no toca a nadie.

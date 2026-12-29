@@ -42,6 +42,7 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
       relationSamples: edge.relation_samples,
       migrationSamples: edge.migration_samples ?? [],
       hiddenSamples: edge.hidden_samples ?? [],
+      samplesOmitted: edge.samples_omitted ?? null,
     })),
     cycles: wire.cycles,
     domainCycles: wire.domain_cycles ?? null,
@@ -67,9 +68,18 @@ export function countTotal(counts: Partial<Record<HiddenKind, number>> | null): 
   return Object.values(counts ?? {}).reduce((sum, count) => sum + (count ?? 0), 0);
 }
 
-/** Lo que pesa una arista en la matriz: imports, relaciones entre modelos, migraciones y usos por texto. */
+/** Factores del peso (AC-D6 del plan de acoplamiento), los mismos que usa el hub para `weight` y `cortes`. */
+const WEIGHT_DEFERRED = 0.5;
+const WEIGHT_RELATION = 5;
+const WEIGHT_MIGRATION = 3;
+
+/**
+ * Lo que cuesta cortar una arista: un import dentro de una función vale medio (se mueve sin tocar el arranque) y una
+ * FK cinco, una migración tres (obligan a separar la base); cada uso por texto, uno.
+ */
 export function edgeWeight(edge: CodeEdge): number {
-  return edge.imports + edge.relations + (edge.migrations ?? 0) + countTotal(edge.hidden);
+  return (edge.imports - edge.deferred) + WEIGHT_DEFERRED * edge.deferred + WEIGHT_RELATION * edge.relations
+    + WEIGHT_MIGRATION * (edge.migrations ?? 0) + countTotal(edge.hidden);
 }
 
 /** El grafo trae papeles (v2): se puede separar el negocio de la infraestructura y las herramientas. */
@@ -197,4 +207,12 @@ export function cycleExample(graph: CodeGraph): CycleExample | null {
 /** Total de FK a modelos de fuera del repo (sobre todo el usuario de Django). */
 export function externalRelations(unit: CodeUnit): number {
   return Object.values(unit.external).reduce((sum, count) => sum + count, 0);
+}
+
+/** Cuántos `archivo:línea` se muestran de una lista; el resto se resume en «y N más». */
+export const MAX_SHOWN_SAMPLES = 20;
+
+/** Los que no se muestran: los que pasan de `MAX_SHOWN_SAMPLES` más los que docpipe no guardó (`null`: no se sabe). */
+export function samplesNotShown(total: number, omitted: number | null): number {
+  return Math.max(0, total - MAX_SHOWN_SAMPLES) + (omitted ?? 0);
 }
