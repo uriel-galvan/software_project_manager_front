@@ -1274,7 +1274,42 @@
       "DOMAIN_ONLY": "Solo negocio (sin infraestructura ni herramientas)",
       "SUBPACKAGES": "Separar los subpaquetes de cada app",
       "SUBPACKAGES_WARNING": "Por subpaquete: sacar un subpaquete a otro repo pide antes convertirlo en app, porque sus modelos y migraciones pertenecen a la app que lo contiene.",
-      "NO_SUBPACKAGES": "El último análisis es de una versión de docpipe anterior a la 4 y no trae subpaquetes: se muestra por app."
+      "NO_SUBPACKAGES": "El último análisis es de una versión de docpipe anterior a la 4 y no trae subpaquetes: se muestra por app.",
+      "GROUPS": "Grupos"
+    },
+    "GROUPS": {
+      "TITLE": "Grupos de módulos muy unidos",
+      "LOADING": "Calculando los grupos de módulos",
+      "EMPTY_TITLE": "No hay grupos que sugerir",
+      "EMPTY_BODY": "El último análisis no trae dependencias entre módulos de negocio, o aún no se ha publicado ninguno.",
+      "HELP": "Sugerencia para partir el servicio, sin IA: cada grupo junta módulos de negocio que se usan mucho entre sí y poco con el resto (las FK pesan 5 y las migraciones 3). La infraestructura y las herramientas quedan fuera porque las usa todo el mundo. Qué significa cada grupo en el negocio lo decide una persona.",
+      "HELP_ALL": "Sugerencia para partir el servicio, sin IA: cada grupo junta módulos que se usan mucho entre sí y poco con el resto. Este análisis es de un docpipe sin papeles, así que entran todos los módulos, también la infraestructura. Qué significa cada grupo en el negocio lo decide una persona.",
+      "MODULARITY": "Modularidad {{value}}",
+      "STRENGTH": {
+        "WEAK": "grupos poco separados",
+        "MODERATE": "grupos algo separados",
+        "STRONG": "grupos bien separados"
+      },
+      "GROUP": "Grupo {{id}}",
+      "MODULES_one": "{{count}} módulo",
+      "MODULES_other": "{{count}} módulos",
+      "LINES": "{{value}} líneas",
+      "MODELS_one": "{{count}} modelo",
+      "MODELS_other": "{{count}} modelos",
+      "ISOLATED_one": "{{count}} módulo de negocio sin dependencias de negocio (no se agrupa)",
+      "ISOLATED_other": "{{count}} módulos de negocio sin dependencias de negocio (no se agrupan)",
+      "EXCLUDED_one": "{{count}} módulo de infraestructura o herramientas, fuera del cálculo",
+      "EXCLUDED_other": "{{count}} módulos de infraestructura o herramientas, fuera del cálculo",
+      "BETWEEN_TITLE": "Lo que quedaría entre grupos",
+      "BETWEEN_HELP": "Si se partiera por estos grupos, estas dependencias cruzarían de un repo a otro: «Grupo 2 → Grupo 3» quiere decir que el grupo 2 usa al 3. Del par más pesado al más ligero.",
+      "BETWEEN_NONE": "Ninguna: los grupos no dependen unos de otros.",
+      "PAIR": "Grupo {{from}} → Grupo {{to}}",
+      "WEIGHT": "peso {{value}}",
+      "DEPENDENCIES_one": "{{count}} dependencia",
+      "DEPENDENCIES_other": "{{count}} dependencias",
+      "HEAVIEST": "Las más pesadas",
+      "BETWEEN_OMITTED_one": "{{count}} par de grupos más, no listado",
+      "BETWEEN_OMITTED_other": "{{count}} pares de grupos más, no listados"
     },
     "DIAGRAM": {
       "TITLE": "Diagrama de dependencias",

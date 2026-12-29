@@ -1,11 +1,11 @@
 /**
- * DUMB — elige cómo ver las dependencias (diagrama o matriz), si ver solo el negocio (grafo con papeles) y si separar
+ * DUMB — elige cómo ver las dependencias (diagrama, matriz o grupos de módulos muy unidos), si ver solo el negocio (grafo con papeles) y si separar
  * los subpaquetes de cada app (grafo v4).
  */
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 
-export type CodeGraphView = 'diagram' | 'matrix';
+export type CodeGraphView = 'diagram' | 'matrix' | 'groups';
 
 interface CodeGraphViewSwitchProps {
   view: CodeGraphView;
@@ -42,8 +42,9 @@ export function CodeGraphViewSwitch({
       <div className="cg-switch" role="group" aria-label={t('CODEGRAPH.VIEW.LABEL')}>
         {option('diagram', 'account_tree', t('CODEGRAPH.VIEW.DIAGRAM'))}
         {option('matrix', 'grid_on', t('CODEGRAPH.VIEW.MATRIX'))}
+        {option('groups', 'hub', t('CODEGRAPH.VIEW.GROUPS'))}
       </div>
-      {canFilterDomain ? (
+      {canFilterDomain && view !== 'groups' ? (
         <label className="cg-filter">
           <input
             type="checkbox"

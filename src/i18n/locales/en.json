@@ -1274,7 +1274,42 @@
       "DOMAIN_ONLY": "Business only (no infrastructure or tooling)",
       "SUBPACKAGES": "Split each app into its subpackages",
       "SUBPACKAGES_WARNING": "By subpackage: moving a subpackage to another repo first requires turning it into an app, because its models and migrations belong to the app that contains it.",
-      "NO_SUBPACKAGES": "The last analysis comes from a docpipe older than version 4 and has no subpackages: it is shown by app."
+      "NO_SUBPACKAGES": "The last analysis comes from a docpipe older than version 4 and has no subpackages: it is shown by app.",
+      "GROUPS": "Groups"
+    },
+    "GROUPS": {
+      "TITLE": "Tightly knit module groups",
+      "LOADING": "Computing module groups",
+      "EMPTY_TITLE": "No groups to suggest",
+      "EMPTY_BODY": "The last analysis has no dependencies between business modules, or none has been published yet.",
+      "HELP": "A suggestion for splitting the service, without AI: each group gathers business modules that use each other a lot and the rest little (FKs weigh 5 and migrations 3). Infrastructure and tooling are left out because everyone uses them. A person decides what each group means for the business.",
+      "HELP_ALL": "A suggestion for splitting the service, without AI: each group gathers modules that use each other a lot and the rest little. This analysis comes from a docpipe without roles, so every module is included, infrastructure too. A person decides what each group means for the business.",
+      "MODULARITY": "Modularity {{value}}",
+      "STRENGTH": {
+        "WEAK": "groups barely separated",
+        "MODERATE": "groups somewhat separated",
+        "STRONG": "groups well separated"
+      },
+      "GROUP": "Group {{id}}",
+      "MODULES_one": "{{count}} module",
+      "MODULES_other": "{{count}} modules",
+      "LINES": "{{value}} lines",
+      "MODELS_one": "{{count}} model",
+      "MODELS_other": "{{count}} models",
+      "ISOLATED_one": "{{count}} business module with no business dependencies (not grouped)",
+      "ISOLATED_other": "{{count}} business modules with no business dependencies (not grouped)",
+      "EXCLUDED_one": "{{count}} infrastructure or tooling module, left out",
+      "EXCLUDED_other": "{{count}} infrastructure or tooling modules, left out",
+      "BETWEEN_TITLE": "What would sit between groups",
+      "BETWEEN_HELP": "If the service were split along these groups, these dependencies would cross from one repo to another: \"Group 2 → Group 3\" means group 2 uses group 3. Heaviest pair first.",
+      "BETWEEN_NONE": "None: the groups do not depend on each other.",
+      "PAIR": "Group {{from}} → Group {{to}}",
+      "WEIGHT": "weight {{value}}",
+      "DEPENDENCIES_one": "{{count}} dependency",
+      "DEPENDENCIES_other": "{{count}} dependencies",
+      "HEAVIEST": "The heaviest",
+      "BETWEEN_OMITTED_one": "{{count}} more group pair, not listed",
+      "BETWEEN_OMITTED_other": "{{count}} more group pairs, not listed"
     },
     "DIAGRAM": {
       "TITLE": "Dependency diagram",

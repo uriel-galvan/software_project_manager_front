@@ -14,9 +14,10 @@ import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { cycleExample, domainOnly, graphTotals, hasRoles, matrixUnits, neighboursOf } from '@/utils/codeGraph';
 import { layoutDiagram } from '@/utils/codeGraphLayout';
+import { CodeCommunitiesSection } from './CodeCommunitiesSection';
 import { CodeGraphGuide } from './CodeGraphGuide';
 import { CodeGraphSummary } from './CodeGraphSummary';
-import { CodeGraphViewSwitch } from './CodeGraphViewSwitch';
+import { CodeGraphViewSwitch, type CodeGraphView } from './CodeGraphViewSwitch';
 import { DependencyDiagram } from './DependencyDiagram';
 import { DependencyMatrix } from './DependencyMatrix';
 import { ModuleDocumentation } from './ModuleDocumentation';
@@ -24,6 +25,11 @@ import { ModuleNeighbours } from './ModuleNeighbours';
 import { UnitRoleModal } from './UnitRoleModal';
 import { useGuidePreference } from './useGuidePreference';
 import './code-graph.css';
+
+/** La vista vive en la URL (`?view=matrix|groups`); sin ella, el diagrama. */
+function parseView(value: string | null): CodeGraphView {
+  return value === 'matrix' || value === 'groups' ? value : 'diagram';
+}
 
 interface CodeGraphTabProps {
   slug: string;
@@ -43,7 +49,7 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
   const requested = query.get('unit');
   const selectedUnit = data?.units.find((unit) => unit.name === requested) ?? null;
   const isOnlyConnected = query.get('all') !== '1';
-  const view = query.get('view') === 'matrix' ? 'matrix' : 'diagram';
+  const view = parseView(query.get('view'));
   const canFilterDomain = data ? hasRoles(data) : false;
   const isDomainOnly = canFilterDomain && query.get('domain') === '1';
   // Lo que se dibuja: todo el grafo, o solo el negocio (sin infraestructura ni herramientas) y sus ciclos.
@@ -135,7 +141,7 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
       )}
       <CodeGraphViewSwitch
         view={view}
-        onChange={(next) => patch({ view: next === 'matrix' ? 'matrix' : undefined })}
+        onChange={(next) => patch({ view: next === 'diagram' ? undefined : next })}
         canFilterDomain={canFilterDomain}
         isDomainOnly={isDomainOnly}
         onToggleDomainOnly={(value) => patch({ domain: value ? '1' : undefined })}
@@ -143,7 +149,9 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
         isSplit={level === 'subpackage'}
         onToggleSplit={(value) => patch({ level: value ? 'subpackage' : undefined, unit: undefined })}
       />
-      {layout ? (
+      {view === 'groups' ? (
+        <CodeCommunitiesSection slug={slug} level={level} selected={selectedUnit?.name ?? null} onSelectUnit={selectUnit} />
+      ) : layout ? (
         <DependencyDiagram
           layout={layout}
           selected={selectedUnit?.name ?? null}

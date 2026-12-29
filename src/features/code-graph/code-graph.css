@@ -657,3 +657,55 @@
 .cg-error {
   color: var(--cp-error);
 }
+
+/* Fase D: grupos de módulos muy unidos. */
+.cg-groups {
+  display: grid;
+  gap: var(--cp-sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cg-group {
+  display: grid;
+  gap: var(--cp-sp-2);
+  padding: var(--cp-sp-2) var(--cp-sp-3);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r);
+  background: var(--cp-bg-card);
+}
+
+.cg-group h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cg-chip--unit {
+  cursor: pointer;
+  color: var(--cp-text-primary);
+}
+
+.cg-chip--unit:hover,
+.cg-chip--unit.is-active {
+  border-color: var(--cp-primary-500);
+  background: var(--cp-bg-tinted);
+}
+
+.cg-chip--strength-strong {
+  border-color: var(--cp-success-border);
+  background: var(--cp-success-surface);
+  color: var(--cp-text-primary);
+}
+
+.cg-chip--strength-moderate {
+  border-color: var(--cp-info-border);
+  background: var(--cp-info-surface);
+  color: var(--cp-text-primary);
+}
+
+.cg-chip--strength-weak {
+  border-color: var(--cp-warning-border);
+  background: var(--cp-warning-surface);
+  color: var(--cp-text-primary);
+}
