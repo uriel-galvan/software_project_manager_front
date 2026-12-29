@@ -491,6 +491,8 @@ export interface DocServiceStatus {
   orphan_notes: number;
   /** De los sin verificar, los que lo están porque su contrato o código cambió desde la validación. */
   pending_analysis: number;
+  /** De los validados, los que tienen aviso `code:deep` (fase E); un hub anterior no lo manda. */
+  deep_changes?: number;
   documented_pct: number;
   current_pct: number;
   unattributed: Unattributed;
@@ -555,7 +557,12 @@ export interface DocStatusRow {
   doc_status: DocStatusKind;
   change_detected?: boolean;
   stale_reasons?: StaleReason[];
+  /** Dónde cambió el código: la vista o lo que llama directo (`core`) o un modelo (`model`). */
+  code_scope?: 'core' | 'model';
   changed_functions?: string[];
+  /** `code:deep`: la nota sigue validada, pero cambió código lejano de su ruta (`notice_functions`). */
+  notice?: 'code:deep';
+  notice_functions?: string[];
   documented_commit?: string;
   head_commit?: string;
 }
@@ -569,6 +576,8 @@ export interface DocStatus {
   pending?: DocStatusRow[];
   /** Sin verificar PORQUE su código o contrato cambió desde la validación. */
   changed?: DocStatusRow[];
+  /** Validadas, con aviso `code:deep`: cambió código lejano (fase E). */
+  noticed?: DocStatusRow[];
   orphan_notes?: string[];
 }
 

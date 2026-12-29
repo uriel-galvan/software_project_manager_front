@@ -539,6 +539,8 @@
     "STATE_MORE": "and {{count}} more",
     "STATE_ORPHAN_LIST": "Notes whose endpoints were retired",
     "STATE_FUNCTIONS": "functions: {{list}}",
+    "STATE_DEEP_LIST": "Validated with a notice — distant code in its route changed",
+    "STATE_DEEP_HELP": "The note is still validated: code two or more calls away from the view changed (not the view, its serializer or a model). It does not lower the progress; reread it if the function looks important.",
     "STATE_DOCUMENTED": "Documented",
     "STATE_CURRENT": "Validated by agent",
     "STATE_ANALYSIS": "Changed",

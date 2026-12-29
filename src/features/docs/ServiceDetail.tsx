@@ -21,6 +21,7 @@ import {
   unattributedTone,
 } from '@/utils/docs';
 import { ConfirmNoteModal } from './ConfirmNoteModal';
+import { DeepChangeList } from './DeepChangeList';
 import { TrendChart } from './TrendChart';
 import type {
   DocConfirmResult,
@@ -225,6 +226,8 @@ export function ServiceDetail({
           ))}
         </>
       ) : null}
+
+      <DeepChangeList rows={status.noticed ?? []} sectionStyle={SECTION} mutedStyle={MUTED} />
 
       {pending.length > 0 ? (
         <>

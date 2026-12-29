@@ -539,6 +539,8 @@
     "STATE_MORE": "y {{count}} más",
     "STATE_ORPHAN_LIST": "Notas cuyos endpoints ya se retiraron",
     "STATE_FUNCTIONS": "funciones: {{list}}",
+    "STATE_DEEP_LIST": "Validadas con aviso — cambió código lejano de su ruta",
+    "STATE_DEEP_HELP": "La nota sigue validada: cambió código a dos o más llamadas de la vista (no la vista, su serializer ni un modelo). No baja el avance; reléela si la función te parece importante.",
     "STATE_DOCUMENTED": "Documentado",
     "STATE_CURRENT": "Validado por agente",
     "STATE_ANALYSIS": "Con cambios",
