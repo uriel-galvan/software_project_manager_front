@@ -9,9 +9,11 @@ interface MarkdownViewProps {
   links: readonly NoteLink[];
   /** Hash de una nota (`#/dev/notes/…`). */
   noteHref: (slug: string) => string;
+  /** Si viene, un `[[enlace]]` se abre aquí mismo en vez de navegar a la pantalla de la nota. */
+  onOpenNote?: (slug: string) => void;
 }
 
-export function MarkdownView({ source, links, noteHref }: MarkdownViewProps): React.ReactElement {
+export function MarkdownView({ source, links, noteHref, onOpenNote }: MarkdownViewProps): React.ReactElement {
   const { t } = useTranslation();
   const bySlug = new Map(links.map((link) => [link.target, link]));
 
@@ -28,10 +30,13 @@ export function MarkdownView({ source, links, noteHref }: MarkdownViewProps): Re
           return <em key={index}>{renderInline(node.children)}</em>;
         case 'link':
           return <a key={index} href={node.href} target="_blank" rel="noopener noreferrer">{node.text}</a>;
+        case 'ref':
+          return <sup key={index} className="note-ref" aria-label={t('UX.GLOSSARY_REF_MARK', { n: node.n })}>{node.n}</sup>;
         case 'wikilink': {
           const target = bySlug.get(node.target);
           return target?.slug ? (
-            <a key={index} className="note-wikilink" href={noteHref(target.slug)} title={target.title ?? undefined}>
+            <a key={index} className="note-wikilink" href={noteHref(target.slug)} title={target.title ?? undefined}
+              onClick={onOpenNote ? (event) => { event.preventDefault(); onOpenNote(target.slug ?? ''); } : undefined}>
               {node.label}
             </a>
           ) : (

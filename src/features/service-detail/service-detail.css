@@ -49,18 +49,8 @@
 /* Dependencias */
 .svc-window { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cp-sp-3); }
 .svc-window p { margin: 0; max-width: 70ch; }
+.svc-deps-title h2 { margin: 0 0 var(--cp-sp-1); font-size: 22px; }
 .svc-window-control, .svc-selector { display: flex; align-items: center; gap: var(--cp-sp-3); color: var(--cp-text-secondary); }
-.svc-flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(150px, 0.7fr) auto minmax(0, 1fr); gap: var(--cp-sp-4); align-items: center; padding: var(--cp-sp-5); }
-.svc-flow-column { display: flex; flex-direction: column; gap: var(--cp-sp-2); align-self: stretch; min-width: 0; }
-.svc-flow-column h3 { margin: 0; font-size: var(--cp-fs-small); text-transform: uppercase; letter-spacing: .06em; color: var(--cp-text-secondary); }
-.svc-flow-column ul { display: flex; flex-direction: column; gap: var(--cp-sp-2); margin: 0; padding: 0; list-style: none; }
-.svc-flow-node { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-inset); }
-.svc-flow-node--stale { opacity: .6; }
-.svc-flow-node > button { border: 0; background: transparent; padding: 0; min-height: 24px; text-align: left; cursor: pointer; font: inherit; color: inherit; }
-.svc-flow-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cp-sp-2); font-size: var(--cp-fs-small); }
-.svc-flow-warning { background: var(--cp-warning-surface); color: var(--cp-warning-fg); font-weight: 600; }
-.svc-flow-empty { margin: 0; padding: var(--cp-sp-4); border: 1px dashed var(--cp-border-strong); border-radius: var(--cp-r-lg); color: var(--cp-text-secondary); }
-.svc-flow-center { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--cp-sp-4); border: 2px solid var(--cp-primary-500); border-radius: var(--cp-r-lg); background: var(--cp-primary-50); text-align: center; overflow-wrap: anywhere; }
 
 /* Endpoints: filtros */
 .svc-filters { display: flex; flex-direction: column; gap: var(--cp-sp-3); padding: var(--cp-sp-4) var(--cp-sp-5); }
@@ -74,8 +64,6 @@
 
 @media (max-width: 1099px) {
   .svc-grid { grid-template-columns: minmax(0, 1fr); }
-  .svc-flow { grid-template-columns: minmax(0, 1fr); }
-  .svc-flow > .material-icons { transform: rotate(90deg); justify-self: center; }
 }
 @media (max-width: 767px) {
   .svc-header, .svc-body { padding-left: var(--cp-sp-4); padding-right: var(--cp-sp-4); }

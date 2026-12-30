@@ -1,0 +1,103 @@
+/* Grafo de dependencias de un endpoint sobre el lienzo de React Flow: solo variables `--cp-*`. */
+
+.cg-gservice {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 5px 8px;
+  border: 1px dashed var(--cp-border-strong);
+  border-radius: var(--cp-r);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: grab;
+}
+
+.cg-gservice-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cp-text-secondary);
+  font-size: var(--cp-fs-small);
+  font-weight: 600;
+}
+
+.cg-gnode {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-sm);
+  background: var(--cp-bg-card);
+  color: var(--cp-text-primary);
+}
+
+.cg-gnode--root {
+  border: 1.5px solid var(--cp-primary-500);
+  background: var(--cp-primary-50);
+}
+
+.cg-gnode--task,
+.cg-gnode--label {
+  border: 1px dashed var(--cp-border-strong);
+  background: var(--cp-n-100);
+}
+
+.cg-gnode.is-stale {
+  opacity: 0.55;
+}
+
+.cg-gnode.is-link:hover,
+.cg-gnode.is-link:focus-visible {
+  border-color: var(--cp-primary-500);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--cp-ring);
+}
+
+.cg-gnode.is-link .cg-gnode-path {
+  color: var(--cp-primary-500);
+}
+
+.cg-gnode-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cg-gnode-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--cp-fs-small);
+}
+
+.cg-gnode-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 12px;
+  color: var(--cp-text-secondary);
+  font-size: 10px;
+}
+
+.cg-gedge.react-flow__edge-path {
+  stroke: var(--cp-border-strong);
+  opacity: 0.75;
+}
+
+.cg-gedge.is-stale.react-flow__edge-path {
+  stroke-dasharray: 5 4;
+  opacity: 0.45;
+}
+
+.cg-flow .react-flow__edge-text {
+  fill: var(--cp-text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+}

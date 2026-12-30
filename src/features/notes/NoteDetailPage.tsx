@@ -18,7 +18,7 @@ import { NoteLifecycleSection } from './lifecycle/NoteLifecycleSection';
 import { NoteStatusModal } from './lifecycle/NoteStatusModal';
 import { NoteValidationsSection } from './lifecycle/NoteValidationsSection';
 import { NoteVersionsSection } from './lifecycle/NoteVersionsSection';
-import { MarkdownView } from './MarkdownView';
+import { NoteReader } from './NoteReader';
 import './notes.css';
 
 interface NoteDetailPageProps {
@@ -73,9 +73,7 @@ export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.Re
         <p className="cp-code note-muted">{note.slug}</p>
       </header>
 
-      <article className="cp-card note-article">
-        <MarkdownView source={note.body} links={note.links} noteHref={noteHref} />
-      </article>
+      <NoteReader note={note} noteHref={noteHref} showTitle={false} testId="note-reader" />
 
       {note.lifecycle ? (
         <NoteLifecycleSection lifecycle={note.lifecycle} actions={actions} noteHref={noteHref} onAction={(action) => {

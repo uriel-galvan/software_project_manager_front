@@ -1,9 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { compactNumber } from '@/utils/format';
-import { GraphCanvas } from './GraphCanvas';
 import { layoutGraph } from './graphLayout';
 import type { DependencyGraph } from './useDependencyGraph';
+
+const GraphFlow = lazy(() => import('./GraphFlow'));
 
 /** A partir de aquí el grafo deja de ser legible y se ofrece una salida. */
 const DENSE_THRESHOLD = 8;
@@ -109,11 +111,10 @@ export function DependencyGraphView(props: DependencyGraphViewProps): React.Reac
       {layout.nodes.length === 0 ? (
         <EmptyState compact icon="account_tree" title={t('ENDPOINT.GRAPH_EMPTY')} />
       ) : (
-        <GraphCanvas
-          layout={layout}
-          serviceName={props.serviceName}
-          onOpenEndpoint={props.onOpenEndpoint}
-        />
+        <Suspense fallback={<div className="cg-flow-loading" role="status">{t('UX.EXPLORER_LAYOUT_LOADING')}</div>}>
+          <GraphFlow layout={layout} edges={props.graph.edges} serviceName={props.serviceName}
+            onOpenEndpoint={props.onOpenEndpoint} />
+        </Suspense>
       )}
 
       <div

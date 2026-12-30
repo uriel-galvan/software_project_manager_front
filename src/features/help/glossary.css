@@ -1,0 +1,57 @@
+/* Glosario: buscador, filtros por servicio, lista por letra o por motivo, y la definición. Solo variables `--cp-*`. */
+
+.gl-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--cp-sp-4); }
+
+.gl-tabs { display: inline-flex; gap: var(--cp-sp-2); }
+.gl-tabs button {
+  min-height: var(--cp-control-h); padding: 0 var(--cp-sp-5); border: 1px solid var(--cp-border); border-radius: var(--cp-r);
+  background: var(--cp-bg-card); color: var(--cp-text-primary); font: inherit; font-weight: 600; cursor: pointer;
+}
+.gl-tabs button[aria-pressed='true'] { background: var(--cp-brand); border-color: var(--cp-brand); color: var(--cp-text-inverse); }
+
+.gl-search {
+  width: 100%; box-sizing: border-box; min-height: 52px; margin: var(--cp-sp-4) 0; padding: 0 var(--cp-sp-5);
+  border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg, 10px); background: var(--cp-bg-card);
+  color: var(--cp-text-primary); font: inherit; font-size: var(--cp-fs-body);
+}
+.gl-search:focus-visible { outline: none; border-color: var(--cp-primary-500); box-shadow: 0 0 0 2px var(--cp-ring); }
+
+.gl-admin { display: flex; gap: var(--cp-sp-4); margin: 0 0 var(--cp-sp-4); }
+.gl-admin a { font-weight: 600; }
+
+.gl-chips { display: flex; flex-wrap: wrap; gap: var(--cp-sp-2); margin-bottom: var(--cp-sp-3); }
+.gl-chip {
+  min-height: var(--cp-control-h); padding: 0 var(--cp-sp-4); border: 1px solid var(--cp-border); border-radius: var(--cp-r);
+  background: var(--cp-bg-card); color: var(--cp-text-primary); font: inherit; font-weight: 600; cursor: pointer;
+}
+.gl-chip[aria-pressed='true'] { background: var(--cp-brand); border-color: var(--cp-brand); color: var(--cp-text-inverse); }
+
+.gl-status { min-height: 20px; margin: 0 0 var(--cp-sp-2); color: var(--cp-text-secondary); font-size: var(--cp-fs-small); }
+
+.gl-split { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: var(--cp-sp-4); align-items: start; }
+@media (max-width: 900px) { .gl-split { grid-template-columns: minmax(0, 1fr); } }
+
+.gl-list {
+  max-height: 640px; overflow-y: auto; padding: var(--cp-sp-2); border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-lg, 10px); background: var(--cp-bg-card);
+}
+.gl-group { margin-bottom: var(--cp-sp-2); }
+.gl-letter { margin: var(--cp-sp-3) var(--cp-sp-3) var(--cp-sp-1); color: var(--cp-text-secondary); font-size: var(--cp-fs-small); font-weight: 700; }
+.gl-hint { margin: 0 var(--cp-sp-3) var(--cp-sp-1); color: var(--cp-text-muted); font-size: var(--cp-fs-small); }
+.gl-rows { margin: 0; padding: 0; list-style: none; }
+.gl-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--cp-sp-3); width: 100%; padding: var(--cp-sp-3);
+  border: 0; border-radius: var(--cp-r); background: transparent; color: var(--cp-text-primary); font: inherit; text-align: left; cursor: pointer;
+}
+.gl-row:hover, .gl-row:focus-visible { background: var(--cp-bg-tinted); outline: none; }
+.gl-row.is-selected { background: var(--cp-primary-50); }
+.gl-row-title { font-weight: 600; overflow-wrap: anywhere; }
+.gl-row-side { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.gl-row-service { color: var(--cp-text-secondary); font-size: var(--cp-fs-small); }
+.gl-why { padding: 0 var(--cp-sp-2); border-radius: 999px; background: var(--cp-n-100); color: var(--cp-text-secondary); font-size: 10px; font-weight: 600; white-space: nowrap; }
+.gl-why--exact { background: var(--cp-success-surface); color: var(--cp-success); }
+.gl-why--meaning { background: var(--cp-info-surface, var(--cp-primary-50)); color: var(--cp-primary-700); }
+
+
+/* Cargando / error de un término: la lectura en sí vive en notes/noteReader.css. */
+.gl-detail { padding: var(--cp-sp-5) var(--cp-sp-6); border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-card); }

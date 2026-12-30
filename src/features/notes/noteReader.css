@@ -1,0 +1,30 @@
+/* Lectura de una nota (glosario y notas técnicas): columna principal + carril lateral. */
+.nr { border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-card); overflow: hidden; }
+.nr-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.nr-grid--rail { grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); }
+@media (max-width: 1100px) { .nr-grid--rail { grid-template-columns: minmax(0, 1fr); } }
+.nr-main { padding: var(--cp-sp-6) 32px; min-width: 0; }
+.nr-service { display: inline-block; padding: 2px var(--cp-sp-4); border-radius: 999px; background: var(--cp-primary-50); color: var(--cp-primary-700); font-size: var(--cp-fs-small); font-weight: 600; }
+.nr-main h2 { margin: var(--cp-sp-4) 0 var(--cp-sp-3); font-size: 28px; line-height: 1.2; color: var(--cp-text-primary); }
+.nr-lede { max-width: 90ch; margin: 0 0 var(--cp-sp-5); font-size: 17px; line-height: 1.6; color: var(--cp-text-primary); }
+.nr-answers { margin: 0 0 var(--cp-sp-6); padding: var(--cp-sp-4) var(--cp-sp-5); border-radius: var(--cp-r); background: var(--cp-bg-tinted); }
+.nr-answers h3 { margin: 0 0 var(--cp-sp-2); font-size: var(--cp-fs-small); font-weight: 700; color: var(--cp-text-secondary); }
+.nr-answers ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--cp-sp-2); }
+.nr-body { line-height: 1.75; font-size: 14px; }
+.nr-body h2 { margin: var(--cp-sp-6) 0 var(--cp-sp-3); font-size: 17px; line-height: 1.3; }
+.nr-body :is(h3, h4) { margin: var(--cp-sp-5) 0 var(--cp-sp-2); font-size: 14px; }
+.nr-body li { margin-bottom: var(--cp-sp-3); }
+.nr-body :is(code, .note-inline-code) { padding: 1px 5px; border-radius: var(--cp-r-xs); background: var(--cp-n-100); font-size: 0.92em; }
+.note-ref { margin-left: 2px; color: var(--cp-primary-500); font-size: 10px; font-weight: 700; }
+.nr-rail { display: grid; align-content: start; gap: var(--cp-sp-6); padding: var(--cp-sp-6) var(--cp-sp-5); border-left: 1px solid var(--cp-border-subtle); }
+@media (max-width: 1100px) { .nr-rail { border-left: 0; border-top: 1px solid var(--cp-border-subtle); } }
+.nr-rail h3 { margin: 0 0 var(--cp-sp-3); font-size: var(--cp-fs-small); font-weight: 700; color: var(--cp-text-secondary); }
+.nr-refs { margin: 0; padding-left: var(--cp-sp-6); display: grid; gap: var(--cp-sp-3); font-size: 11px; overflow-wrap: anywhere; }
+.nr-tags, .nr-related { display: flex; flex-wrap: wrap; gap: var(--cp-sp-2); margin: 0; padding: 0; list-style: none; }
+.nr-related { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+.nr-related li { border-bottom: 1px solid var(--cp-border-subtle); }
+.nr-tags li { padding: 2px var(--cp-sp-3); border-radius: var(--cp-r-sm); background: var(--cp-n-100); font-size: 11px; }
+.nr-related-btn { width: 100%; padding: var(--cp-sp-3) 0; border: 0; background: none; color: var(--cp-primary-500); font: inherit; text-align: left; cursor: pointer; }
+.nr-related-btn:hover, .nr-related-btn:focus-visible { text-decoration: underline; outline: none; }
+.nr-open { font-weight: 600; }
+.nr-grid:not(.nr-grid--rail) > .nr-open { margin: 0 32px var(--cp-sp-6); }

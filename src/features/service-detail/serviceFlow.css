@@ -1,0 +1,20 @@
+/* Diagrama «Lo usan → Servicio → Usa» sobre React Flow: solo variables `--cp-*`. */
+.sf-node {
+  box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 6px 12px; border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-card); cursor: pointer;
+}
+.sf-node:hover, .sf-node:focus-visible { border-color: var(--cp-primary-500); outline: none; }
+.sf-node.is-stale { opacity: 0.6; }
+.sf-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cp-sp-2); color: var(--cp-text-secondary); font-size: var(--cp-fs-small); }
+.sf-meta strong { color: var(--cp-text-primary); }
+.sf-warning { background: var(--cp-warning-surface); color: var(--cp-warning-fg); font-weight: 600; }
+.sf-center {
+  box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 2px solid var(--cp-primary-500); border-radius: var(--cp-r-lg); background: var(--cp-primary-50); text-align: center;
+}
+.sf-center .cp-code { color: var(--cp-text-secondary); font-size: var(--cp-fs-small); }
+.sf-label { color: var(--cp-text-secondary); font-size: var(--cp-fs-small); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.sf-empty {
+  box-sizing: border-box; width: 100%; height: 100%; display: flex; align-items: center; padding: var(--cp-sp-4);
+  border: 1px dashed var(--cp-border-strong); border-radius: var(--cp-r-lg); color: var(--cp-text-secondary); font-size: var(--cp-fs-small);
+}

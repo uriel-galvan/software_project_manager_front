@@ -11,7 +11,9 @@ export type Inline =
   | { kind: 'strong'; children: Inline[] }
   | { kind: 'em'; children: Inline[] }
   | { kind: 'link'; href: string; text: string }
-  | { kind: 'wikilink'; target: string; label: string };
+  | { kind: 'wikilink'; target: string; label: string }
+  /** Marca numerada `[^n]` hacia una referencia que la pantalla lista aparte. */
+  | { kind: 'ref'; n: number };
 
 export type Block =
   | { kind: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; inline: Inline[] }
@@ -23,7 +25,7 @@ export type Block =
   | { kind: 'rule' };
 
 const INLINE =
-  /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)|\[\^(\d+)\]/g;
 
 /** Solo `http(s)`: un `javascript:` en una nota no debe poder volverse un enlace. */
 export function safeHref(href: string): string | null {
@@ -36,7 +38,7 @@ export function parseInline(text: string): Inline[] {
   for (const match of text.matchAll(INLINE)) {
     const index = match.index ?? 0;
     if (index > last) out.push({ kind: 'text', text: text.slice(last, index) });
-    const [, target, alias, code, strong, em, linkText, href] = match;
+    const [, target, alias, code, strong, em, linkText, href, refNumber] = match;
     if (target !== undefined) {
       const clean = target.trim();
       out.push({ kind: 'wikilink', target: clean, label: alias?.trim() || clean });
@@ -46,6 +48,8 @@ export function parseInline(text: string): Inline[] {
       out.push({ kind: 'strong', children: parseInline(strong) });
     } else if (em !== undefined) {
       out.push({ kind: 'em', children: parseInline(em) });
+    } else if (refNumber !== undefined) {
+      out.push({ kind: 'ref', n: Number(refNumber) });
     } else if (linkText !== undefined && href !== undefined) {
       const safe = safeHref(href);
       out.push(safe ? { kind: 'link', href: safe, text: linkText } : { kind: 'text', text: linkText });

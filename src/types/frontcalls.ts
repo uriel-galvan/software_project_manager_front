@@ -75,10 +75,21 @@ export interface FrontCallsDocument {
   routes: FrontRoute[];
 }
 
+/** Dónde, en el código del frontend, está la llamada (análisis estático). */
+export interface FrontCallSite {
+  unit: string;
+  file: string;
+  line: number;
+  /** Cómo escribió la URL el código; vacía si no se guardó. */
+  expression: string;
+}
+
 export interface FrontConsumer {
   service: string;
   calls: number;
   units: string[];
+  /** Hasta 10 sitios de llamada; falta en un hub anterior. */
+  sites?: FrontCallSite[];
 }
 
 export interface FrontConsumedEndpoint {

@@ -182,8 +182,7 @@
 }
 
 /* Lectura de una guía (rediseño F5) */
-.guide-reading { max-width: 1040px; }
-.guide-reading-head { display: flex; flex-direction: column; gap: var(--cp-sp-3); padding: var(--cp-sp-5) var(--cp-sp-6); background: var(--cp-bg-card); border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); }
-.guide-reading-head h1 { margin: 0; }
-.guide-reading-actions { display: flex; flex-wrap: wrap; gap: var(--cp-sp-3); }
+.guide-reading { max-width: 1280px; }
+.guide-reading-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--cp-sp-3); }
 .guide-reading-body { min-height: 80vh; }
+.guide-reading .nr-title { margin: var(--cp-sp-4) 0 var(--cp-sp-5); font-size: 28px; line-height: 1.2; }

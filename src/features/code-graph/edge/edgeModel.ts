@@ -34,14 +34,22 @@ export function totalUses(symbols: readonly EdgeNamedCount[]): number {
   return symbols.reduce((sum, symbol) => sum + symbol.count, 0);
 }
 
+/** «object.models.obj_mstr» (como lo lista «Qué se importa») → «obj_mstr», el nombre con que se escribe en el código. */
+function localName(symbol: string): string {
+  return shortName(symbol);
+}
+
 /** ¿Este import trae (o usa) el nombre elegido? Sin nombre elegido, todos. */
 export function siteMatches(site: EdgeSite, symbol: string | null): boolean {
   if (symbol === null) return true;
-  return site.names.includes(symbol) || site.uses.some((use) => use.name === symbol);
+  const local = localName(symbol);
+  return site.names.some((name) => name === symbol || name === local) || site.uses.some((use) => use.name === symbol || use.name === local);
 }
 
 export function visibleUses(site: EdgeSite, symbol: string | null): EdgeUse[] {
-  return symbol === null ? site.uses : site.uses.filter((use) => use.name === symbol);
+  if (symbol === null) return site.uses;
+  const local = localName(symbol);
+  return site.uses.filter((use) => use.name === symbol || use.name === local);
 }
 
 /** «apis/notifications/services/engine.py» → nombre y carpeta (con la barra final). */

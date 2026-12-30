@@ -1,6 +1,7 @@
 /** Lectura de las notas de la base de conocimiento. Sin lógica de pantalla. */
 import { apiGet, apiSend } from './client';
 import type {
+  GlossarySearchPayload,
   NoteAction,
   NoteDetail,
   NoteFilters,
@@ -19,6 +20,11 @@ export function fetchNotes(filters: NoteFilters = {}, signal?: AbortSignal): Pro
     },
     signal,
   );
+}
+
+/** Busca un término del glosario: primero por texto y después por significado. */
+export function searchGlossary(query: string, service: string, signal?: AbortSignal): Promise<GlossarySearchPayload> {
+  return apiGet<GlossarySearchPayload>('/glossary/search/', { q: query, service: service || undefined }, signal);
 }
 
 /** El slug trae `/` (`servicio/archivo`): se codifica por tramos, no entero. */

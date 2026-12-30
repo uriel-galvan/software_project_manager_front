@@ -1,77 +1,67 @@
-/** SMART — los términos de negocio que el hub ya tiene escritos: las notas de tipo glosario de todos los servicios. La definición se trae al abrir cada una. */
-import { useEffect, useState } from 'react';
+/** SMART — el glosario del negocio: buscador (texto primero, significado después), filtro por servicio, lista y definición. */
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchNote, fetchNotes } from '@/api/notes.api';
-import { MarkdownView } from '@/features/notes/MarkdownView';
+import { fetchNotes, searchGlossary } from '@/api/notes.api';
 import { useHub } from '@/features/shell/HubContext';
-import { routeToHash } from '@/hooks/useHashRoute';
 import { useAsync } from '@/hooks/useAsync';
-import type { NoteSummary } from '@/types/notes';
+import { useRouteQuery } from '@/hooks/useRouteQuery';
+import { serviceCounts } from './glossaryModel';
+import { TermDetail } from './TermDetail';
+import { TermList } from './TermList';
+import './glossary.css';
 
 interface BusinessGlossaryProps {
-  /** Texto en minúsculas que se busca en el título y el servicio. */
-  needle: string;
+  /** Lo que la persona escribió (ya con espera); vacío = sin búsqueda. */
+  query: string;
+  onCount: (count: number) => void;
 }
 
-function Definition({ note }: { note: NoteSummary }): React.ReactElement {
-  const { t } = useTranslation();
-  const hub = useHub();
-  const request = useAsync((signal) => fetchNote(note.slug, signal), [note.slug]);
-  const href = (slug: string): string => `#${routeToHash({ screen: 'note', env: hub.environment, noteSlug: slug })}`;
-  if (request.isLoading) return <p className="hub-muted" role="status">{t('UX.GLOSSARY_BIZ_LOADING')}</p>;
-  if (request.error || !request.data) return <p className="hub-muted" role="alert">{t('UX.GLOSSARY_BIZ_ERROR')}</p>;
-  return (
-    <>
-      {request.data.aliases.length > 0 ? <p className="hub-muted">{t('UX.GLOSSARY_BIZ_ALIASES', { aliases: request.data.aliases.join(', ') })}</p> : null}
-      <MarkdownView source={request.data.body} links={request.data.links} noteHref={href} />
-    </>
-  );
-}
+const NO_SERVICE = '-';
 
-export function BusinessGlossary({ needle }: BusinessGlossaryProps): React.ReactElement | null {
+export function BusinessGlossary({ query, onCount }: BusinessGlossaryProps): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const [query, setQuery] = useState<string>(needle);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(needle), 250);
-    return () => window.clearTimeout(timer);
-  }, [needle]);
-  const request = useAsync((signal) => fetchNotes({ type: 'glosario', query, withSummary: true }, signal), [hub.environment, query]);
-  const [total, setTotal] = useState<number>(0);
-  useEffect(() => { if (request.data && !query) setTotal(request.data.total); }, [request.data, query]);
-  const notes = [...(request.data?.notes ?? [])].sort((a, b) => a.title.localeCompare(b.title));
-  const toggle = (slug: string): void => setOpen((current) => {
-    const next = new Set(current);
-    if (!next.delete(slug)) next.add(slug);
-    return next;
-  });
-  if (request.error) return <p className="hub-muted" role="alert">{t('UX.GLOSSARY_BIZ_ERROR')}</p>;
-  if (!request.isLoading && !query && notes.length === 0) return null;
+  const [route, patch] = useRouteQuery();
+  const service = route.get('svc') ?? '';
+  const chosen = route.get('note');
+  const all = useAsync((signal) => fetchNotes({ type: 'glosario', withSummary: true }, signal), [hub.environment]);
+  const found = useAsync((signal) => (query ? searchGlossary(query, service === NO_SERVICE ? '' : service, signal) : Promise.resolve(null)), [hub.environment, query, service]);
+  const notes = useMemo(() => all.data?.notes ?? [], [all.data]);
+  useEffect(() => { onCount(all.data?.total ?? 0); }, [all.data, onCount]);
+
+  const visible = useMemo(() => notes.filter((note) => (service === '' ? true : service === NO_SERVICE ? note.service === null : note.service === service)), [notes, service]);
+  const hits = query && found.data ? found.data.notes.filter((hit) => service !== NO_SERVICE || hit.service === null) : null;
+  const shown = hits ?? visible;
+  const selected = shown.some((note) => note.slug === chosen) ? chosen : shown[0]?.slug ?? null;
+  const select = (slug: string): void => patch({ note: slug });
+  const chips = serviceCounts(notes);
+
+  if (all.error) return <p className="hub-muted" role="alert">{t('UX.GLOSSARY_BIZ_ERROR')}</p>;
   return (
-    <section aria-labelledby="hub-biz-glossary" className="hub-help-biz">
-      <h2 id="hub-biz-glossary">{t('UX.GLOSSARY_BIZ_TITLE', { count: total || notes.length })}</h2>
-      <p className="hub-muted">{t('UX.GLOSSARY_BIZ_INTRO')}</p>
-      {request.isLoading && notes.length === 0 ? <p className="hub-muted" role="status">{t('UX.GLOSSARY_BIZ_LOADING')}</p> : null}
-      {!request.isLoading && notes.length === 0 ? <p className="hub-muted">{t('UX.HELP_EMPTY')}</p> : null}
-      <div className="hub-help-grid">
-        {notes.map((note) => {
-          const isOpen = open.has(note.slug);
+    <div className="gl">
+      <div className="gl-chips" role="group" aria-label={t('UX.GLOSSARY_SERVICE_FILTER')}>
+        <button type="button" className="gl-chip" aria-pressed={service === ''} onClick={() => patch({ svc: undefined })}>{t('UX.GLOSSARY_ALL')}</button>
+        {chips.map((chip) => {
+          const value = chip.service ?? NO_SERVICE;
           return (
-            <article key={note.slug} className="cp-card hub-help-card">
-              <h3>{note.title}</h3>
-              <p className="hub-muted">{note.service ?? t('UX.GLOSSARY_BIZ_NO_SERVICE')}</p>
-              {note.aliases && note.aliases.length > 0 ? <p className="hub-muted">{t('UX.GLOSSARY_BIZ_ALIASES', { aliases: note.aliases.join(', ') })}</p> : null}
-              {note.excerpt ? <p>{note.excerpt}</p> : null}
-              <button type="button" className="cp-btn cp-btn--ghost" aria-expanded={isOpen} onClick={() => toggle(note.slug)}>
-                {isOpen ? t('UX.GLOSSARY_BIZ_HIDE') : t('UX.GLOSSARY_BIZ_SHOW')}
-              </button>
-              {isOpen ? <div className="hub-help-definition"><Definition note={note} />
-                <a href={`#${routeToHash({ screen: 'note', env: hub.environment, noteSlug: note.slug })}`}>{t('UX.GLOSSARY_BIZ_OPEN')}</a></div> : null}
-            </article>
+            <button key={value} type="button" className="gl-chip" aria-pressed={service === value} onClick={() => patch({ svc: value })}>
+              {chip.service ?? t('UX.GLOSSARY_BIZ_NO_SERVICE')}
+            </button>
           );
         })}
       </div>
-    </section>
+      <p className="gl-status" role="status" aria-live="polite">
+        {query && found.isLoading ? t('UX.GLOSSARY_SEARCHING') : null}
+        {query && found.data ? t('UX.GLOSSARY_RESULTS', { count: found.data.total, total: found.data.total, text: found.data.lexical, meaning: found.data.semantic }) : null}
+      </p>
+      {all.isLoading && notes.length === 0 ? <p className="hub-muted" role="status">{t('UX.GLOSSARY_BIZ_LOADING')}</p> : null}
+      {!all.isLoading && shown.length === 0 && !found.isLoading ? <p className="hub-muted">{t('UX.GLOSSARY_NONE')}</p> : null}
+      {shown.length > 0 ? (
+        <div className="gl-split">
+          <TermList notes={visible} hits={hits} selected={selected} onSelect={select} />
+          {selected ? <TermDetail slug={selected} onSelect={select} /> : null}
+        </div>
+      ) : null}
+    </div>
   );
 }

@@ -44,6 +44,12 @@ describe('el filtro por nombre y el resaltado', () => {
     expect(visibleUses(site, null)).toHaveLength(2);
   });
 
+  it('el nombre calificado de «Qué se importa» casa con el nombre local del código', () => {
+    expect(siteMatches(site, 'pkg.models.Log')).toBe(true);
+    expect(siteMatches(site, 'pkg.models.otro')).toBe(false);
+    expect(visibleUses(site, 'pkg.models.run')).toHaveLength(1);
+  });
+
   it('suma los usos, parte la ruta y el nombre corto es el último tramo', () => {
     expect(totalUses([{ name: 'a', count: 8 }, { name: 'b', count: 5 }])).toBe(13);
     expect(splitPath('apis/x/y.py')).toEqual({ name: 'y.py', dir: 'apis/x/' });

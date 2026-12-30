@@ -33,6 +33,22 @@ export interface NoteListPayload {
   notes: NoteSummary[];
 }
 
+/** Por qué salió un término al buscar: texto exacto, en el título, en un alias, en la definición, o por significado (vectores). */
+export type GlossaryMatch = 'exact' | 'title' | 'alias' | 'body' | 'meaning';
+
+export interface GlossaryHit extends NoteSummary {
+  match: GlossaryMatch;
+}
+
+export interface GlossarySearchPayload {
+  query: string;
+  total: number;
+  /** Cuántos salieron del filtro de texto; el resto (`semantic`) llegó por significado. */
+  lexical: number;
+  semantic: number;
+  notes: GlossaryHit[];
+}
+
 /** Un `[[enlace]]` del cuerpo y la nota a la que apunta (`slug` nulo: no existe o no se ve). */
 export interface NoteLink {
   target: string;
