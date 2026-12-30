@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CallVolume } from '@/components/common/CallVolume';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -7,6 +8,7 @@ import { SortableHeader } from '@/components/common/SortableHeader';
 import { useEndpointMarks } from '@/hooks/useEndpointMarks';
 import { routeToHash } from '@/hooks/useHashRoute';
 import { UNTAGGED_GROUP, type EndpointGroup } from '@/utils/endpointGroups';
+import { groupByPath } from '@/utils/endpointPaths';
 import type { EndpointSummary, Environment } from '@/types/api';
 import type { EndpointSortKey, EndpointTraffic, SortDirection } from '@/types/ui';
 
@@ -33,6 +35,12 @@ interface EndpointsTableProps {
 export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
   const { t } = useTranslation();
   const buildMarks = useEndpointMarks();
+  const [openPaths, setOpenPaths] = useState<ReadonlySet<string>>(new Set());
+  const togglePath = (path: string): void => setOpenPaths((current) => {
+    const next = new Set(current);
+    if (!next.delete(path)) next.add(path);
+    return next;
+  });
   const header = (key: EndpointSortKey, label: string): React.ReactElement => (
     <th
       scope="col"
@@ -55,7 +63,7 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
       />
     </th>
   );
-  const renderRow = (endpoint: EndpointSummary): React.ReactElement => {
+  const renderRow = (endpoint: EndpointSummary, isNested = false): React.ReactElement => {
     const stats = props.traffic.get(endpoint.regd3_index);
     const marks = buildMarks({
       endpoint,
@@ -66,6 +74,7 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
     return (
       <tr
         key={endpoint.regd3_index}
+        className={isNested ? 'hub-path-action' : undefined}
         style={{
           background: isHot ? 'var(--cp-error-surface)' : undefined,
         }}
@@ -137,6 +146,34 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
       </tr>
     );
   };
+  /** Una ruta con varios métodos es una sola fila con sus métodos; al abrirla salen sus acciones. */
+  const renderPaths = (endpoints: readonly EndpointSummary[]): React.ReactElement[] =>
+    groupByPath(endpoints).flatMap((row) => {
+      const [only] = row.endpoints;
+      if (row.endpoints.length === 1 && only) return [renderRow(only)];
+      const isOpen = openPaths.has(row.path);
+      const calls = row.endpoints.reduce((sum, endpoint) => sum + (props.traffic.get(endpoint.regd3_index)?.calls ?? 0), 0);
+      const hasTraffic = row.endpoints.some((endpoint) => props.traffic.has(endpoint.regd3_index));
+      const summary = (
+        <tr key={`path:${row.path}`} className="hub-path-group">
+          <td>
+            <button type="button" className="hub-group-toggle" aria-expanded={isOpen}
+              aria-label={t('UX.TOGGLE_PATH', { path: row.path })} onClick={() => togglePath(row.path)}>
+              <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+              {row.endpoints.map((endpoint) => <MethodBadge key={endpoint.regd3_index} method={endpoint.regd3_method} />)}
+            </button>
+          </td>
+          <td className="hub-path"><span className="cp-code">{row.path}</span></td>
+          <td>{t('UX.PATH_ACTIONS', { count: row.endpoints.length })}</td>
+          <td />
+          <td className="cp-num" />
+          <td className="cp-num" />
+          <td className="cp-num">{hasTraffic ? <CallVolume value={calls} /> : '—'}</td>
+          <td />
+        </tr>
+      );
+      return isOpen ? [summary, ...row.endpoints.map((endpoint) => renderRow(endpoint, true))] : [summary];
+    });
   const hasFailures = props.endpoints.some((endpoint) => props.failedIds.has(endpoint.regd3_index));
   return (
     <>
@@ -187,13 +224,13 @@ export function EndpointsTable(props: EndpointsTableProps): React.ReactElement {
                         </button>
                       </th>
                     </tr>
-                    {isOpen ? group.endpoints.map(renderRow) : null}
+                    {isOpen ? renderPaths(group.endpoints) : null}
                   </tbody>
                 );
               })
             ) : (
               <tbody>
-                {props.endpoints.map(renderRow)}
+                {renderPaths(props.endpoints)}
                 {props.endpoints.length === 0 && (
                   <tr>
                     <td colSpan={8}>

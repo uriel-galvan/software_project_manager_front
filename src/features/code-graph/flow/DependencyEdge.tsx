@@ -13,6 +13,8 @@ export interface DependencyEdgeData extends Record<string, unknown> {
   isDeferredOnly: boolean;
   isActive: boolean;
   isDimmed: boolean;
+  /** Respecto del módulo en foco: la flecha entra a él (`in`) o sale de él (`out`); sin foco, `null`/omitido. */
+  direction?: 'in' | 'out' | null;
   /** Se escribe el número sobre la flecha (solo las del módulo elegido, o todas si son pocas). */
   hasLabel: boolean;
   route: Point[] | null;
@@ -34,6 +36,7 @@ export function DependencyEdge(props: EdgeProps<DependencyEdgeType>): React.Reac
   const classes = ['cg-fedge'];
   if (data.isCycle) classes.push('cg-fedge--cycle');
   if (data.isDeferredOnly) classes.push('cg-fedge--deferred');
+  if (data.direction) classes.push(`cg-fedge--${data.direction}`);
   if (data.isActive) classes.push('is-active');
   if (data.isDimmed) classes.push('is-dimmed');
   return (
@@ -43,7 +46,7 @@ export function DependencyEdge(props: EdgeProps<DependencyEdgeType>): React.Reac
         <EdgeLabelRenderer>
           <button
             type="button"
-            className={`cg-fedge-label${data.isCycle ? ' cg-fedge-label--cycle' : ''}`}
+            className={`cg-fedge-label${data.isCycle ? ' cg-fedge-label--cycle' : ''}${data.direction ? ` cg-fedge-label--${data.direction}` : ''}`}
             style={{ transform: `translate(-50%, -50%) translate(${middle.x}px, ${middle.y + (data.labelOffset ?? 0)}px)` }}
             title={data.labelTitle}
             aria-label={data.labelTitle}

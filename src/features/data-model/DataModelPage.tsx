@@ -101,7 +101,8 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
                 onChange={setFilters}
                 onClear={() => setFilters(EMPTY_MODEL_FILTERS)}
               />
-              <ModelList models={filterModels(doc.models, filters)} selected={selected} onSelect={setSelected} />
+              <ModelList models={filterModels(doc.models, filters)} selected={selected} onSelect={setSelected}
+                isFiltering={JSON.stringify(filters) !== JSON.stringify(EMPTY_MODEL_FILTERS)} />
             </section>
           )}
         </>

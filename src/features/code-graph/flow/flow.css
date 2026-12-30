@@ -195,3 +195,137 @@
     display: none;
   }
 }
+
+/* --- Estilo «mapa de dependencias»: nodo elegido oscuro, flechas por dirección y etiquetas en píldora ------------ */
+
+.cg-fnode {
+  border-radius: var(--cp-r-lg, 10px);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.cg-fnode.is-selected {
+  border: 1px solid var(--cp-brand);
+  background: var(--cp-brand);
+  color: var(--cp-bg-card);
+  font-weight: 600;
+}
+
+.cg-fnode.is-dimmed {
+  border-style: dashed;
+  opacity: 0.4;
+}
+
+.cg-fedge--in.react-flow__edge-path {
+  stroke: var(--cp-warning);
+  opacity: 0.95;
+}
+
+.cg-fedge--out.react-flow__edge-path {
+  stroke: var(--cp-primary-500);
+  opacity: 0.95;
+}
+
+.cg-fedge-label {
+  border-radius: 999px;
+  background: var(--cp-bg-card);
+  font-weight: 500;
+}
+
+.cg-fedge-label--in {
+  border-color: var(--cp-warning);
+  color: var(--cp-warning-hover);
+}
+
+.cg-fedge-label--out {
+  border-color: var(--cp-primary-500);
+  color: var(--cp-primary-500);
+}
+
+/* --- Panel lateral con «Salen hacia» y «Llegan desde» ----------------------------------------------------------- */
+
+.cg-flow-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--cp-sp-3);
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .cg-flow-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cg-side {
+  max-height: 720px;
+  overflow-y: auto;
+  padding: var(--cp-sp-3);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r);
+  background: var(--cp-bg-card);
+}
+
+.cg-side-unit {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cg-side-summary {
+  margin: var(--cp-sp-1) 0 var(--cp-sp-3);
+  color: var(--cp-text-secondary);
+  font-size: var(--cp-fs-small);
+}
+
+.cg-side-title {
+  margin: var(--cp-sp-3) 0 var(--cp-sp-1);
+  font-size: var(--cp-fs-small);
+}
+
+.cg-side-title--out {
+  color: var(--cp-primary-500);
+}
+
+.cg-side-title--in {
+  color: var(--cp-warning-hover);
+}
+
+.cg-side-list {
+  display: grid;
+  gap: var(--cp-sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cg-side-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-sp-2);
+  width: 100%;
+  padding: var(--cp-sp-2);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r);
+  background: var(--cp-bg-card);
+  color: var(--cp-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cg-side-card:hover,
+.cg-side-card:focus-visible {
+  border-color: var(--cp-primary-500);
+  outline: none;
+}
+
+.cg-side-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cg-side-count {
+  font-weight: 600;
+}

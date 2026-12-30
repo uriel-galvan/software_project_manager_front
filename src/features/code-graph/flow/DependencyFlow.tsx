@@ -12,6 +12,7 @@ import { FlowCanvas } from './FlowCanvas';
 import { relatedNodes, type FlowModel } from './flowModel';
 import { ModuleNode, type ModuleNodeType } from './ModuleNode';
 import { useFlowLayout } from './useFlowLayout';
+import { FlowSidePanel } from './FlowSidePanel';
 import { usePersistedPositions } from './usePersistedPositions';
 
 const NODE_TYPES: NodeTypes = { module: ModuleNode };
@@ -66,7 +67,9 @@ export default function DependencyFlow(props: DependencyFlowProps): React.ReactE
     // de ciclo solo sale al elegir un módulo (los nodos siguen marcando a quien está en un ciclo).
     const showsCycle = edge.isCycle && (focus !== null || !model.isBig);
     const isMoved = edge.source in saved.positions || edge.target in saved.positions;
-    const color = showsCycle ? 'var(--cp-warning)' : isActive ? 'var(--cp-primary-500)' : 'var(--cp-text-muted)';
+    const direction = focus === null ? null : edge.target === focus ? 'in' : edge.source === focus ? 'out' : null;
+    const color = direction === 'in' ? 'var(--cp-warning)' : direction === 'out' ? 'var(--cp-primary-500)'
+      : showsCycle ? 'var(--cp-warning)' : 'var(--cp-text-muted)';
     return {
       id: edge.id,
       type: 'dependency',
@@ -75,7 +78,7 @@ export default function DependencyFlow(props: DependencyFlowProps): React.ReactE
       markerEnd: arrow(color),
       style: { strokeWidth: edge.strokeWidth },
       data: {
-        imports: edge.imports, isCycle: showsCycle, isDeferredOnly: edge.isDeferredOnly, isActive,
+        direction, imports: edge.imports, isCycle: showsCycle, isDeferredOnly: edge.isDeferredOnly, isActive,
         isDimmed: focus !== null && !isActive,
         hasLabel: isActive || (focus === null && model.edges.length <= LABEL_ALL_UP_TO),
         route: isMoved ? null : layout.routes[edge.id] ?? null,
@@ -91,7 +94,7 @@ export default function DependencyFlow(props: DependencyFlowProps): React.ReactE
   if (!layout) {
     return <div className="cg-flow cg-flow-state" role="status">{t('UX.EXPLORER_LAYOUT_LOADING')}</div>;
   }
-  return (
+  const canvas = (
     <FlowCanvas<ModuleNodeType, DependencyEdgeType>
       nodes={nodes}
       edges={edges}
@@ -109,5 +112,12 @@ export default function DependencyFlow(props: DependencyFlowProps): React.ReactE
       onEdgeClick={(_, edge) => props.onOpenEdge(edge.source, edge.target)}
       onPaneClick={() => props.onSelectUnit(undefined)}
     />
+  );
+  if (!selected) return canvas;
+  return (
+    <div className="cg-flow-layout">
+      {canvas}
+      <FlowSidePanel unit={selected} edges={model.edges} onSelectUnit={props.onSelectUnit} />
+    </div>
   );
 }

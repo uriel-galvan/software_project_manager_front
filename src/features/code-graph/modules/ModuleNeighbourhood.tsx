@@ -63,10 +63,10 @@ export default function ModuleNeighbourhood(props: ModuleNeighbourhoodProps): Re
   const edges = useMemo<DependencyEdgeType[]>(() => {
     const make = (source: string, target: string, imports: number, isCycle: boolean, offset: number): DependencyEdgeType => ({
       id: `${source}>${target}`, type: 'dependency', source, target,
-      markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--cp-text-muted)', width: 14, height: 14 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: target === unit.name ? 'var(--cp-warning)' : 'var(--cp-primary-500)', width: 14, height: 14 },
       style: { strokeWidth: 1.5 },
       data: {
-        imports, isCycle, isDeferredOnly: false, isActive: false, isDimmed: false, hasLabel: true, route: null, labelOffset: offset,
+        direction: target === unit.name ? 'in' : 'out', imports, isCycle, isDeferredOnly: false, isActive: false, isDimmed: false, hasLabel: true, route: null, labelOffset: offset,
         labelTitle: t('UX.EXPLORER_EDGE_OPEN', { source, target, imports }),
         onOpen: () => props.onOpenEdge(source, target),
       },

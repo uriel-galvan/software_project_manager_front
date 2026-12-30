@@ -223,3 +223,9 @@
 .dm-meaning {
   padding: var(--cp-sp-2) 0;
 }
+
+.dm-groups-actions {
+  display: flex;
+  gap: var(--cp-sp-2);
+  margin-bottom: var(--cp-sp-2);
+}
