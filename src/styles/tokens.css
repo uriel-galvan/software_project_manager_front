@@ -70,6 +70,7 @@
 
   /* --- Overlay y sombras --- */
   --cp-overlay:      rgba(33, 37, 41, .45);
+  --cp-overlay-soft: rgba(33, 37, 41, .12);
   --cp-shadow-card:  0 1px 2px rgba(52, 71, 103, .06), 0 1px 1px rgba(52, 71, 103, .04);
   --cp-shadow-modal: 0 24px 60px -20px rgba(52, 71, 103, .45), 0 8px 22px -12px rgba(52, 71, 103, .25);
   --cp-ring:         0 0 0 3px var(--cp-primary-50);
@@ -202,6 +203,7 @@
   --cp-n-50:  #161e2b;
 
   --cp-overlay:      rgba(8, 12, 20, .6);
+  --cp-overlay-soft: rgba(8, 12, 20, .3);
   --cp-shadow-card:  0 1px 2px rgba(0, 0, 0, .3);
   --cp-shadow-modal: 0 24px 60px -20px rgba(0, 0, 0, .7);
   --cp-ring:         0 0 0 3px var(--cp-primary-50);

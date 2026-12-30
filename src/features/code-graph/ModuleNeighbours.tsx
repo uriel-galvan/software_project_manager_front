@@ -15,13 +15,15 @@ interface ModuleNeighboursProps {
   unit: CodeUnit;
   neighbours: Neighbours;
   onSelectUnit: (unit: string) => void;
+  /** Abre el detalle de una dependencia (origen, destino). */
+  onOpenEdge?: (source: string, target: string) => void;
   onClose: () => void;
   /** Abre la corrección manual del papel (AC-D5); sin él no se ofrece (grafo sin papeles). */
   onEditRole?: () => void;
 }
 
 export function ModuleNeighbours({
-  unit, neighbours, onSelectUnit, onClose, onEditRole,
+  unit, neighbours, onSelectUnit, onOpenEdge, onClose, onEditRole,
 }: ModuleNeighboursProps): React.ReactElement {
   const { t } = useTranslation();
   const panel = useRef<HTMLElement>(null);
@@ -52,7 +54,10 @@ export function ModuleNeighbours({
           emptyText={t('CODEGRAPH.NEIGHBOURS.NO_INCOMING')}
           neighbours={neighbours.incoming}
           testId="code-incoming"
+          selected={unit.name}
+          direction="incoming"
           onSelectUnit={onSelectUnit}
+          {...(onOpenEdge ? { onOpenEdge } : {})}
         />
         <div className="cg-center">
           <strong className="cp-code">{unit.name}</strong>
@@ -109,7 +114,10 @@ export function ModuleNeighbours({
           emptyText={t('CODEGRAPH.NEIGHBOURS.NO_OUTGOING')}
           neighbours={neighbours.outgoing}
           testId="code-outgoing"
+          selected={unit.name}
+          direction="outgoing"
           onSelectUnit={onSelectUnit}
+          {...(onOpenEdge ? { onOpenEdge } : {})}
         />
       </div>
     </section>

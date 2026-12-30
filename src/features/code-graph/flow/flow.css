@@ -1,0 +1,197 @@
+/* Lienzo de React Flow con el tema del hub: solo variables `--cp-*` (claro y oscuro salen de `tokens.css`). */
+
+.cg-flow {
+  --xy-background-color: var(--cp-bg-inset);
+  --xy-edge-stroke: var(--cp-text-muted);
+  --xy-minimap-background-color: var(--cp-bg-card);
+  --xy-minimap-mask-background-color: var(--cp-overlay);
+  --xy-attribution-background-color: transparent;
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r);
+  background: var(--cp-bg-inset);
+  font-family: var(--cp-ff);
+  font-size: var(--cp-fs-small);
+}
+
+.cg-flow .react-flow__attribution {
+  font-size: 9px;
+  opacity: 0.6;
+}
+
+.cg-flow .react-flow__edge-path {
+  stroke: var(--cp-text-muted);
+}
+
+.cg-flow .react-flow__node {
+  cursor: pointer;
+}
+
+.cg-flow .react-flow__minimap {
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-sm);
+}
+
+.cg-mini-node {
+  fill: var(--cp-border-strong);
+}
+
+.cg-fcontrols {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-sp-1);
+}
+
+.cg-fcontrol {
+  background: var(--cp-bg-card);
+  border: 1px solid var(--cp-border);
+  box-shadow: var(--cp-shadow-card);
+}
+
+/* --- Nodo ------------------------------------------------------------ */
+
+.cg-fnode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--cp-sp-2);
+  border: 1px solid var(--cp-border-strong);
+  border-radius: var(--cp-r);
+  background: var(--cp-bg-card);
+  color: var(--cp-text-primary);
+  font-size: var(--cp-fs-small);
+  box-shadow: var(--cp-shadow-card);
+  transition: opacity 0.15s, border-color 0.15s;
+}
+
+.cg-fnode-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.cg-fnode--infra {
+  background: var(--cp-bg-tinted);
+  border-style: dashed;
+}
+
+.cg-fnode--tooling {
+  background: var(--cp-bg-tinted);
+  border-style: dotted;
+  color: var(--cp-text-secondary);
+}
+
+.cg-fnode--doc {
+  border-left: 4px solid var(--cp-success);
+}
+
+.cg-fnode--cycle {
+  border-color: var(--cp-warning-border);
+  background: var(--cp-warning-surface);
+}
+
+.cg-fnode:hover,
+.cg-fnode:focus-visible {
+  border-color: var(--cp-primary-500);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--cp-ring);
+}
+
+.cg-fnode.is-selected {
+  border: 2px solid var(--cp-primary-500);
+  background: var(--cp-primary-50);
+  font-weight: 600;
+}
+
+.cg-fnode.is-match {
+  box-shadow: 0 0 0 2px var(--cp-info);
+}
+
+.cg-fnode.is-dimmed {
+  opacity: 0.28;
+}
+
+.cg-fhandle {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+}
+
+/* --- Flecha ---------------------------------------------------------- */
+
+.cg-fedge.react-flow__edge-path {
+  stroke: var(--cp-text-muted);
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+
+.cg-fedge--cycle.react-flow__edge-path {
+  stroke: var(--cp-warning);
+}
+
+.cg-fedge--deferred.react-flow__edge-path {
+  stroke-dasharray: 5 4;
+}
+
+.cg-fedge.is-active.react-flow__edge-path {
+  stroke: var(--cp-primary-500);
+  opacity: 1;
+}
+
+.cg-fedge--cycle.is-active.react-flow__edge-path {
+  stroke: var(--cp-warning);
+}
+
+.cg-fedge.is-dimmed.react-flow__edge-path {
+  opacity: 0.07;
+}
+
+.cg-fedge-label {
+  position: absolute;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--cp-border-strong);
+  border-radius: 999px;
+  background: var(--cp-bg-card);
+  color: var(--cp-text-primary);
+  font: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.cg-fedge-label--cycle {
+  border-color: var(--cp-warning-border);
+  background: var(--cp-warning-surface);
+}
+
+.cg-fedge-label:hover,
+.cg-fedge-label:focus-visible {
+  border-color: var(--cp-primary-500);
+  outline: none;
+}
+
+.cg-flow-state {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--cp-text-secondary);
+}
+
+/* En pantallas angostas el minimapa tapa el diagrama. */
+@media (max-width: 640px) {
+  .cg-flow .react-flow__minimap {
+    display: none;
+  }
+}

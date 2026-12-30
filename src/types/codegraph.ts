@@ -51,6 +51,12 @@ export interface CodeUnit {
   env: string[] | null;
   /** Bases a las que lo mandan los routers; `null` = grafo anterior a v4. */
   databases: string[] | null;
+  /** Cuánto código tiene, sin pruebas (grafo v5); `null` = grafo anterior, no se sabe (no es cero). */
+  classes: number | null;
+  functions: number | null;
+  methods: number | null;
+  /** Endpoints cuya vista está en el módulo (grafo v5). */
+  endpoints: number | null;
   /** Si una persona o un agente corrigió el papel (AC-D5): lo que había decidido el analizador. */
   roleDetected: CodeRole | null;
   roleOverride: CodeRoleOverride | null;
@@ -88,6 +94,10 @@ export interface CodeEdge {
   hiddenSamples: string[];
   /** `archivo:línea` que no cupieron en el tope de docpipe; `null` = grafo anterior a v3 (guardaba solo ejemplos). */
   samplesOmitted: number | null;
+  /** Archivos distintos donde se escribe el import (grafo v5); `null` = no se sabe. */
+  importFiles: number | null;
+  /** Nombre importado (relativo al módulo destino) → veces; los más usados. `null` = grafo anterior a v3. */
+  symbols: Record<string, number> | null;
 }
 
 export interface CodeGraph {
@@ -161,6 +171,11 @@ export interface CodeUnitWire {
   test_imports?: Record<string, number> | null;
   env?: string[] | null;
   databases?: string[] | null;
+  /** Desde el grafo v5. */
+  classes?: number | null;
+  functions?: number | null;
+  methods?: number | null;
+  endpoints?: number | null;
   role_detected?: CodeRole;
   role_override?: CodeRoleOverride;
 }
@@ -180,6 +195,9 @@ export interface CodeEdgeWire {
   hidden_samples?: string[];
   /** Desde el grafo v3. */
   samples_omitted?: number | null;
+  symbols?: Record<string, number> | null;
+  /** Desde el grafo v5. */
+  import_files?: number | null;
 }
 
 export interface CodeGraphWire {

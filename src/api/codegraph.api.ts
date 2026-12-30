@@ -4,14 +4,80 @@ import type { CodeCommunities, CodeCommunitiesWire } from '@/types/codeCommuniti
 import type {
   CodeGraph, CodeGraphLevel, CodeGraphWire, CodeRole, CodeRoleOverride, ConsumerCoverage, ConsumerCoverageWire,
 } from '@/types/codegraph';
+import type { EdgeDetail, EdgeDetailWire } from '@/types/codeEdgeDetail';
+import type { FlowDetail, FlowDetailWire, FlowOperations, FlowOperationsWire } from '@/types/codeFlow';
+import type { ModuleOverview, ModuleOverviewWire, SymbolDetail, SymbolDetailWire, SymbolKind } from '@/types/codeModule';
 import { communitiesFromWire } from '@/utils/codeCommunities';
+import { edgeDetailFromWire } from '@/utils/codeEdgeDetail';
 import { fromWire } from '@/utils/codeGraph';
+import { flowFromWire, flowOperationsFromWire } from '@/utils/codeFlow';
+import { moduleOverviewFromWire, symbolDetailFromWire } from '@/utils/codeModule';
 import { coverageFromWire } from '@/utils/consumerCoverage';
 
 export async function fetchCodeGraph(slug: string, level: CodeGraphLevel, signal?: AbortSignal): Promise<CodeGraph> {
   const params = level === 'subpackage' ? { level } : undefined;
   const wire = await apiGet<CodeGraphWire>(`/services/${encodeURIComponent(slug)}/code-graph/`, params, signal);
   return fromWire(wire);
+}
+
+/** Detalle de la dependencia `source → target`: veces, nombres, archivos y líneas, y el camino de vuelta. 404 si no existe. */
+export async function fetchEdgeDetail(
+  slug: string, source: string, target: string, level: CodeGraphLevel, signal?: AbortSignal,
+): Promise<EdgeDetail | null> {
+  const params = { source, target, ...(level === 'subpackage' ? { level } : {}) };
+  const wire = await apiGet<EdgeDetailWire>(`/services/${encodeURIComponent(slug)}/code-graph/edge/`, params, signal);
+  return edgeDetailFromWire(wire);
+}
+
+export interface ModuleQuery {
+  kind?: SymbolKind | undefined;
+  q?: string | undefined;
+  offset?: number | undefined;
+  limit?: number | undefined;
+}
+
+/** Los símbolos de un módulo (con filtros y páginas) y, si el hub no tiene el índice, por qué. `null` sin grafo publicado. */
+export async function fetchModuleOverview(
+  slug: string, unit: string, level: CodeGraphLevel, query: ModuleQuery, signal?: AbortSignal,
+): Promise<ModuleOverview | null> {
+  const params = {
+    unit, ...(level === 'subpackage' ? { level } : {}), ...(query.kind ? { kind: query.kind } : {}),
+    ...(query.q ? { q: query.q } : {}), ...(query.offset ? { offset: query.offset } : {}),
+    ...(query.limit ? { limit: query.limit } : {}),
+  };
+  const wire = await apiGet<ModuleOverviewWire>(`/services/${encodeURIComponent(slug)}/code-graph/module/`, params, signal);
+  return moduleOverviewFromWire(wire);
+}
+
+/** Un símbolo: su código, quién lo llama y a quién llama. 404 si el índice no lo tiene. */
+export async function fetchSymbolDetail(
+  slug: string, unit: string, file: string, qualname: string, level: CodeGraphLevel, signal?: AbortSignal,
+): Promise<SymbolDetail | null> {
+  const params = { unit, file, qualname, ...(level === 'subpackage' ? { level } : {}) };
+  const wire = await apiGet<SymbolDetailWire>(`/services/${encodeURIComponent(slug)}/code-graph/symbol/`, params, signal);
+  return symbolDetailFromWire(wire);
+}
+
+/** Los endpoints cuyo flujo se puede ver (con búsqueda y páginas). `null` sin grafo publicado; sin índice, la lista viene vacía y dice por qué. */
+export async function fetchFlowOperations(
+  slug: string, level: CodeGraphLevel, query: { q?: string | undefined; offset?: number | undefined; limit?: number | undefined },
+  signal?: AbortSignal,
+): Promise<FlowOperations | null> {
+  const params = {
+    ...(level === 'subpackage' ? { level } : {}), ...(query.q ? { q: query.q } : {}),
+    ...(query.offset ? { offset: query.offset } : {}), ...(query.limit ? { limit: query.limit } : {}),
+  };
+  const wire = await apiGet<FlowOperationsWire>(`/services/${encodeURIComponent(slug)}/code-graph/flows/`, params, signal);
+  return flowOperationsFromWire(wire);
+}
+
+/** El flujo de un endpoint (`MÉTODO ruta`): sus pasos en orden. 404 si ningún símbolo lo atiende. */
+export async function fetchFlow(
+  slug: string, operation: string, level: CodeGraphLevel, signal?: AbortSignal,
+): Promise<FlowDetail | null> {
+  const params = { operation, ...(level === 'subpackage' ? { level } : {}) };
+  const wire = await apiGet<FlowDetailWire>(`/services/${encodeURIComponent(slug)}/code-graph/flow/`, params, signal);
+  return flowFromWire(wire);
 }
 
 /** Grupos de módulos muy unidos (fase D): una sugerencia de por dónde partir el servicio, sin IA. */

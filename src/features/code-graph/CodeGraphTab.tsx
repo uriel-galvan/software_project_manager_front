@@ -3,7 +3,7 @@
  * último `docpipe check` (análisis estático, sin IA). El módulo elegido vive en la URL (`?unit=`); al elegirlo se ve
  * su detalle y la documentación del hub que le corresponde.
  */
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchCodeGraph, fetchConsumers, retractConsumers } from '@/api/codegraph.api';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -12,21 +12,32 @@ import { TableSkeleton } from '@/components/common/Skeleton';
 import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
-import { cycleExample, domainOnly, graphTotals, hasRoles, matrixUnits, neighboursOf } from '@/utils/codeGraph';
-import { layoutDiagram } from '@/utils/codeGraphLayout';
+import {
+  cycleExample, domainOnly, edgeParam, graphTotals, hasRoles, matrixUnits, neighboursOf, parseEdgeParam,
+} from '@/utils/codeGraph';
 import { CodeCommunitiesSection } from './CodeCommunitiesSection';
 import { CodeGraphGuide } from './CodeGraphGuide';
 import { CodeGraphSummary } from './CodeGraphSummary';
+import { CodeKpis } from './CodeKpis';
 import { CodeGraphViewSwitch, type CodeGraphView } from './CodeGraphViewSwitch';
 import { ConsumerCoverage } from './ConsumerCoverage';
 import { ConsumerDeclarationModal } from './ConsumerDeclarationModal';
-import { DependencyDiagram } from './DependencyDiagram';
 import { DependencyMatrix } from './DependencyMatrix';
+import { EdgeDetailScreen } from './edge/EdgeDetailScreen';
+import { ExplorerScreens, parseScreen } from './ExplorerScreens';
+import { FlowLegend } from './flow/FlowLegend';
+import { buildFlowModel, defaultThreshold, parseThreshold, BIG_GRAPH } from './flow/flowModel';
+import { MapToolbar } from './MapToolbar';
 import { ModuleDocumentation } from './ModuleDocumentation';
+import { FlowsScreen } from './flows/FlowsScreen';
+import { ModulesScreen } from './modules/ModulesScreen';
 import { ModuleNeighbours } from './ModuleNeighbours';
 import { UnitRoleModal } from './UnitRoleModal';
 import { useGuidePreference } from './useGuidePreference';
 import './code-graph.css';
+
+/** React Flow, ELK y su hoja de estilos van en un chunk aparte: solo se bajan al abrir el diagrama. */
+const DependencyFlow = lazy(() => import('./flow/DependencyFlow'));
 
 /** La vista vive en la URL (`?view=matrix|groups`); sin ella, el diagrama. */
 function parseView(value: string | null): CodeGraphView {
@@ -60,9 +71,16 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
   // Lo que se dibuja: todo el grafo, o solo el negocio (sin infraestructura ni herramientas) y sus ciclos.
   const shown = useMemo(() => (data && isDomainOnly ? domainOnly(data) : data), [data, isDomainOnly]);
   const units = useMemo(() => (shown ? matrixUnits(shown, isOnlyConnected) : []), [shown, isOnlyConnected]);
-  const layout = useMemo(
-    () => (shown && view === 'diagram' ? layoutDiagram(units, shown.edges, shown.cycles) : null),
-    [shown, units, view],
+  const threshold = parseThreshold(query.get('min'), units.length);
+  const search = query.get('q') ?? '';
+  const isFocused = query.get('focus') === '1' && selectedUnit !== null;
+  const documented = useMemo(() => new Set(Object.keys(data?.documentation ?? {})), [data]);
+  const flowModel = useMemo(
+    () => (shown && view === 'diagram' ? buildFlowModel(shown, {
+      minImports: threshold, isOnlyConnected, query: search, focusUnit: isFocused ? (selectedUnit?.name ?? null) : null,
+      documented,
+    }) : null),
+    [shown, view, threshold, isOnlyConnected, search, isFocused, selectedUnit, documented],
   );
   const totals = useMemo(() => (data ? graphTotals(data) : null), [data]);
   const example = useMemo(() => (data ? cycleExample(data) : null), [data]);
@@ -70,6 +88,8 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
     () => (data && selectedUnit ? neighboursOf(data, selectedUnit.name) : null),
     [data, selectedUnit],
   );
+  const openedEdge = parseEdgeParam(query.get('edge'));
+  const openEdge = (source: string, target: string): void => patch({ edge: edgeParam(source, target) });
   const selectUnit = (unit: string | undefined): void => patch({ unit });
   const toggleOnlyConnected = (value: boolean): void => patch({ all: value ? undefined : '1' });
 
@@ -97,8 +117,35 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
     );
   }
 
+  const screen = parseScreen(query.get('screen'));
+  const screens = (
+    <ExplorerScreens screen={screen} onChange={(next) => patch({ screen: next === 'map' ? undefined : next })} />
+  );
+  if (screen === 'flows' && !openedEdge) {
+    return <div className="cg-page" data-testid="code-graph">{screens}<FlowsScreen slug={slug} level={level} /></div>;
+  }
+  if (screen === 'modules' && !openedEdge) {
+    return <div className="cg-page" data-testid="code-graph">{screens}<ModulesScreen slug={slug} level={level} graph={data} /></div>;
+  }
+
+  if (openedEdge) {
+    return (
+      <EdgeDetailScreen
+        slug={slug}
+        level={level}
+        source={openedEdge[0]}
+        target={openedEdge[1]}
+        onBack={() => patch({ edge: undefined })}
+        onOpenEdge={openEdge}
+        onSelectUnit={(unit) => patch({ edge: undefined, unit })}
+      />
+    );
+  }
+
   return (
     <div className="cg-page" data-testid="code-graph">
+      {screens}
+      <CodeKpis graph={data} totals={totals} />
       <CodeGraphGuide
         slug={slug}
         example={example}
@@ -145,6 +192,7 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
             unit={selectedUnit}
             neighbours={neighbours}
             onSelectUnit={selectUnit}
+            onOpenEdge={openEdge}
             onClose={() => selectUnit(undefined)}
             onEditRole={() => setEditingRole(true)}
           />
@@ -181,14 +229,39 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
       />
       {view === 'groups' ? (
         <CodeCommunitiesSection slug={slug} level={level} selected={selectedUnit?.name ?? null} onSelectUnit={selectUnit} />
-      ) : layout ? (
-        <DependencyDiagram
-          layout={layout}
-          selected={selectedUnit?.name ?? null}
-          isOnlyConnected={isOnlyConnected}
-          onSelectUnit={selectUnit}
-          onToggleOnlyConnected={toggleOnlyConnected}
-        />
+      ) : flowModel ? (
+        <section className="cp-card cg-panel" aria-label={t('CODEGRAPH.DIAGRAM.TITLE')}>
+          <div className="cg-heading">
+            <h2>{t('CODEGRAPH.DIAGRAM.TITLE')}</h2>
+            <label className="cg-toggle">
+              <input type="checkbox" checked={isOnlyConnected} onChange={(event) => toggleOnlyConnected(event.target.checked)} />
+              {t('CODEGRAPH.MATRIX.ONLY_CONNECTED')}
+            </label>
+          </div>
+          <MapToolbar
+            query={search}
+            onQuery={(value) => patch({ q: value || undefined })}
+            matches={flowModel.matches}
+            threshold={threshold}
+            onThreshold={(value) => patch({ min: value === defaultThreshold(units.length) ? undefined : String(value) })}
+            hiddenEdges={flowModel.hiddenEdges}
+            canFocus={selectedUnit !== null && units.length >= BIG_GRAPH}
+            isFocused={isFocused}
+            onToggleFocus={(value) => patch({ focus: value ? '1' : undefined })}
+          />
+          <p className="cg-muted">{t('UX.EXPLORER_LEGEND_HELP')}</p>
+          <FlowLegend />
+          <Suspense fallback={<div className="cg-flow-loading" role="status">{t('UX.EXPLORER_LAYOUT_LOADING')}</div>}>
+            <DependencyFlow
+              slug={slug}
+              level={level}
+              model={flowModel}
+              selected={selectedUnit?.name ?? null}
+              onSelectUnit={selectUnit}
+              onOpenEdge={openEdge}
+            />
+          </Suspense>
+        </section>
       ) : (
         <DependencyMatrix
           units={units}

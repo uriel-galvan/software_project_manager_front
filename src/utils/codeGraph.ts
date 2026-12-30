@@ -35,6 +35,10 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
       testImports: unit.test_imports ?? null,
       env: unit.env ?? null,
       databases: unit.databases ?? null,
+      classes: unit.classes ?? null,
+      functions: unit.functions ?? null,
+      methods: unit.methods ?? null,
+      endpoints: unit.endpoints ?? null,
       roleDetected: unit.role_detected ?? null,
       roleOverride: unit.role_override ?? null,
     })),
@@ -51,6 +55,8 @@ export function fromWire(wire: CodeGraphWire): CodeGraph {
       migrationSamples: edge.migration_samples ?? [],
       hiddenSamples: edge.hidden_samples ?? [],
       samplesOmitted: edge.samples_omitted ?? null,
+      importFiles: edge.import_files ?? null,
+      symbols: edge.symbols ?? null,
     })),
     cycles: wire.cycles,
     domainCycles: wire.domain_cycles ?? null,
@@ -227,4 +233,46 @@ export const MAX_SHOWN_SAMPLES = 20;
 /** Los que no se muestran: los que pasan de `MAX_SHOWN_SAMPLES` más los que docpipe no guardó (`null`: no se sabe). */
 export function samplesNotShown(total: number, omitted: number | null): number {
   return Math.max(0, total - MAX_SHOWN_SAMPLES) + (omitted ?? 0);
+}
+
+export interface CodeTotals {
+  classes: number;
+  functions: number;
+  methods: number;
+  endpoints: number;
+}
+
+/** Cuánto código hay en total (clases, funciones, métodos, endpoints); `null` si el grafo es anterior a la v5 (no se sabe). */
+export function codeTotals(graph: CodeGraph): CodeTotals | null {
+  const total = (pick: (unit: CodeUnit) => number | null): number | null =>
+    graph.units.reduce<number | null>((sum, unit) => {
+      const value = pick(unit);
+      return sum === null || value === null ? null : sum + value;
+    }, 0);
+  const classes = total((unit) => unit.classes);
+  const functions = total((unit) => unit.functions);
+  const methods = total((unit) => unit.methods);
+  const endpoints = total((unit) => unit.endpoints);
+  return classes === null || functions === null || methods === null || endpoints === null
+    ? null : { classes, functions, methods, endpoints };
+}
+
+/** Los módulos de los ciclos (cada uno una vez). */
+export function modulesInCycles(graph: CodeGraph): number {
+  return new Set(graph.cycles.flat()).size;
+}
+
+const EDGE_SEPARATOR = '~';
+
+/** `edge=A~B` de la URL → [A, B]; lo que no tenga esa forma, `null`. */
+export function parseEdgeParam(value: string | null): [string, string] | null {
+  if (!value) return null;
+  const cut = value.indexOf(EDGE_SEPARATOR);
+  const source = value.slice(0, cut);
+  const target = value.slice(cut + 1);
+  return cut > 0 && target && source !== target ? [source, target] : null;
+}
+
+export function edgeParam(source: string, target: string): string {
+  return `${source}${EDGE_SEPARATOR}${target}`;
 }
