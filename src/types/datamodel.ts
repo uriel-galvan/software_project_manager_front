@@ -238,3 +238,12 @@ export interface ModelFilters {
   /** `null` = todos; `true` solo vigentes, `false` solo retirados. */
   inCode: boolean | null;
 }
+
+/** `GET data-model/link/`: lo que hay detrás de una flecha del mapa de módulos, señal por señal. */
+export interface LinkEvidence extends DocumentMeta {
+  source: EdgeNode;
+  target: EdgeNode;
+  datos: Array<{ source_model: string; field: string; target_model: string; on_delete: string | null }>;
+  uso: Array<{ method: string; path: string; access: string; models: string[] }>;
+  servicios: Array<{ operation: string; target_service: string; method: string; path: string }>;
+}

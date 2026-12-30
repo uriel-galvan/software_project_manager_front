@@ -1,0 +1,86 @@
+/* Tarjetas de modelo del diagrama ER: solo variables `--cp-*`. */
+
+.dm-erd-node {
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--cp-border-strong);
+  border-radius: var(--cp-r-lg);
+  background: var(--cp-bg-card);
+  color: var(--cp-text-primary);
+  font-size: var(--cp-fs-small);
+  cursor: pointer;
+}
+
+.dm-erd-node.is-neighbour {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.dm-erd-node.is-dimmed {
+  opacity: 0.35;
+}
+
+.dm-erd-node.is-selected {
+  border-color: var(--cp-brand);
+  box-shadow: 0 0 0 2px var(--cp-ring);
+}
+
+.dm-erd-head {
+  height: 32px;
+  padding: 0 var(--cp-sp-2);
+  overflow: hidden;
+  background: var(--cp-brand);
+  color: var(--cp-bg-card);
+  font-weight: 600;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dm-erd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 26px;
+  gap: var(--cp-sp-1);
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--cp-sp-2);
+  border-top: 1px solid var(--cp-border);
+}
+
+.dm-erd-type {
+  overflow: hidden;
+  color: var(--cp-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dm-erd-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dm-erd-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--cp-text-secondary);
+}
+
+.dm-erd-badge--PK {
+  color: var(--cp-warning-hover);
+}
+
+.dm-erd-badge--FK {
+  color: var(--cp-primary-500);
+}
+
+.dm-erd-more {
+  height: 20px;
+  padding: 0 var(--cp-sp-2);
+  border-top: 1px solid var(--cp-border);
+  color: var(--cp-text-secondary);
+  font-style: italic;
+  line-height: 20px;
+}

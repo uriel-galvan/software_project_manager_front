@@ -4,6 +4,10 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { Skeleton } from '@/components/common/Skeleton';
 import type { ThemeMode } from '@/types/ui';
 import type { DataMarkdown } from './useDataMarkdown';
+import { lazy, Suspense } from 'react';
+import type { Environment } from '@/types/api';
+import type { ModuleEdge } from '@/types/datamodel';
+import type { ErdInput } from './ModelErdFlow';
 import { downloadMarkdown } from './downloadMarkdown';
 import { MermaidDiagram } from './MermaidDiagram';
 
@@ -12,9 +16,19 @@ interface DiagramSectionProps {
   markdown: DataMarkdown;
   fileName: string;
   theme: ThemeMode;
+  /** Las aristas entre módulos: con ellas el diagrama se dibuja con React Flow; sin ellas, el Mermaid del hub. */
+  edges?: readonly ModuleEdge[] | null;
+  /** Los modelos de un módulo con sus campos y relaciones: se dibujan como tarjetas (diagrama ER). */
+  erd?: ErdInput | null;
+  /** Para abrir lo que hay detrás de una flecha del mapa. */
+  slug?: string;
+  environment?: string;
 }
 
-export function DiagramSection({ title, markdown, fileName, theme }: DiagramSectionProps): React.ReactElement {
+const ModuleMapFlow = lazy(() => import('./ModuleMapFlow'));
+const ModelErdFlow = lazy(() => import('./ModelErdFlow'));
+
+export function DiagramSection({ title, markdown, fileName, theme, edges, erd, slug, environment }: DiagramSectionProps): React.ReactElement {
   const { t } = useTranslation();
   return (
     <section className="cp-card dm-panel" aria-label={title}>
@@ -29,7 +43,15 @@ export function DiagramSection({ title, markdown, fileName, theme }: DiagramSect
           {t('DATAMODEL.DOWNLOAD_MD')}
         </button>
       </div>
-      {markdown.error ? (
+      {erd && erd.models.length > 0 ? (
+        <Suspense fallback={<Skeleton height={160} />}>
+          <ModelErdFlow {...erd} />
+        </Suspense>
+      ) : edges && edges.length > 0 ? (
+        <Suspense fallback={<Skeleton height={160} />}>
+          <ModuleMapFlow edges={edges} slug={slug ?? ''} environment={(environment ?? 'dev') as Environment} />
+        </Suspense>
+      ) : markdown.error ? (
         <ErrorState error={markdown.error} onRetry={markdown.reload} />
       ) : markdown.markdown === null ? (
         <Skeleton height={160} />

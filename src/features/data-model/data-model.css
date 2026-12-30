@@ -229,3 +229,35 @@
   gap: var(--cp-sp-2);
   margin-bottom: var(--cp-sp-2);
 }
+
+.dm-map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-sp-2);
+  margin-bottom: var(--cp-sp-3);
+}
+
+.dm-map-all {
+  margin-left: auto;
+}
+
+.cg-side-sub {
+  display: block;
+  color: var(--cp-text-secondary);
+  font-size: var(--cp-fs-small);
+}
+
+.dm-link {
+  margin-top: var(--cp-sp-3);
+}
+
+.dm-link h4 {
+  margin: var(--cp-sp-3) 0 var(--cp-sp-1);
+}
+
+.dm-link-list {
+  display: grid;
+  gap: var(--cp-sp-1);
+  margin: 0;
+  padding-left: var(--cp-sp-4);
+}

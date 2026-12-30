@@ -6,6 +6,7 @@ import { apiGet, apiGetText, apiSend } from './client';
 import type {
   AssignModuleResult,
   DataView,
+  LinkEvidence,
   MapDocument,
   ModelDetail,
   ModuleDocument,
@@ -67,4 +68,11 @@ export function assignModelModule(
   return apiSend<AssignModuleResult>('PATCH', `${service(slug)}/models/${encodeURIComponent(label)}/module/`, {
     module: moduleKey,
   });
+}
+
+/** Los extremos son la clave de un módulo, `service:<slug>` o `-` (sin módulo). */
+export function fetchLinkEvidence(
+  slug: string, source: string, target: string, scope: Scope, signal?: AbortSignal,
+): Promise<LinkEvidence> {
+  return apiGet<LinkEvidence>(`${service(slug)}/data-model/link/`, { source, target, ...scope }, signal);
 }

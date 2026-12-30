@@ -20,6 +20,8 @@ export interface DependencyEdgeData extends Record<string, unknown> {
   route: Point[] | null;
   /** Desplazamiento vertical del número, para que dos flechas en sentidos opuestos no se tapen (0 si se omite). */
   labelOffset?: number;
+  /** Texto de la etiqueta cuando no es solo el número de importaciones (por ejemplo «datos 5 · uso 55»). */
+  labelText?: string;
   labelTitle: string;
   onOpen: () => void;
 }
@@ -52,7 +54,7 @@ export function DependencyEdge(props: EdgeProps<DependencyEdgeType>): React.Reac
             aria-label={data.labelTitle}
             onClick={data.onOpen}
           >
-            {data.imports}
+            {data.labelText ?? data.imports}
           </button>
         </EdgeLabelRenderer>
       ) : null}

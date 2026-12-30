@@ -46,6 +46,8 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
       : fetchServiceDocument(slug, { environment }, signal)),
     [slug, environment, view],
   );
+  // El diagrama de módulos sale de las aristas del mapa; en la vista del mapa es el mismo documento.
+  const mapRequest = useAsync<MapDocument>((signal) => fetchMapDocument(slug, { environment }, signal), [slug, environment, revision]);
   const markdown = useDataMarkdown(slug, view, undefined, environment);
   const detail = useAsync(
     (signal) => (selected ? fetchModelDetail(slug, selected, signal) : Promise.resolve(null)),
@@ -84,6 +86,9 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
         markdown={markdown}
         fileName={markdownFileName(slug, view)}
         theme={props.theme}
+        edges={mapRequest.data?.edges ?? null}
+        slug={slug}
+        environment={environment}
       />
       {request.error ? (
         <ErrorState error={request.error} onRetry={request.reload} />
