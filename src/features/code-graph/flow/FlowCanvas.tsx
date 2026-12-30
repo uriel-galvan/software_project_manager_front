@@ -5,9 +5,10 @@
  */
 import {
   MiniMap, Panel, ReactFlow, ReactFlowProvider, useReactFlow,
-  type Edge, type EdgeTypes, type Node, type NodeTypes, type OnNodeDrag, type NodeMouseHandler,
+  type Edge, type EdgeTypes, type Node, type NodeTypes, type OnNodeDrag, type NodeMouseHandler, type OnNodesChange,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 import './flow.css';
@@ -55,15 +56,44 @@ function Controls({ onResetPositions }: { onResetPositions?: (() => void) | unde
   );
 }
 
+type Moved = { key: string; positions: Record<string, { x: number; y: number }> };
+
+/** La flecha sin la ruta de ELK: si un extremo se movió, esa ruta ya no cuadra y la flecha vuelve al trazo curvo. */
+function withoutRoute<E extends Edge>(edge: E): E {
+  return edge.data && 'route' in edge.data ? { ...edge, data: { ...edge.data, route: null } } : edge;
+}
+
 function Canvas<N extends Node, E extends Edge>(props: FlowCanvasProps<N, E>): React.ReactElement {
   const { t } = useTranslation();
+  // Lo que la persona arrastra se guarda aquí, aparte de las posiciones calculadas; al cambiar la distribución se descarta.
+  const [moved, setMoved] = useState<Moved>({ key: props.layoutKey, positions: {} });
+  const positions = useMemo(() => (moved.key === props.layoutKey ? moved.positions : {}), [moved, props.layoutKey]);
+  const { layoutKey, onResetPositions } = props;
+  const nodeList = props.nodes;
+  const onNodesChange = useCallback<OnNodesChange<N>>((changes) => {
+    const next = nodeList.flatMap((node) => changes.getForNode(node.id).flatMap((change) => (
+      change.type === 'position' && change.position ? [[node.id, change.position] as const] : [])));
+    if (next.length === 0) return;
+    setMoved((current) => ({
+      key: layoutKey, positions: { ...(current.key === layoutKey ? current.positions : {}), ...Object.fromEntries(next) },
+    }));
+  }, [layoutKey, nodeList]);
+  const nodes = useMemo(
+    () => props.nodes.map((node) => (positions[node.id] ? { ...node, position: positions[node.id] ?? node.position } : node)),
+    [props.nodes, positions]);
+  const edges = useMemo(
+    () => props.edges.map((edge) => (edge.source in positions || edge.target in positions ? withoutRoute(edge) : edge)),
+    [props.edges, positions]);
+  const reset = useMemo(() => (onResetPositions ? () => { setMoved({ key: layoutKey, positions: {} }); onResetPositions(); } : undefined),
+    [onResetPositions, layoutKey]);
   return (
     <div className="cg-flow" style={{ height: props.height ?? 520 }} role="group" aria-label={props.ariaLabel}
       data-testid="flow-canvas">
       <ReactFlow<N, E>
         key={props.layoutKey}
-        nodes={props.nodes}
-        edges={props.edges}
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
         nodeTypes={props.nodeTypes}
         edgeTypes={props.edgeTypes}
         fitView
@@ -85,7 +115,7 @@ function Canvas<N extends Node, E extends Edge>(props: FlowCanvasProps<N, E>): R
         {...(props.onEdgeClick ? { onEdgeClick: props.onEdgeClick } : {})}
         {...(props.onPaneClick ? { onPaneClick: props.onPaneClick } : {})}
       >
-        <Controls onResetPositions={props.onResetPositions} />
+        <Controls onResetPositions={reset} />
         {props.hasMiniMap ? (
           <MiniMap pannable zoomable ariaLabel={t('UX.EXPLORER_MINIMAP')} nodeClassName="cg-mini-node"
             maskColor="var(--cp-overlay-soft)" />

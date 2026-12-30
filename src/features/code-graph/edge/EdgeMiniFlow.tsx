@@ -44,7 +44,7 @@ export default function EdgeMiniFlow({ detail, onOpenEdge, onSelectUnit }: EdgeM
 
   const nodes = useMemo<ModuleNodeType[]>(() => (layout ? graph.nodes.map((id) => ({
     id, type: 'module', position: layout.positions[id] ?? { x: 0, y: 0 },
-    width: nodeWidth(shortName(id)), height: NODE_HEIGHT, draggable: false,
+    width: nodeWidth(shortName(id)), height: NODE_HEIGHT,
     data: {
       label: shortName(id), fullName: id, role: null, cycle: detail.back.exists ? 1 : null, isDocumented: false,
       isSelected: id === detail.source || id === detail.target, isDimmed: false, isMatch: false,
@@ -74,7 +74,7 @@ export default function EdgeMiniFlow({ detail, onOpenEdge, onSelectUnit }: EdgeM
     <FlowCanvas<ModuleNodeType, DependencyEdgeType>
       nodes={nodes} edges={edges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
       ariaLabel={t('UX.EDGE_DIAGRAM_ARIA', { source: detail.source, target: detail.target })}
-      layoutKey={state.key} height={Math.min(360, Math.max(200, layout.height + 40))} isDraggable={false}
+      layoutKey={state.key} height={Math.min(360, Math.max(200, layout.height + 40))}
       onNodeClick={(_, node) => onSelectUnit(node.id)}
       onEdgeClick={(_, edge) => onOpenEdge(edge.source, edge.target)}
     />

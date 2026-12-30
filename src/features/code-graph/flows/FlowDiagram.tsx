@@ -33,7 +33,7 @@ export default function FlowDiagram({ steps, selected, onSelect }: FlowDiagramPr
   const { t } = useTranslation();
   const nodes = useMemo<StepNodeType[]>(() => steps.map((step) => ({
     id: String(step.index), type: 'step', position: stepPosition(step), width: STEP_WIDTH, height: STEP_HEIGHT,
-    draggable: false, data: { step, isSelected: step.index === selected, onSelect },
+    data: { step, isSelected: step.index === selected, onSelect },
   })), [steps, selected, onSelect]);
   const edges = useMemo<Edge[]>(() => steps.flatMap((step): Edge[] => (step.parent === null ? [] : [{
     id: `${step.parent}>${step.index}`, type: 'smoothstep', source: String(step.parent), target: String(step.index),
@@ -45,7 +45,7 @@ export default function FlowDiagram({ steps, selected, onSelect }: FlowDiagramPr
     <FlowCanvas<StepNodeType, Edge>
       nodes={nodes} edges={edges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
       ariaLabel={t('UX.FLOW_DIAGRAM_ARIA', { count: steps.length })} layoutKey={steps.map((s) => `${s.index}.${s.depth}`).join('|')}
-      height={Math.min(720, Math.max(240, steps.length * STEP_ROW * 0.5 + 80))} minFitZoom={0.3} isDraggable={false}
+      height={Math.min(720, Math.max(240, steps.length * STEP_ROW * 0.5 + 80))} minFitZoom={0.3}
       onNodeClick={(_, node) => onSelect(Number(node.id))}
     />
   );

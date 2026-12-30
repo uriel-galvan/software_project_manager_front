@@ -52,7 +52,7 @@ export default function ModuleNeighbourhood(props: ModuleNeighbourhoodProps): Re
   const cycle = useMemo(() => new Set([...incoming, ...outgoing].filter((n) => n.isInCycle).map((n) => n.unit)), [incoming, outgoing]);
 
   const nodes = useMemo<ModuleNodeType[]>(() => Object.entries(positions).map(([id, position]) => ({
-    id, type: 'module', position, width: nodeWidth(label(id)), height: NODE_HEIGHT, draggable: false,
+    id, type: 'module', position, width: nodeWidth(label(id)), height: NODE_HEIGHT,
     data: {
       label: label(id), fullName: id, role: null, cycle: cycle.has(id) ? 1 : null, isDocumented: false,
       isSelected: id === unit.name, isDimmed: false, isMatch: false,
@@ -84,7 +84,7 @@ export default function ModuleNeighbourhood(props: ModuleNeighbourhoodProps): Re
       nodes={nodes} edges={edges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
       ariaLabel={t('UX.MOD_DEPS_ARIA', { unit: unit.name, count: total })}
       layoutKey={`${unit.name}|${left.join(',')}|${right.join(',')}`}
-      height={Math.min(560, Math.max(260, Math.max(left.length, right.length) * ROW + 60))} isDraggable={false}
+      height={Math.min(560, Math.max(260, Math.max(left.length, right.length) * ROW + 60))}
       onNodeClick={(_, node) => props.onSelectUnit(node.id)}
       onEdgeClick={(_, edge) => props.onOpenEdge(edge.source, edge.target)}
     />
