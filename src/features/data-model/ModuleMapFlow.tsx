@@ -33,23 +33,26 @@ const apiId = (id: string): string => (id === NONE_NODE_ID ? '-' : id);
 export default function ModuleMapFlow({ edges, slug, environment }: ModuleMapFlowProps): React.ReactElement {
   const { t } = useTranslation();
   const [enabled, setEnabled] = useState<ReadonlySet<Signal>>(new Set(SIGNALS));
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<readonly string[]>([]);
   const [link, setLink] = useState<{ source: string; target: string } | null>(null);
   const map = useMemo(() => buildModuleMap(edges, enabled), [edges, enabled]);
   const nodeName = (node: MapNode): string => (node.kind === 'none' ? t('DATAMODEL.NO_MODULE') : node.label);
   const byId = useMemo(() => new Map(map.nodes.map((node) => [node.id, node])), [map.nodes]);
-  const focus = selected !== null && byId.has(selected) ? selected : null;
+  const focus = useMemo(() => new Set(selected.filter((id) => byId.has(id))), [selected, byId]);
+  /** Clic simple elige solo ese módulo; con Ctrl, ⌘ o Mayús lo suma o lo quita de la selección. */
+  const pick = (id: string, additive = false): void => setSelected((current) => (additive
+    ? (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]) : [id]));
   const state = useFlowLayout({
     nodes: map.nodes.map((node) => ({ id: node.id, width: nodeWidth(nodeName(node)), height: NODE_HEIGHT })),
     edges: map.links.map((link) => ({ id: link.id, source: link.source, target: link.target })),
   });
   const layout = state.layout;
   const related = useMemo(() => {
-    if (focus === null) return null;
-    const ids = new Set<string>([focus]);
+    if (focus.size === 0) return null;
+    const ids = new Set<string>(focus);
     for (const link of map.links) {
-      if (link.source === focus) ids.add(link.target);
-      if (link.target === focus) ids.add(link.source);
+      if (focus.has(link.source)) ids.add(link.target);
+      if (focus.has(link.target)) ids.add(link.source);
     }
     return ids;
   }, [map.links, focus]);
@@ -59,13 +62,13 @@ export default function ModuleMapFlow({ edges, slug, environment }: ModuleMapFlo
     width: nodeWidth(nodeName(node)), height: NODE_HEIGHT,
     data: {
       label: nodeName(node), fullName: node.id === NONE_NODE_ID ? nodeName(node) : node.id, cycle: null, isDocumented: false,
-      role: node.kind === 'module' ? null : 'infra', isSelected: node.id === focus, isDimmed: related ? !related.has(node.id) : false,
-      isMatch: false, ariaLabel: t('UX.EXPLORER_NODE_ARIA', { unit: nodeName(node) }), onSelect: setSelected, onOpen: setSelected,
+      role: node.kind === 'module' ? null : 'infra', isSelected: focus.has(node.id), isDimmed: related ? !related.has(node.id) : false,
+      isMatch: false, ariaLabel: t('UX.EXPLORER_NODE_ARIA', { unit: nodeName(node) }), onSelect: pick, onOpen: pick,
     },
   })) : []), [layout, map.nodes, focus, related, t]);
 
   const flowEdges = useMemo<DependencyEdgeType[]>(() => (layout ? map.links.map((link) => {
-    const direction = focus === null ? null : link.target === focus ? 'in' : link.source === focus ? 'out' : null;
+    const direction = focus.has(link.source) ? 'out' : focus.has(link.target) ? 'in' : null;
     const color = direction === 'in' ? 'var(--cp-warning)' : direction === 'out' ? 'var(--cp-primary-500)' : 'var(--cp-text-muted)';
     const text = SIGNALS.flatMap((signal) => (link.counts[signal] ? [`${t(`UX.MODMAP_SIGNAL_${signal}`)} ${link.counts[signal]}`] : [])).join(' · ');
     return {
@@ -74,7 +77,7 @@ export default function ModuleMapFlow({ edges, slug, environment }: ModuleMapFlo
       style: { strokeWidth: Math.min(4, 1 + Math.log2(Math.max(1, link.weight)) / 2) },
       data: {
         direction, imports: link.weight, labelText: text, isCycle: false, isDeferredOnly: false, isActive: direction !== null,
-        isDimmed: focus !== null && direction === null, hasLabel: focus === null ? map.links.length <= 30 : direction !== null,
+        isDimmed: focus.size > 0 && direction === null, hasLabel: focus.size === 0 ? map.links.length <= 30 : direction !== null,
         route: layout.routes[link.id] ?? null, labelTitle: text, onOpen: () => setLink({ source: link.source, target: link.target }),
       },
     };
@@ -85,7 +88,7 @@ export default function ModuleMapFlow({ edges, slug, environment }: ModuleMapFlo
     if (!next.delete(signal)) next.add(signal);
     return next;
   });
-  const selectedNode = focus === null ? null : byId.get(focus) ?? null;
+  const selectedNodes = [...focus].flatMap((id) => byId.get(id) ?? []);
   const linkSource = link ? byId.get(link.source) : undefined;
   const linkTarget = link ? byId.get(link.target) : undefined;
   const canvas = state.error ? <div className="cg-flow cg-flow-state" role="alert">{t('UX.EXPLORER_LAYOUT_ERROR')}</div>
@@ -94,7 +97,8 @@ export default function ModuleMapFlow({ edges, slug, environment }: ModuleMapFlo
         nodes={nodes} edges={flowEdges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
         ariaLabel={t('UX.MODMAP_ARIA', { count: map.nodes.length })} layoutKey={state.key}
         height={Math.min(760, Math.max(420, layout.height + 40))} hasMiniMap={map.nodes.length > 12}
-        onNodeClick={(_, node) => setSelected(node.id)} onPaneClick={() => setSelected(null)}
+        onNodeClick={(event, node) => pick(node.id, event.ctrlKey || event.metaKey || event.shiftKey)}
+        onPaneClick={() => setSelected([])}
       />
     );
   return (
@@ -106,14 +110,16 @@ export default function ModuleMapFlow({ edges, slug, environment }: ModuleMapFlo
             {enabled.has(signal) ? '✓ ' : ''}{t(`UX.MODMAP_SIGNAL_${signal}`)}
           </button>
         ))}
+        <span className="dm-muted dm-map-hint">{t('UX.MODMAP_MULTI_HINT')}</span>
         <button type="button" className="cp-btn cp-btn--ghost dm-map-all"
-          onClick={() => { setEnabled(new Set(SIGNALS)); setSelected(null); }}>{t('UX.MODMAP_SHOW_ALL')}</button>
+          onClick={() => { setEnabled(new Set(SIGNALS)); setSelected([]); }}>{t('UX.MODMAP_SHOW_ALL')}</button>
       </div>
       {map.nodes.length === 0 ? <p className="dm-muted">{t('UX.MODMAP_EMPTY')}</p> : (
-        <div className={selectedNode ? 'cg-flow-layout' : undefined}>
+        <div className={selectedNodes.length > 0 ? 'cg-flow-layout' : undefined}>
           {canvas}
-          {selectedNode ? (
-            <ModuleMapPanel node={selectedNode} nodeName={nodeName} nodes={byId} links={map.links} onSelect={setSelected}
+          {selectedNodes.length > 0 ? (
+            <ModuleMapPanel selection={selectedNodes} nodeName={nodeName} nodes={byId} links={map.links} onSelect={(id) => pick(id)}
+              onClear={() => setSelected([])}
               onOpenLink={(source, target) => setLink({ source, target })} activeLink={link ? `${link.source}>${link.target}` : null} />
           ) : null}
         </div>

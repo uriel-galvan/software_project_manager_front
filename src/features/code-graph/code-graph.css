@@ -361,90 +361,12 @@
 
 /* --- Vecinos de un módulo -------------------------------------------- */
 
-.cg-neighbours {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px) minmax(0, 1fr);
-  gap: var(--cp-sp-3);
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .cg-neighbours {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.cg-column {
-  display: grid;
-  gap: var(--cp-sp-2);
-  min-width: 0;
-}
-
-.cg-column h3 {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cg-list {
-  display: grid;
-  gap: var(--cp-sp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cg-neighbour {
-  display: grid;
-  gap: 4px;
-  padding: var(--cp-sp-2) var(--cp-sp-3);
-  border: 1px solid var(--cp-border);
-  border-radius: var(--cp-r);
-  background: var(--cp-bg-card);
-}
-
-.cg-neighbour--cycle {
-  border-color: var(--cp-warning-border);
-}
-
-.cg-neighbour-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px var(--cp-sp-2);
-}
-
 .cg-samples {
   margin: 0;
   padding-left: var(--cp-sp-4);
   font-size: var(--cp-fs-small);
   color: var(--cp-text-secondary);
   overflow-wrap: anywhere;
-}
-
-.cg-center {
-  display: grid;
-  gap: var(--cp-sp-2);
-  padding: var(--cp-sp-3);
-  border: 2px solid var(--cp-primary-500);
-  border-radius: var(--cp-r-lg);
-  background: var(--cp-primary-50);
-}
-
-.cg-center dl {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 2px var(--cp-sp-3);
-  margin: 0;
-  font-size: 12px;
-}
-
-.cg-center dt {
-  color: var(--cp-text-secondary);
-}
-
-.cg-center dd {
-  margin: 0;
-  text-align: right;
 }
 
 .cg-arrow {
@@ -711,11 +633,6 @@
 
 /* --- Detalle de una dependencia -------------------------------------- */
 
-.cg-edge-head {
-  display: grid;
-  gap: var(--cp-sp-2);
-}
-
 .cg-edge-actions,
 .cg-edge-chips {
   display: flex;
@@ -724,85 +641,11 @@
   gap: var(--cp-sp-2);
 }
 
-.cg-edge-title {
-  margin: 0;
-  font-size: 20px;
-  overflow-wrap: anywhere;
-}
-
 .cg-edge-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: var(--cp-sp-3);
   align-items: start;
-}
-
-.cg-symbols,
-.cg-path,
-.cg-sites,
-.cg-uses {
-  display: grid;
-  gap: var(--cp-sp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cg-symbols li {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto;
-  align-items: center;
-  gap: var(--cp-sp-2);
-  overflow-wrap: anywhere;
-}
-
-.cg-bar {
-  display: block;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--cp-bg-inset);
-}
-
-.cg-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--cp-primary-500);
-}
-
-.cg-path li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-sp-2);
-}
-
-.cg-site {
-  display: grid;
-  gap: var(--cp-sp-1);
-  padding: var(--cp-sp-2) var(--cp-sp-3);
-  border: 1px solid var(--cp-border);
-  border-radius: var(--cp-r);
-  background: var(--cp-bg-card);
-}
-
-.cg-site-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-sp-2);
-}
-
-.cg-code {
-  overflow-x: auto;
-  margin: 0;
-  padding: var(--cp-sp-2) var(--cp-sp-3);
-  border-radius: var(--cp-r-sm);
-  background: var(--cp-bg-inset);
-  color: var(--cp-text-primary);
-  font-family: var(--cp-ff);
-  font-size: var(--cp-fs-small);
-  white-space: pre;
 }
 
 /* --- Explorador: selector de pantalla y pantalla «Módulos» ------------- */

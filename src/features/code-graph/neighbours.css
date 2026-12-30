@@ -1,0 +1,290 @@
+/* Vecinos de un módulo: tarjetas a la izquierda, tarjeta oscura al centro y tabla a la derecha. */
+.cg-neighbours {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(240px, 300px) minmax(0, 2fr);
+  gap: var(--cp-sp-4);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .cg-neighbours {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cg-column {
+  display: grid;
+  gap: var(--cp-sp-3);
+  min-width: 0;
+  align-content: start;
+}
+
+.cg-colhead {
+  display: grid;
+  gap: 2px;
+}
+
+.cg-colhead p {
+  margin: 0;
+}
+
+.cg-colhead--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cp-sp-3);
+}
+
+.cg-colhead-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cg-colhead-title--in {
+  color: var(--cp-warning);
+}
+
+.cg-colhead-title--out {
+  color: var(--cp-primary-500);
+}
+
+.cg-list {
+  display: grid;
+  gap: var(--cp-sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cg-ncard {
+  display: grid;
+  gap: var(--cp-sp-2);
+  padding: var(--cp-sp-3);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-lg);
+  background: var(--cp-bg-card);
+}
+
+.cg-ncard--cycle {
+  border-color: var(--cp-warning-border);
+}
+
+.cg-ncard-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cp-sp-2);
+}
+
+.cg-ncard-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.cg-ncard-count {
+  flex: none;
+  color: var(--cp-text-secondary);
+  font-size: var(--cp-fs-small);
+}
+
+.cg-ncard-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-sp-2);
+  font-size: var(--cp-fs-small);
+}
+
+.cg-signals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Tarjeta oscura del módulo elegido: el fondo es la marca y el texto el de las tarjetas, así que se invierte en modo oscuro. */
+.cg-ucard {
+  display: grid;
+  gap: var(--cp-sp-2);
+  padding: var(--cp-sp-4);
+  border: 0;
+  border-radius: var(--cp-r-lg);
+  background: var(--cp-brand);
+  color: var(--cp-bg-card);
+}
+
+.cg-ucard-name {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.cg-ucard-sub {
+  font-size: var(--cp-fs-small);
+  opacity: 0.75;
+}
+
+.cg-ucard-role {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-sp-2);
+  margin: var(--cp-sp-1) 0;
+}
+
+.cg-ucard-btn {
+  padding: var(--cp-sp-1) var(--cp-sp-3);
+  border: 1px solid currentcolor;
+  border-radius: var(--cp-r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cg-ucard-btn:hover {
+  background: color-mix(in srgb, var(--cp-bg-card) 15%, transparent);
+}
+
+.cg-ucard-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cp-sp-2);
+  margin: 0;
+}
+
+.cg-ucard-tile {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: var(--cp-sp-2) var(--cp-sp-3);
+  border-radius: var(--cp-r);
+  background: color-mix(in srgb, var(--cp-bg-card) 12%, transparent);
+}
+
+.cg-ucard-tile dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cg-ucard-tile dt {
+  font-size: var(--cp-fs-small);
+  opacity: 0.8;
+}
+
+.cg-ucard-rows {
+  display: grid;
+  gap: var(--cp-sp-1);
+  margin: 0;
+  font-size: 12px;
+}
+
+.cg-ucard-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--cp-sp-2);
+}
+
+.cg-ucard-rows dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.cg-ucard-rows .is-warning {
+  color: var(--cp-warning);
+}
+
+.cg-ucard-more {
+  display: grid;
+  gap: var(--cp-sp-1);
+  padding-top: var(--cp-sp-2);
+  border-top: 1px solid color-mix(in srgb, var(--cp-bg-card) 25%, transparent);
+  font-size: 12px;
+}
+
+.cg-ucard-more summary {
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.cg-ucard .cg-muted,
+.cg-ucard .cg-samples {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* Filtros y tabla de «Depende de». */
+.cg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-sp-2);
+}
+
+.cg-filter {
+  padding: var(--cp-sp-1) var(--cp-sp-3);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r);
+  background: var(--cp-bg-card);
+  color: var(--cp-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cg-filter.is-active {
+  border-color: var(--cp-brand);
+  background: var(--cp-brand);
+  color: var(--cp-bg-card);
+}
+
+.cg-ntable-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-lg);
+  background: var(--cp-bg-card);
+}
+
+.cg-ntable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cg-ntable th {
+  padding: var(--cp-sp-3);
+  border-bottom: 1px solid var(--cp-border);
+  color: var(--cp-text-secondary);
+  font-size: var(--cp-fs-small);
+  font-weight: 600;
+  text-align: left;
+}
+
+.cg-ntable td {
+  padding: var(--cp-sp-3);
+  border-bottom: 1px solid var(--cp-border);
+  vertical-align: middle;
+}
+
+.cg-ntable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cg-ntable-center {
+  text-align: center;
+}
+
+.cg-ntable-act {
+  width: 1%;
+  text-align: right;
+}
+
+.cg-ntable-detail td {
+  background: var(--cp-bg-tinted);
+}
+
+.cg-expander {
+  padding: var(--cp-sp-1) var(--cp-sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--cp-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}

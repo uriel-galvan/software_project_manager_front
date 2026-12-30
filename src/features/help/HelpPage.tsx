@@ -5,6 +5,7 @@ import { useHub } from '@/features/shell/HubContext';
 import { routeToHash } from '@/hooks/useHashRoute';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { isHubAdmin } from '@/utils/permissions';
+import { BusinessGlossary } from './BusinessGlossary';
 import { GLOSSARY_TERMS, glossaryKey, isGlossaryTerm } from './glossary';
 
 export function HelpPage(): React.ReactElement {
@@ -40,6 +41,7 @@ export function HelpPage(): React.ReactElement {
           </>
         ) : null}
       </div>
+      <h2 className="hub-help-section">{t('UX.GLOSSARY_HUB_TITLE')}</h2>
       {entries.length === 0 ? <p className="hub-muted">{t('UX.HELP_EMPTY')}</p> : null}
       <div className="hub-help-grid">
         {entries.map((term) => {
@@ -53,6 +55,7 @@ export function HelpPage(): React.ReactElement {
           );
         })}
       </div>
+      <BusinessGlossary needle={needle} />
     </section>
   );
 }

@@ -22,20 +22,54 @@ export const ELK_OPTIONS: Record<string, string> = {
   'elk.padding': '[top=16,left=16,bottom=16,right=16]',
 };
 
-type ElkEngine = InstanceType<typeof import('elkjs/lib/elk.bundled.js').default>;
+/**
+ * Con muchas flechas, `NETWORK_SIMPLEX` se dispara (más de un minuto con ~100 módulos y ~400 flechas, medido con ELK en Node);
+ * `BRANDES_KOEPF` con menos barridos de cruces da una distribución parecida en ~2 s. Los grafos chicos conservan la colocación fina.
+ */
+const LARGE_EDGES = 120;
+const LARGE_OPTIONS: Record<string, string> = {
+  'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
+  'elk.layered.cycleBreaking.strategy': 'GREEDY',
+  'elk.layered.crossingMinimization.thoroughness': '3',
+  'elk.layered.considerModelOrder.strategy': 'NONE',
+};
+
+export function optionsFor(input: LayoutInput): Record<string, string> {
+  return input.edges.length > LARGE_EDGES ? { ...ELK_OPTIONS, ...LARGE_OPTIONS } : ELK_OPTIONS;
+}
+
+interface ElkEngine {
+  layout: (graph: ElkNode) => Promise<ElkNode>;
+}
 
 let engine: Promise<ElkEngine> | null = null;
 
+/** ELK corre en un Web Worker: una distribución larga no congela la pantalla. Sin Worker (pruebas) cae al motor en el hilo principal. */
 async function loadEngine(): Promise<ElkEngine> {
-  engine ??= import('elkjs/lib/elk.bundled.js').then((module) => new module.default());
+  engine ??= (typeof Worker === 'undefined'
+    ? import('elkjs/lib/elk.bundled.js').then((module) => new module.default())
+    : Promise.all([import('elkjs/lib/elk-api.js'), import('elkjs/lib/elk-worker.min.js?worker')]).then(
+      ([api, worker]) => new api.default({ workerFactory: () => new worker.default() })));
   return engine;
 }
 
+/** Distribuciones ya calculadas, por estructura: volver a abrir el mismo diagrama es instantáneo. */
+const cache = new Map<string, LayoutResult>();
+const CACHE_LIMIT = 12;
+
+const structureKey = (input: LayoutInput): string => [
+  input.nodes.map((node) => `${node.id}:${node.width}:${node.height}`).join(','),
+  input.edges.map((edge) => `${edge.id}:${edge.source}>${edge.target}`).join(','),
+].join('|');
+
 export async function layoutWithElk(input: LayoutInput): Promise<LayoutResult> {
+  const key = structureKey(input);
+  const cached = cache.get(key);
+  if (cached) return cached;
   const elk = await loadEngine();
   const graph: ElkNode = {
     id: 'root',
-    layoutOptions: ELK_OPTIONS,
+    layoutOptions: optionsFor(input),
     children: input.nodes.map((node) => ({ id: node.id, width: node.width, height: node.height })),
     edges: input.edges.map((edge): ElkExtendedEdge => ({
       id: edge.id, sources: [edge.source], targets: [edge.target],
@@ -49,5 +83,8 @@ export async function layoutWithElk(input: LayoutInput): Promise<LayoutResult> {
     const section = edge.sections?.[0];
     if (section) routes[edge.id] = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
   }
-  return { positions, routes, width: done.width ?? 0, height: done.height ?? 0 };
+  const result = { positions, routes, width: done.width ?? 0, height: done.height ?? 0 };
+  if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
+  cache.set(key, result);
+  return result;
 }

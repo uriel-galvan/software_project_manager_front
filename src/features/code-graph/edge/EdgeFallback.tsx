@@ -15,8 +15,8 @@ export function EdgeFallback({ detail }: { detail: EdgeDetail }): React.ReactEle
   const groups = groupSamples(detail.samples);
   const missing = detail.samplesOmitted ?? 0;
   return (
-    <section className="cp-card cg-panel" aria-label={t('UX.EDGE_SITES_TITLE')} data-testid="edge-fallback">
-      <h3>{t('UX.EDGE_SITES_TITLE')}</h3>
+    <section className="cg-ewhere" aria-label={t('UX.EDGE_WHERE')} data-testid="edge-fallback">
+      <h3>{t('UX.EDGE_WHERE')}</h3>
       <p className="cg-notice" role="note" data-testid="edge-fallback-reason">
         {t(REASON_KEYS[reason], { commit: (detail.detail.commit ?? '').slice(0, 12) })}
       </p>

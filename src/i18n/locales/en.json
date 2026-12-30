@@ -1406,7 +1406,7 @@
     "NEIGHBOURS": {
       "TITLE": "Neighbours of {{unit}}",
       "CLOSE": "Close",
-      "HELP": "Left: who uses it; they would break if this module left. Right: what it depends on; it would have to take them along or stop using them. “Where” gives the file and line.",
+      "HELP": "On the left, who breaks if this module goes away. On the right, what it would have to take along or stop using. “Where” gives the file and line.",
       "INCOMING_one": "Used by {{count}} module",
       "INCOMING_other": "Used by {{count}} modules",
       "OUTGOING_one": "Depends on {{count}} module",

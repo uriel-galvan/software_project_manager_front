@@ -241,6 +241,10 @@ button.hub-stat-action:hover { background: var(--cp-bg-inset); }
 .hub-help-card h2 { margin: 0 0 var(--cp-sp-2); font-size: 18px; }
 .hub-help-card p { margin: 0; font-size: var(--cp-fs-body); line-height: 1.6; color: var(--cp-text-secondary); }
 .hub-help-card strong { color: var(--cp-text-primary); }
+.hub-help-section, .hub-help-biz h2 { margin: var(--cp-sp-4) 0 var(--cp-sp-2); font-size: 20px; }
+.hub-help-biz { margin-top: var(--cp-sp-6); }
+.hub-help-card h3 { margin: 0 0 var(--cp-sp-1); font-size: 16px; }
+.hub-help-definition { margin-top: var(--cp-sp-3); }
 .hub-help-card--target { border-color: var(--cp-primary-500); box-shadow: 0 0 0 2px var(--cp-primary-200); }
 .hub-help-hint { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; border: 1px solid var(--cp-border-strong); color: var(--cp-text-secondary); font-size: 11px; font-weight: 700; line-height: 1; vertical-align: middle; }
 .hub-help-hint:hover { color: var(--cp-primary-700); border-color: var(--cp-primary-500); text-decoration: none; }

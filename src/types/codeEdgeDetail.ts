@@ -9,6 +9,8 @@ export interface EdgeUse {
   symbol: string | null;
   line: number;
   count: number;
+  /** La línea de código donde se usa (enmascarada); no viene en los índices publicados antes de que docpipe la guardara. */
+  text?: string;
 }
 
 /** Un import: su texto (enmascarado), dónde está escrito y quién usa lo que trae. */
@@ -74,7 +76,7 @@ export interface EdgeDetail extends EdgeDirection {
   back: { exists: boolean; path: string[]; hops: EdgeHop[]; direct: EdgeDirection | null };
 }
 
-export interface EdgeUseWire { name: string; symbol: string | null; line: number; count: number }
+export interface EdgeUseWire { name: string; symbol: string | null; line: number; count: number; text?: string }
 
 export interface EdgeSiteWire {
   line: number;

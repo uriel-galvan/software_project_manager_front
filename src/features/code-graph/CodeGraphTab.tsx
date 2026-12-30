@@ -137,7 +137,6 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
         target={openedEdge[1]}
         onBack={() => patch({ edge: undefined })}
         onOpenEdge={openEdge}
-        onSelectUnit={(unit) => patch({ edge: undefined, unit })}
       />
     );
   }

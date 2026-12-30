@@ -1,9 +1,9 @@
 /**
- * SMART — el detalle de una dependencia A → B: cuántas veces y en qué archivos A importa a B, qué nombres, dónde
- * está cada import (con su texto enmascarado) y el camino de vuelta. Sin índice en el hub, dice por qué y enseña
+ * SMART — el detalle de una dependencia A → B: cuántas veces y en qué archivos A importa a B, la cadena del ciclo si lo
+ * hay, qué nombres se importan y dónde se usa cada uno (con el texto enmascarado del import). Sin índice en el hub, dice por qué y enseña
  * las ubicaciones del grafo. La URL guarda cuál es (`edge=A~B`), así que el enlace se comparte.
  */
-import { lazy, Suspense } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchEdgeDetail } from '@/api/codegraph.api';
 import { ApiError } from '@/api/client';
@@ -12,14 +12,14 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
+import type { EdgeDetail } from '@/types/codeEdgeDetail';
 import type { CodeGraphLevel } from '@/types/codegraph';
-import { EdgeBackPath } from './EdgeBackPath';
+import { EdgeCycleCard } from './EdgeCycleCard';
 import { EdgeFallback } from './EdgeFallback';
 import { EdgeHeader } from './EdgeHeader';
 import { EdgeSites } from './EdgeSites';
 import { EdgeSymbols } from './EdgeSymbols';
-
-const EdgeMiniFlow = lazy(() => import('./EdgeMiniFlow'));
+import './edge.css';
 
 interface EdgeDetailScreenProps {
   slug: string;
@@ -28,13 +28,11 @@ interface EdgeDetailScreenProps {
   target: string;
   onBack: () => void;
   onOpenEdge: (source: string, target: string) => void;
-  onSelectUnit: (unit: string) => void;
 }
 
 export function EdgeDetailScreen(props: EdgeDetailScreenProps): React.ReactElement {
   const { slug, level, source, target } = props;
   const { t } = useTranslation();
-  const hub = useHub();
   const state = useAsync((signal) => fetchEdgeDetail(slug, source, target, level, signal), [slug, source, target, level]);
   const back = (
     <button type="button" className="cp-btn cp-btn--ghost" onClick={props.onBack}>{t('UX.EDGE_BACK')}</button>
@@ -66,28 +64,35 @@ export function EdgeDetailScreen(props: EdgeDetailScreenProps): React.ReactEleme
       </div>
     );
   }
+  return <EdgeDetailBody key={`${source}~${target}`} detail={detail} onBack={props.onBack} onOpenEdge={props.onOpenEdge} />;
+}
+
+interface EdgeDetailBodyProps {
+  detail: EdgeDetail;
+  onBack: () => void;
+  onOpenEdge: (source: string, target: string) => void;
+}
+
+/** El contenido ya cargado; vive aparte para que el nombre elegido se reinicie al cambiar de dependencia. */
+function EdgeDetailBody({ detail, onBack, onOpenEdge }: EdgeDetailBodyProps): React.ReactElement {
+  const { t } = useTranslation();
+  const hub = useHub();
+  const [symbol, setSymbol] = useState<string | null>(null);
+  const copy = (text: string, done: string): void => {
+    navigator.clipboard.writeText(text)
+      .then(() => hub.notify(done, 'success'))
+      .catch((cause: unknown) => hub.notify(cause instanceof Error ? cause.message : String(cause), 'error'));
+  };
   return (
-    <div className="cg-page" data-testid="edge-detail">
-      <section className="cp-card cg-panel">
-        <EdgeHeader
-          detail={detail}
-          onBack={props.onBack}
-          onCopy={() => {
-            navigator.clipboard.writeText(window.location.href)
-              .then(() => hub.notify(t('UX.EDGE_COPIED'), 'success'))
-              .catch((cause: unknown) => hub.notify(cause instanceof Error ? cause.message : String(cause), 'error'));
-          }}
-        />
-        <h3>{t('UX.EDGE_DIAGRAM')}</h3>
-        <Suspense fallback={<div className="cg-flow-loading" role="status">{t('UX.EXPLORER_LAYOUT_LOADING')}</div>}>
-          <EdgeMiniFlow detail={detail} onOpenEdge={props.onOpenEdge} onSelectUnit={props.onSelectUnit} />
-        </Suspense>
-      </section>
-      <div className="cg-edge-grid">
-        <EdgeSymbols detail={detail} />
-        <EdgeBackPath detail={detail} onOpenEdge={props.onOpenEdge} />
+    <div className="cg-page cg-edge-page" data-testid="edge-detail">
+      <EdgeHeader detail={detail} onBack={onBack} onCopy={() => copy(window.location.href, t('UX.EDGE_COPIED'))} />
+      <EdgeCycleCard detail={detail} onOpenEdge={onOpenEdge} />
+      <div className="cg-edge-cols">
+        <EdgeSymbols detail={detail} selected={symbol} onSelect={setSymbol} />
+        {detail.detail.isAvailable
+          ? <EdgeSites detail={detail} symbol={symbol} onCopyPath={(path) => copy(path, t('UX.EDGE_PATH_COPIED'))} />
+          : <EdgeFallback detail={detail} />}
       </div>
-      {detail.detail.isAvailable ? <EdgeSites detail={detail} /> : <EdgeFallback detail={detail} />}
     </div>
   );
 }

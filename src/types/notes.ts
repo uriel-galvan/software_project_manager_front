@@ -19,6 +19,9 @@ export interface NoteSummary {
   obsolete: boolean;
   reviewed: boolean;
   updated_at: string;
+  /** Solo con `summary`: otros nombres del término y el primer párrafo del cuerpo. */
+  aliases?: string[];
+  excerpt?: string;
 }
 
 export interface NoteListPayload {
@@ -114,6 +117,12 @@ export interface NoteStatusChangeResult {
 export interface NoteFilters {
   service?: string;
   includeObsolete?: boolean;
+  /** Solo notas de ese tipo (`glosario`…). */
+  type?: string;
+  /** Texto que se busca en el título, los alias y el cuerpo. */
+  query?: string;
+  /** Pide `aliases` y `excerpt` en cada fila. */
+  withSummary?: boolean;
 }
 
 /** `apis/knowledge/models/note_hist.py`: de dónde vino el texto de una versión. */

@@ -13,7 +13,10 @@ import type {
 export function fetchNotes(filters: NoteFilters = {}, signal?: AbortSignal): Promise<NoteListPayload> {
   return apiGet<NoteListPayload>(
     '/notes/',
-    { service: filters.service, include_obsolete: filters.includeObsolete },
+    {
+      service: filters.service, include_obsolete: filters.includeObsolete,
+      type: filters.type, q: filters.query, summary: filters.withSummary,
+    },
     signal,
   );
 }

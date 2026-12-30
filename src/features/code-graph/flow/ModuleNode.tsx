@@ -12,7 +12,7 @@ export interface ModuleNodeData extends Record<string, unknown> {
   isDimmed: boolean;
   isMatch: boolean;
   ariaLabel: string;
-  onSelect: (unit: string) => void;
+  onSelect: (unit: string, additive?: boolean) => void;
   onOpen: (unit: string) => void;
 }
 
@@ -38,7 +38,7 @@ export function ModuleNode({ id, data }: NodeProps<ModuleNodeType>): React.React
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          data.onSelect(id);
+          data.onSelect(id, event.shiftKey || event.ctrlKey || event.metaKey);
         }
       }}
     >
