@@ -3,6 +3,7 @@ import { ErrorBreakdown } from '@/components/common/ErrorBreakdown';
 import { MethodBadge } from '@/components/common/MethodBadge';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { exactNumber, percentage } from '@/utils/format';
+import { TelemetryDetail } from './TelemetryDetail';
 import { sortedCounts } from '@/utils/diagnostics';
 import type { HttpMethod } from '@/types/api';
 import type { ErrorsReport } from '@/types/diagnostics';
@@ -69,6 +70,7 @@ export function ErrorsSection({ report, onOpenService }: ErrorsSectionProps): Re
               ) : null}
               <span className="cp-code">{item.source.call_site || t('ENDPOINT.CALL_SITE_NONE')}</span>
             </div>
+            <div className="dg-sub"><TelemetryDetail telemetry={item.telemetry} /></div>
           </div>
         );
       })}

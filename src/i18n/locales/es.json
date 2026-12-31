@@ -1740,6 +1740,17 @@
     "GROUP_SUMMARY_other": "{{count}} endpoints · los usan: {{fronts}}"
   },
   "DIAGNOSTICS": {
+    "TELEMETRY_TITLE": "Telemetría del cliente",
+    "TELEMETRY_NONE": "Sin telemetría: el servicio que llama aún no tiene instalado el cliente.",
+    "TELEMETRY_LATENCY": "Latencia media {{avg}} ms · máxima {{max}} ms",
+    "TELEMETRY_SEEN": "Visto por primera vez {{first}} · por última {{last}}",
+    "TELEMETRY_SAMPLE": "Muestreo {{rate}}",
+    "TELEMETRY_MATCH": "Resolución: {{mode}}",
+    "TELEMETRY_BATCHES": "Reporta: {{batches}} lotes en 24 h desde {{instances}} procesos",
+    "TELEMETRY_LAST_BATCH": "Último lote {{when}}",
+    "TELEMETRY_DROPPED": "Claves perdidas en 24 h: {{count}} (el reporte está incompleto)",
+    "TELEMETRY_CALLS_24H": "Llamadas reportadas en 24 h: {{count}}",
+    "TELEMETRY_UNRELIABLE": "El reporte de este servicio no es confiable ahora",
     "TITLE": "Errores y cortes",
     "HINT": "últimos {{days}} días · {{env}}",
     "ERRORS_TITLE": "Dónde fallan las llamadas",

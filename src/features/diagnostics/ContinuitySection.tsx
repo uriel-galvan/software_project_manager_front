@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ErrorBreakdown } from '@/components/common/ErrorBreakdown';
 import { MethodBadge } from '@/components/common/MethodBadge';
+import { TelemetryDetail } from './TelemetryDetail';
 import { dropLabel, verdictTone } from '@/utils/diagnostics';
 import { exactNumber } from '@/utils/format';
 import type { HttpMethod } from '@/types/api';
@@ -60,6 +61,7 @@ export function ContinuitySection({ report, onOpenService }: ContinuitySectionPr
             {item.last_outbound_day ? <span>{t('DIAGNOSTICS.LAST_OUTBOUND', { day: item.last_outbound_day })}</span> : null}
             {item.reporting && !item.reporting.reliable ? <span>{t('DIAGNOSTICS.NOT_RELIABLE')}</span> : null}
           </div>
+          <div className="dg-sub"><TelemetryDetail reporting={item.reporting} /></div>
           {item.callers.filter((c) => c.errors > 0).map((caller) => (
             <div key={caller.service ?? 'unattributed'} className="dg-sub">
               <span>{t('DIAGNOSTICS.CALLER_ERRORS', { service: caller.service ?? '—', errors: exactNumber(caller.errors) })}</span>

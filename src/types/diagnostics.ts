@@ -2,6 +2,28 @@
 
 export type ErrorDirection = 'saliente' | 'entrante' | 'ambas';
 
+/** Lo que el cliente instalado en quien llama reporta de su salud; `null` si el servicio aún no lo tiene. */
+export interface ClientReporting {
+  batches_24h: number;
+  reliable: boolean;
+  last_batch_at?: string | null;
+  instances_24h?: number;
+  dropped_24h?: number;
+  calls_24h?: number;
+  sample_rate?: number;
+}
+
+/** Telemetría de la llamada; vacío cuando no hay cliente que la mida. */
+export interface ErrorTelemetry {
+  avg_ms?: number | null;
+  max_ms?: number | null;
+  first_seen?: string | null;
+  last_seen?: string | null;
+  sample_rate?: number | null;
+  match_mode?: string | null;
+  reporting?: ClientReporting | null;
+}
+
 export interface ErrorItem {
   direction: Exclude<ErrorDirection, 'ambas'>;
   environment: string;
@@ -23,6 +45,7 @@ export interface ErrorItem {
   error_types: Record<string, number>;
   last_error_at: string | null;
   last_error_day: string | null;
+  telemetry?: ErrorTelemetry;
 }
 
 export interface ErrorsReport {
@@ -59,7 +82,7 @@ export interface ContinuityItem {
   drop: number;
   last_outbound_day: string | null;
   callers: Array<{ service: string | null; calls_recent: number; errors: number; error_codes: Record<string, number> }>;
-  reporting: { batches_24h: number; reliable: boolean } | null;
+  reporting: ClientReporting | null;
 }
 
 export interface ContinuityReport {

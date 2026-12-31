@@ -105,3 +105,16 @@
 .dg-span--missing {
   color: var(--cp-error);
 }
+
+.dg-more > summary {
+  cursor: pointer;
+  color: var(--cp-primary-500);
+  font-size: var(--cp-fs-small);
+}
+
+.dg-telemetry {
+  margin: var(--cp-sp-1) 0 0;
+  padding-left: var(--cp-sp-4);
+  font-size: var(--cp-fs-small);
+  color: var(--cp-text-secondary);
+}

@@ -1740,6 +1740,17 @@
     "GROUP_SUMMARY_other": "{{count}} endpoints · used by: {{fronts}}"
   },
   "DIAGNOSTICS": {
+    "TELEMETRY_TITLE": "Client telemetry",
+    "TELEMETRY_NONE": "No telemetry: the calling service does not have the client installed yet.",
+    "TELEMETRY_LATENCY": "Average latency {{avg}} ms · maximum {{max}} ms",
+    "TELEMETRY_SEEN": "First seen {{first}} · last seen {{last}}",
+    "TELEMETRY_SAMPLE": "Sampling {{rate}}",
+    "TELEMETRY_MATCH": "Resolution: {{mode}}",
+    "TELEMETRY_BATCHES": "Reports: {{batches}} batches in 24 h from {{instances}} processes",
+    "TELEMETRY_LAST_BATCH": "Last batch {{when}}",
+    "TELEMETRY_DROPPED": "Keys dropped in 24 h: {{count}} (the report is incomplete)",
+    "TELEMETRY_CALLS_24H": "Calls reported in 24 h: {{count}}",
+    "TELEMETRY_UNRELIABLE": "This service's report is not reliable right now",
     "TITLE": "Errors and breaks",
     "HINT": "last {{days}} days · {{env}}",
     "ERRORS_TITLE": "Where calls fail",
