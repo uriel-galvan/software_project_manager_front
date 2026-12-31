@@ -14,6 +14,6 @@ describe('linkSelection', () => {
   it('cada selección pide el sentido que le toca', () => {
     expect(selectionFilters({ kind: 'in', slug: 'a' }, 'me')).toEqual([{ titleKey: '', source: 'a', target: 'me' }]);
     expect(selectionFilters({ kind: 'out', slug: 'b' }, 'me')).toEqual([{ titleKey: '', source: 'me', target: 'b' }]);
-    expect(selectionFilters({ kind: 'center' }, 'me')).toHaveLength(2);
+    expect(selectionFilters({ kind: 'center' }, 'me')).toHaveLength(1);
   });
 });

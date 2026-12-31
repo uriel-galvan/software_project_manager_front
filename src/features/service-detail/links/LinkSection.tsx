@@ -16,16 +16,29 @@ interface LinkSectionProps {
   title: string;
   source?: string;
   target?: string;
+  /** Grafo general: junta lo que entra y lo que sale del servicio (pide los dos sentidos). */
+  isGeneral?: boolean;
   serviceName: (slug: string) => string;
   onOpenEndpoint: (service: string, endpointId: number) => void;
 }
 
 export function LinkSection(props: LinkSectionProps): React.ReactElement {
   const { t } = useTranslation();
-  const key = `${props.slug}/${props.environment}/links/${props.source ?? '*'}>${props.target ?? '*'}/${props.windowDays}`;
-  const links = useCachedAsync(key, (signal) => fetchGraphLinks(
-    props.environment, { source: props.source, target: props.target }, props.windowDays, signal,
-  ));
+  const base = `${props.slug}/${props.environment}/links`;
+  const direct = useCachedAsync(`${base}/${props.isGeneral ? '*' : (props.source ?? '*')}>${props.isGeneral ? props.slug : (props.target ?? '*')}/${props.windowDays}`,
+    (signal) => fetchGraphLinks(props.environment,
+      props.isGeneral ? { target: props.slug } : { source: props.source, target: props.target }, props.windowDays, signal));
+  const outgoing = useCachedAsync(props.isGeneral ? `${base}/${props.slug}>*/${props.windowDays}` : `${base}/none`,
+    (signal) => props.isGeneral
+      ? fetchGraphLinks(props.environment, { source: props.slug }, props.windowDays, signal)
+      : Promise.resolve(null));
+  const links = {
+    isLoading: direct.isLoading || outgoing.isLoading,
+    error: direct.error ?? outgoing.error,
+    data: direct.data
+      ? { links: [...direct.data.links, ...(outgoing.data?.links ?? [])], total: direct.data.total + (outgoing.data?.total ?? 0) }
+      : null,
+  };
 
   return (
     <section className="ld-section" aria-label={props.title || undefined}>
@@ -35,7 +48,7 @@ export function LinkSection(props: LinkSectionProps): React.ReactElement {
       {links.data && links.data.links.length === 0 ? <p className="hub-muted">{t('UX.LINK_EMPTY')}</p> : null}
       {links.data && links.data.links.length > 0 ? (
         <Suspense fallback={<p className="hub-muted" role="status">{t('UX.EXPLORER_LAYOUT_LOADING')}</p>}>
-          <LinkDiagram links={links.data.links} ariaLabel={props.title} serviceName={props.serviceName} onOpenEndpoint={props.onOpenEndpoint} />
+          <LinkDiagram links={links.data.links} {...(props.isGeneral ? { centerSlug: props.slug } : {})} ariaLabel={props.title} serviceName={props.serviceName} onOpenEndpoint={props.onOpenEndpoint} />
           {links.data.total > links.data.links.length ? (
             <p className="hub-muted">{t('UX.LINK_TRUNCATED', { shown: links.data.links.length, total: links.data.total })}</p>
           ) : null}

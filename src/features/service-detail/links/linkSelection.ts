@@ -19,12 +19,12 @@ export function selectionFromParam(value: string | null): LinkSelection | null {
   return null;
 }
 
-/** Los filtros de `/graph/links/` que pide cada selección; el central pide los dos sentidos. */
+/** Los filtros de `/graph/links/` que pide cada selección; el central pide los dos sentidos en un solo grafo general. */
 export function selectionFilters(
   selection: LinkSelection,
   slug: string,
-): { titleKey: string; /* vacío: el título lo pone el panel */ source?: string; target?: string }[] {
+): { titleKey: string; /* vacío: el título lo pone el panel */ source?: string; target?: string; isGeneral?: boolean }[] {
   if (selection.kind === 'in') return [{ titleKey: '', source: selection.slug, target: slug }];
   if (selection.kind === 'out') return [{ titleKey: '', source: slug, target: selection.slug }];
-  return [{ titleKey: 'UX.LINK_CENTER_IN', target: slug }, { titleKey: 'UX.LINK_CENTER_OUT', source: slug }];
+  return [{ titleKey: '', isGeneral: true }];
 }

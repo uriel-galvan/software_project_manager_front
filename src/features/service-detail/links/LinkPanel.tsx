@@ -42,7 +42,7 @@ export function LinkPanel(props: LinkPanelProps): React.ReactElement {
           key={`${filter.source ?? '*'}>${filter.target ?? '*'}`}
           slug={props.slug} environment={props.environment} windowDays={props.windowDays}
           title={filter.titleKey ? t(filter.titleKey, { name: props.name }) : ''}
-          source={filter.source} target={filter.target}
+          source={filter.source} target={filter.target} isGeneral={filter.isGeneral ?? false}
           serviceName={props.serviceName} onOpenEndpoint={props.onOpenEndpoint}
         />
       ))}
