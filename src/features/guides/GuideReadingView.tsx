@@ -6,13 +6,13 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { Icon } from '@/components/common/Icon';
 import { ServiceRef } from '@/components/common/ServiceRef';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import type { Environment } from '@/types/api';
 import type { GuideDetail } from '@/types/guides';
 import '@/features/notes/noteReader.css';
 import './guides.css';
+import { useServiceName } from '@/stores/hubSelectors';
 
 interface GuideReadingViewProps {
   guide: GuideDetail;

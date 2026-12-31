@@ -7,8 +7,8 @@ import { SearchPalette } from '@/features/search/SearchPalette';
 import { useUiStore } from '@/stores/uiStore';
 import { canSeeDocumentar } from '@/utils/navigation';
 import { isHubAdmin } from '@/utils/permissions';
-import { useHub } from './HubContext';
 import type { Route } from '@/types/ui';
+import { useHubView, useMe, useServices } from '@/stores/hubSelectors';
 
 interface ShellOverlaysProps {
   route: Route;
@@ -20,7 +20,9 @@ interface ShellOverlaysProps {
 
 export function ShellOverlays(props: ShellOverlaysProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const me = useMe();
+  const services = useServices();
+  const { healthOf } = useHubView();
   const isMenuOpen = useUiStore((state) => state.isMenuOpen);
   const healthFor = useUiStore((state) => state.healthFor);
   const isSearchOpen = useUiStore((state) => state.isSearchOpen);
@@ -29,14 +31,14 @@ export function ShellOverlays(props: ShellOverlaysProps): React.ReactElement {
   const closeHealthPanel = useUiStore((state) => state.closeHealthPanel);
 
   const healthService = healthFor
-    ? hub.services.find((service) => service.reg_slug === healthFor)
+    ? services.find((service) => service.reg_slug === healthFor)
     : undefined;
 
   return (
     <>
       {isMenuOpen ? (
         <Modal size="sm" ariaLabel={t('UX.MENU')} header={<strong>{t('COMMON.APP_NAME')}</strong>} onClose={() => setMenuOpen(false)}>
-          <AppNavigation route={props.route} onNavigate={() => setMenuOpen(false)} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} pendingPeople={props.pendingPeople} />
+          <AppNavigation route={props.route} onNavigate={() => setMenuOpen(false)} isAdmin={isHubAdmin(me)} canDocument={canSeeDocumentar(me)} pendingPeople={props.pendingPeople} />
         </Modal>
       ) : null}
 
@@ -45,7 +47,7 @@ export function ShellOverlays(props: ShellOverlaysProps): React.ReactElement {
           slug={healthFor}
           name={healthService?.reg_name || healthFor}
           team={healthService?.reg_owner_team ?? ''}
-          view={hub.healthOf(healthFor)}
+          view={healthOf(healthFor)}
           onClose={closeHealthPanel}
           onGoToService={() => {
             closeHealthPanel();

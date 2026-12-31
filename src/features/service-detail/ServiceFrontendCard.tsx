@@ -6,12 +6,12 @@ import { ApiErrorBanner } from '@/components/common/ApiErrorBanner';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Modal } from '@/components/common/Modal';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useMutation } from '@/hooks/useMutation';
 import type { FrontendCard, FrontendFramework } from '@/types/guides';
 import { canManageService } from '@/utils/permissions';
 import './serviceFrontend.css';
+import { useHubLoading, useMe, useNotify, useServiceName, useServices } from '@/stores/hubSelectors';
 
 const FRAMEWORKS: readonly FrontendFramework[] = ['angular', 'react', 'otro'];
 const BACKEND_MAX = 100;
@@ -22,11 +22,13 @@ export function ServiceFrontendCard({ service, onOpenService, readOnly = false }
   readOnly?: boolean;
 }): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const me = useMe();
+  const notify = useNotify();
+  const hubServices = useServices();
   const serviceName = useServiceName();
   const id = useId();
   const [editing, setEditing] = useState(false);
-  const canEdit = !readOnly && canManageService(hub.me, service);
+  const canEdit = !readOnly && canManageService(me, service);
   const request = useAsync(async (signal) => {
     try {
       return { card: await fetchFrontend(service, signal) };
@@ -59,7 +61,7 @@ export function ServiceFrontendCard({ service, onOpenService, readOnly = false }
                 <ul className="service-frontend-backends">
                   {card.backends.map((slug) => (
                     <li key={slug}>
-                      {hub.services.some((item) => item.reg_slug === slug) ? (
+                      {hubServices.some((item) => item.reg_slug === slug) ? (
                         <button type="button" className="cp-btn cp-btn--ghost"
                           onClick={() => onOpenService(slug)}>{serviceName(slug)}</button>
                       ) : <code>{slug}</code>}
@@ -75,7 +77,7 @@ export function ServiceFrontendCard({ service, onOpenService, readOnly = false }
           onSaved={() => {
             setEditing(false);
             request.reload();
-            hub.notify(t('FRONTEND.SAVED'), 'success');
+            notify(t('FRONTEND.SAVED'), 'success');
           }} />
       ) : null}
     </section>
@@ -89,7 +91,8 @@ function FrontendForm({ service, card, onClose, onSaved }: {
   onSaved: () => void;
 }): React.ReactElement {
   const { t } = useTranslation();
-  const { services, isLoading } = useHub();
+  const services = useServices();
+  const isLoading = useHubLoading();
   const name = useServiceName();
   const id = useId();
   const label = t(card ? 'FRONTEND.EDIT' : 'FRONTEND.REGISTER');

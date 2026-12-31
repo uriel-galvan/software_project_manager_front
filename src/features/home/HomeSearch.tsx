@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 import { SearchResultGroups } from '@/features/search/SearchResultGroups';
 import { useSearch, type SearchScope } from '@/features/search/useSearch';
-import { useHub } from '@/features/shell/HubContext';
+import { useEnvironment, useHubView } from '@/stores/hubSelectors';
 
 const SCOPES: readonly { value: SearchScope; labelKey: string }[] = [
   { value: 'all', labelKey: 'UX.HOME_SCOPE_ALL' },
@@ -22,16 +22,17 @@ interface HomeSearchProps {
 
 export function HomeSearch({ endpointTotal, onOpenService, onOpenEndpoint, onOpenGuide }: HomeSearchProps): React.ReactElement {
   const { t, i18n } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
+  const { rows } = useHubView();
   const inputId = useId();
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<SearchScope>('all');
-  const search = useSearch(query, { environment: hub.environment, rows: hub.rows, scope, limit: 6 });
+  const search = useSearch(query, { environment: environment, rows: rows, scope, limit: 6 });
   const number = new Intl.NumberFormat(i18n.language);
   return (
     <section className="hub-home-card hub-home-search" aria-labelledby={`${inputId}-title`}>
       <h1 id={`${inputId}-title`}>{t('UX.HOME_QUESTION')}</h1>
-      <p>{t('UX.HOME_SUBTITLE', { services: number.format(hub.rows.length), endpoints: number.format(endpointTotal), env: hub.environment })}</p>
+      <p>{t('UX.HOME_SUBTITLE', { services: number.format(rows.length), endpoints: number.format(endpointTotal), env: environment })}</p>
       <div className="hub-home-field">
         <Icon name="search" size={20} color="var(--cp-primary-500)" />
         <label htmlFor={inputId} className="hub-sr-only">{t('UX.HOME_SEARCH_LABEL')}</label>

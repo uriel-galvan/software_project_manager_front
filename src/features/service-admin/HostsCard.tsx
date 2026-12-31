@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createHost, deleteHost, updateHost } from '@/api/registry.api';
 import { EmptyState } from '@/components/common/EmptyState';
-import { useHub } from '@/features/shell/HubContext';
 import { ENVIRONMENTS } from '@/hooks/useHashRoute';
 import { useAdminMutation } from '@/features/service-admin/useAdminMutation';
 import { AdminCard, RowAction } from './AdminCard';
 import type { HostAlias } from '@/types/api';
+import { useEnvironment } from '@/stores/hubSelectors';
 
 const COLUMNS = '110px 1fr 1fr 90px 150px';
 
@@ -25,10 +25,10 @@ interface HostsCardProps {
 /** Alias de red de TODOS los entornos: aquí se administra, no se navega. */
 export function HostsCard({ slug, hosts, onChanged }: HostsCardProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
   const mutation = useAdminMutation();
 
-  const emptyDraft: HostDraft = { environment: hub.environment, host: '', isExternal: false };
+  const emptyDraft: HostDraft = { environment: environment, host: '', isExternal: false };
   const [newHost, setNewHost] = useState<HostDraft>(emptyDraft);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editDraft, setEditDraft] = useState<HostDraft>(emptyDraft);

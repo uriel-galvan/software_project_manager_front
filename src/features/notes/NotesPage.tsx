@@ -6,13 +6,13 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { ServiceFilter } from '@/components/common/ServiceFilter';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { filterTechnicalNotes, notesOmittedByTruncation } from '@/utils/noteFilters';
 import type { Environment } from '@/types/api';
 import './notes.css';
+import { useServiceName, useServices } from '@/stores/hubSelectors';
 
 interface NotesPageProps {
   env: Environment;
@@ -26,7 +26,7 @@ interface NotesPageProps {
 
 export function NotesPage({ env, initialService = '', initialType = '', onServiceChange, isServiceLocked = false }: NotesPageProps): React.ReactElement {
   const { t } = useTranslation();
-  const { services } = useHub();
+  const services = useServices();
   const serviceName = useServiceName();
   const [params, patch] = useRouteQuery();
   const service = initialService;

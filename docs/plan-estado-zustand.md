@@ -52,8 +52,9 @@ selección al cambiar entre «Código» y «Datos». Pruebas del round-trip con 
 **F4 — Cachés de datos (hecha para Datos: `dataCacheStore` + `useCachedAsync`, TTL 60 s, revalidación en segundo plano, invalidación por servicio tras asignar módulo; el grafo de código queda para después).** `dataModelStore` (y luego grafo de código) con clave
 servicio+entorno e invalidación explícita; las pantallas dejan de repetir fetch.
 
-**F5 — Retiro del andamiaje.** Pantalla por pantalla, `useHub()` se sustituye por
-selectores; al final se elimina `HubContext` y los props de paso.
+**F5 — Retiro del andamiaje.** *(hecha)* `useHub()` se sustituyó por selectores
+(`src/stores/hubSelectors.ts`) en las 47 pantallas; `HubContext` eliminado y la carga
+inicial la dispara `useHubBootstrap` desde `App`.
 
 ## Riesgos y cómo se cubren
 - **Datos viejos al cambiar de entorno:** el store guarda el entorno de cada carga

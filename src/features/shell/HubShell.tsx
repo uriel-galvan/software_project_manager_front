@@ -32,8 +32,8 @@ import { accessIsMcp, canSeeDocumentar } from '@/utils/navigation';
 import { canCreateService, isHubAdmin } from '@/utils/permissions';
 import { ShellOverlays } from './ShellOverlays';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
-import { useHub, useServiceName } from './HubContext';
 import type { EndpointSection, Route } from '@/types/ui';
+import { useHubView, useMe, useNotify, useReload, useServiceName, useServices } from '@/stores/hubSelectors';
 
 const TemplatePage = lazy(() => import('@/features/templates/TemplatePage'));
 
@@ -44,13 +44,17 @@ interface HubShellProps {
 
 export function HubShell(props: HubShellProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const hubMe = useMe();
+  const notify = useNotify();
+  const reload = useReload();
+  const hubServices = useServices();
+  const { isEnvironmentEmpty } = useHubView();
   const serviceName = useServiceName();
-  const logout = useLogout(hub.notify);
+  const logout = useLogout(notify);
   const [endpointLabel, setEndpointLabel] = useState<string>('');
 
   const env = props.route.env;
-  const pendingPeople = usePendingPeople(isHubAdmin(hub.me));
+  const pendingPeople = usePendingPeople(isHubAdmin(hubMe));
   const go = (partial: Partial<Route>): void =>
     props.navigate({ env, screen: 'services', ...partial });
 
@@ -74,7 +78,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
   return (
     <>
       <div className="hub-workspace">
-        <aside className="hub-sidebar"><AppNavigation route={props.route} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} pendingPeople={pendingPeople} /></aside>
+        <aside className="hub-sidebar"><AppNavigation route={props.route} isAdmin={isHubAdmin(hubMe)} canDocument={canSeeDocumentar(hubMe)} pendingPeople={pendingPeople} /></aside>
         <div className="hub-content theme-light">
           <Breadcrumbs crumbs={crumbs} />
           <main ref={mainRef} id="hub-main" tabIndex={-1}>{renderScreen()}</main>
@@ -92,12 +96,12 @@ export function HubShell(props: HubShellProps): React.ReactElement {
 
   function renderScreen(): React.ReactElement {
     // Entró con Keycloak pero el administrador aún no le da acceso (o se lo quitó): nada más tiene sentido.
-    if (hub.me && isAwaitingAccess(hub.me)) return <PendingAccessPage me={hub.me} onLogout={logout} />;
-    if (props.route.screen === 'access') return isHubAdmin(hub.me) ? <AccessPage /> : <DocsPage />;
-    if (props.route.screen === 'home') return <HomePage canDocument={canSeeDocumentar(hub.me)} isAdmin={isHubAdmin(hub.me)} navigate={props.navigate} onOpenEndpoint={openEndpoint} onOpenGuide={openGuide} />;
+    if (hubMe && isAwaitingAccess(hubMe)) return <PendingAccessPage me={hubMe} onLogout={logout} />;
+    if (props.route.screen === 'access') return isHubAdmin(hubMe) ? <AccessPage /> : <DocsPage />;
+    if (props.route.screen === 'home') return <HomePage canDocument={canSeeDocumentar(hubMe)} isAdmin={isHubAdmin(hubMe)} navigate={props.navigate} onOpenEndpoint={openEndpoint} onOpenGuide={openGuide} />;
     if (props.route.screen === 'technical') return <NotesListPage key={`notes-${env}`} env={env} />;
     if (props.route.screen === 'globalTemplates') return <GlobalTemplatesPage env={env} navigate={props.navigate} />;
-    if (props.route.screen === 'registry') return isHubAdmin(hub.me) ? <RegistryPage onOpenService={openService} /> : <DocsPage />;
+    if (props.route.screen === 'registry') return isHubAdmin(hubMe) ? <RegistryPage onOpenService={openService} /> : <DocsPage />;
     if (props.route.screen === 'help') return <HelpPage />;
     if (props.route.screen === 'states') return <StatesPage />;
     if (props.route.screen === 'system') return <SystemPage />;
@@ -110,16 +114,16 @@ export function HubShell(props: HubShellProps): React.ReactElement {
 
     // Solo en el catálogo: la ficha de un servicio recién creado (sin manifest
     // todavía) tiene que poder abrirse para emitirle su token.
-    if (hub.isEnvironmentEmpty && props.route.screen === 'services') {
+    if (isEnvironmentEmpty && props.route.screen === 'services') {
       return (
         <EnvironmentEmpty
           environment={env}
-          canCreate={canCreateService(hub.me)}
-          registered={hub.services.map((service) => service.reg_slug)}
+          canCreate={canCreateService(hubMe)}
+          registered={hubServices.map((service) => service.reg_slug)}
           onBackToProd={() => props.navigate({ ...props.route, env: 'prod' })}
           onOpenService={openService}
           onServiceCreated={(slug) => {
-            hub.reload();
+            reload();
             openService(slug);
           }}
         />
@@ -183,7 +187,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
           endpointId={props.route.endpointId}
           isDepsScreen={props.route.screen === 'endpointDeps'}
           onLabelResolved={setEndpointLabel}
-          onCopied={(messageKey) => hub.notify(t(messageKey), 'success')}
+          onCopied={(messageKey) => notify(t(messageKey), 'success')}
           onOpenService={openService}
           onOpenEndpoint={openEndpoint}
           onOpenDepsScreen={openDeps}

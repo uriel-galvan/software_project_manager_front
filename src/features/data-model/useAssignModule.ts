@@ -2,10 +2,10 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { assignModelModule } from '@/api/datamodel.api';
-import { useHub } from '@/features/shell/HubContext';
 import { useMutation } from '@/hooks/useMutation';
 import type { ApiError } from '@/api/client';
 import { canDocumentService } from '@/utils/permissions';
+import { useMe, useNotify } from '@/stores/hubSelectors';
 
 export interface AssignModule {
   /** Quien puede escribir en el servicio (`SERVICE.DOCUMENT`); el hub vuelve a validarlo. */
@@ -18,7 +18,8 @@ export interface AssignModule {
 /** `onChanged` recarga los documentos para que la pantalla refleje el cambio sin recargar la página. */
 export function useAssignModule(slug: string, onChanged: () => void): AssignModule {
   const { t } = useTranslation();
-  const { me, notify } = useHub();
+  const me = useMe();
+  const notify = useNotify();
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
   const mutation = useMutation((label: string, moduleKey: string | null) => assignModelModule(slug, label, moduleKey));
   const { run } = mutation;

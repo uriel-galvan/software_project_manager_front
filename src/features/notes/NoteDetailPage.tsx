@@ -5,7 +5,6 @@ import { fetchNote } from '@/api/notes.api';
 import { fetchServiceRoutine } from '@/api/routine.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import { formatDateTime } from '@/utils/format';
@@ -20,6 +19,7 @@ import { NoteValidationsSection } from './lifecycle/NoteValidationsSection';
 import { NoteVersionsSection } from './lifecycle/NoteVersionsSection';
 import { NoteReader } from './NoteReader';
 import './notes.css';
+import { useMe, useServiceName } from '@/stores/hubSelectors';
 
 interface NoteDetailPageProps {
   env: Environment;
@@ -29,7 +29,7 @@ interface NoteDetailPageProps {
 export function NoteDetailPage({ env, noteSlug }: NoteDetailPageProps): React.ReactElement {
   const { t } = useTranslation();
   const serviceName = useServiceName();
-  const { me } = useHub();
+  const me = useMe();
   const [pendingAction, setPendingAction] = useState<NoteAction | null>(null);
   const [restoreVersion, setRestoreVersion] = useState<number | null>(null);
   const request = useAsync((signal) => fetchNote(noteSlug, signal), [noteSlug]);

@@ -2,9 +2,9 @@
 import { useTranslation } from 'react-i18next';
 import { fetchNote } from '@/api/notes.api';
 import { NoteReader } from '@/features/notes/NoteReader';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
+import { useEnvironment } from '@/stores/hubSelectors';
 
 interface TermDetailProps {
   slug: string;
@@ -13,9 +13,9 @@ interface TermDetailProps {
 
 export function TermDetail({ slug, onSelect }: TermDetailProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
-  const request = useAsync((signal) => fetchNote(slug, signal), [slug, hub.environment]);
-  const noteHash = (target: string): string => `#${routeToHash({ screen: 'note', env: hub.environment, noteSlug: target })}`;
+  const environment = useEnvironment();
+  const request = useAsync((signal) => fetchNote(slug, signal), [slug, environment]);
+  const noteHash = (target: string): string => `#${routeToHash({ screen: 'note', env: environment, noteSlug: target })}`;
   if (request.isLoading) return <article className="gl-detail"><p className="hub-muted" role="status">{t('UX.GLOSSARY_BIZ_LOADING')}</p></article>;
   if (request.error || !request.data) return <article className="gl-detail"><p className="hub-muted" role="alert">{t('UX.GLOSSARY_BIZ_ERROR')}</p></article>;
   return <NoteReader note={request.data} noteHref={noteHash} onOpenNote={onSelect} testId="glossary-detail" />;

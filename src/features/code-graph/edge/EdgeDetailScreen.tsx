@@ -11,7 +11,6 @@ import { ApiError } from '@/api/client';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import type { EdgeDetail } from '@/types/codeEdgeDetail';
 import type { CodeGraphLevel } from '@/types/codegraph';
@@ -23,6 +22,7 @@ import { EdgeHeader } from './EdgeHeader';
 import { EdgeSites } from './EdgeSites';
 import { EdgeSymbols } from './EdgeSymbols';
 import './edge.css';
+import { useNotify } from '@/stores/hubSelectors';
 
 interface EdgeDetailScreenProps {
   slug: string;
@@ -80,10 +80,10 @@ interface EdgeDetailBodyProps {
 /** El contenido ya cargado; vive aparte para que el nombre elegido se reinicie al cambiar de dependencia. */
 function EdgeDetailBody({ slug, detail, onBack, onOpenEdge }: EdgeDetailBodyProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const notify = useNotify();
   const [symbol, setSymbol] = useState<string | null>(null);
   const copy = (text: string, done: string): void => {
-    void copyText(text).then((isCopied) => hub.notify(isCopied ? done : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
+    void copyText(text).then((isCopied) => notify(isCopied ? done : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
   };
   return (
     <div className="cg-page cg-edge-page" data-testid="edge-detail">

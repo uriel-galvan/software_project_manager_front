@@ -1,12 +1,12 @@
 /** SMART — a qué sistema pertenece el servicio (su backend y su frontend juntos) y acceso a sus guías. */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHub } from '@/features/shell/HubContext';
 import { routeToHash } from '@/hooks/useHashRoute';
 import type { ServiceDetail } from '@/types/api';
 import { canManageService } from '@/utils/permissions';
 import { ServiceSystemForm } from './ServiceSystemForm';
 import './serviceSystem.css';
+import { useEnvironment, useMe, useNotify } from '@/stores/hubSelectors';
 
 interface ServiceSystemCardProps {
   service: ServiceDetail;
@@ -17,10 +17,12 @@ interface ServiceSystemCardProps {
 
 export function ServiceSystemCard({ service, onOpenService, onChanged }: ServiceSystemCardProps): React.ReactElement | null {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
+  const me = useMe();
+  const notify = useNotify();
   const [editing, setEditing] = useState(false);
   const system = service.system ?? null;
-  const canEdit = canManageService(hub.me, service.reg_slug);
+  const canEdit = canManageService(me, service.reg_slug);
   if (!system && !canEdit) return null;
 
   return (
@@ -51,7 +53,7 @@ export function ServiceSystemCard({ service, onOpenService, onChanged }: Service
             {system.members.length === 0 ? <li className="service-system-role">{t('SYSTEM_GROUP.ALONE')}</li> : null}
           </ul>
           <a className="cp-btn cp-btn--ghost service-system-guides"
-            href={`#${routeToHash({ env: hub.environment, screen: 'globalGuides', search: `system=${encodeURIComponent(system.slug)}` })}`}>
+            href={`#${routeToHash({ env: environment, screen: 'globalGuides', search: `system=${encodeURIComponent(system.slug)}` })}`}>
             {t('SYSTEM_GROUP.SEE_GUIDES')}
           </a>
         </>
@@ -59,7 +61,7 @@ export function ServiceSystemCard({ service, onOpenService, onChanged }: Service
       {editing ? (
         <ServiceSystemForm service={service} onClose={() => setEditing(false)} onSaved={(message) => {
           setEditing(false);
-          hub.notify(message, 'success');
+          notify(message, 'success');
           onChanged();
         }} />
       ) : null}

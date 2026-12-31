@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 import { Modal } from '@/components/common/Modal';
 import { ServiceFilter } from '@/components/common/ServiceFilter';
-import { useHub } from '@/features/shell/HubContext';
 import type { Environment } from '@/types/api';
 import { SearchResultGroups } from './SearchResultGroups';
 import { useSearch } from './useSearch';
 import './search.css';
+import { useHubView } from '@/stores/hubSelectors';
 
 const LIMIT = 8;
 
@@ -21,7 +21,7 @@ interface SearchPaletteProps {
 
 export function SearchPalette({ environment, onClose, onOpenService, onOpenEndpoint, onOpenGuide }: SearchPaletteProps): React.ReactElement {
   const { t } = useTranslation();
-  const { rows } = useHub();
+  const { rows } = useHubView();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [service, setService] = useState('');

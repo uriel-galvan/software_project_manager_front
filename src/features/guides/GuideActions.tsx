@@ -1,13 +1,13 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { guidePdfUrl } from '@/api/guides.api';
-import { useHub } from '@/features/shell/HubContext';
 import type { Environment } from '@/types/api';
 import type { GuideDetail } from '@/types/guides';
 import { guideActionBlocks, type GuideAction } from '@/utils/guideActions';
 import { canDocumentService } from '@/utils/permissions';
 import { GuideActionDialog } from './GuideActionDialog';
 import { guideHref } from './guideReading';
+import { useMe } from '@/stores/hubSelectors';
 
 const actions: readonly GuideAction[] = ['publish', 'upload', 'discard', 'pending', 'confirm', 'obsolete', 'pdf'];
 
@@ -20,7 +20,7 @@ interface GuideActionsProps {
 
 export function GuideActions({ guide, env, isLoading, onReload }: GuideActionsProps): React.ReactElement {
   const { t } = useTranslation();
-  const { me } = useHub();
+  const me = useMe();
   const headingId = useId();
   const [dialog, setDialog] = useState<Exclude<GuideAction, 'pdf'> | null>(null);
   const [unexpectedCapture, setUnexpectedCapture] = useState('');

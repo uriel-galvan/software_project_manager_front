@@ -6,7 +6,6 @@ import { ApiError } from '@/api/client';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Modal } from '@/components/common/Modal';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { filterPeople, pendingCount, type PeopleFilter } from '@/utils/access';
 import type { HubPerson } from '@/types/access';
@@ -15,6 +14,7 @@ import { PersonDecisionPanel } from './PersonDecisionPanel';
 import { PersonEditModal } from './PersonEditModal';
 import { PersonSummaryPanel } from './PersonSummaryPanel';
 import { announcePeopleChanged } from './usePendingPeople';
+import { useMe, useNotify, useServices } from '@/stores/hubSelectors';
 
 const FILTERS: readonly PeopleFilter[] = ['pending', 'approved', 'revoked', 'all'];
 
@@ -24,7 +24,9 @@ function matches(person: HubPerson, needle: string): boolean {
 
 export function PeoplePanel(): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const me = useMe();
+  const notify = useNotify();
+  const hubServices = useServices();
   const people = useAsync<HubPerson[]>((signal) => fetchPeople(signal), []);
   const [filter, setFilter] = useState<PeopleFilter>('pending');
   const [search, setSearch] = useState<string>('');
@@ -37,8 +39,8 @@ export function PeoplePanel(): React.ReactElement {
   const pending = pendingCount(all);
   const shown = filterPeople(all, filter).filter((person) => matches(person, search.trim().toLowerCase()));
   const selected = shown.find((person) => person.kcu_index === selectedId) ?? shown[0] ?? null;
-  const currentEmail = hub.me?.email ?? '';
-  const fail = (message: string): void => hub.notify(message, 'error');
+  const currentEmail = me?.email ?? '';
+  const fail = (message: string): void => notify(message, 'error');
   const changed = (): void => {
     people.reload();
     announcePeopleChanged();
@@ -49,7 +51,7 @@ export function PeoplePanel(): React.ReactElement {
     setIsBusy(true);
     revokePerson(revoking.kcu_index)
       .then(() => {
-        hub.notify(t('ACCESS.REVOKED_OK', { email: revoking.email }), 'success');
+        notify(t('ACCESS.REVOKED_OK', { email: revoking.email }), 'success');
         changed();
       })
       .catch((cause: unknown) => fail(cause instanceof ApiError ? cause.message : String(cause)))
@@ -74,11 +76,11 @@ export function PeoplePanel(): React.ReactElement {
       <PersonDecisionPanel
         key={person.kcu_index}
         person={person}
-        services={hub.services}
+        services={hubServices}
         onReject={setRevoking}
         onError={fail}
         onDone={() => {
-          hub.notify(t('UX.PPL_APPROVED_OK', { email: person.email }), 'success');
+          notify(t('UX.PPL_APPROVED_OK', { email: person.email }), 'success');
           changed();
         }}
       />
@@ -123,12 +125,12 @@ export function PeoplePanel(): React.ReactElement {
       {editing ? (
         <PersonEditModal
           person={editing}
-          services={hub.services}
+          services={hubServices}
           isSelf={editing.email === currentEmail}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
-            hub.notify(t('DOCS.SAVED_OK'), 'success');
+            notify(t('DOCS.SAVED_OK'), 'success');
             changed();
           }}
         />

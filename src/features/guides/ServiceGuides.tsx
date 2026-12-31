@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchGuides, fetchTemplates } from '@/api/guides.api';
-import { useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import type { Environment } from '@/types/api';
@@ -9,6 +8,7 @@ import type { GuideStatus as Status } from '@/types/guides';
 import type { ServiceSystemRef } from '@/types/systems';
 import { GuideList } from './GuideList';
 import './guides.css';
+import { useServiceName } from '@/stores/hubSelectors';
 
 const STATUSES: readonly Status[] = ['draft', 'published', 'obsolete'];
 

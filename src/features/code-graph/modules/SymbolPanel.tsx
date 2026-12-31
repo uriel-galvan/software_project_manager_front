@@ -8,13 +8,13 @@ import { copyText } from '@/utils/clipboard';
 import { ApiError } from '@/api/client';
 import { fetchSymbolDetail } from '@/api/codegraph.api';
 import { ErrorState } from '@/components/common/ErrorState';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import type { CodeGraphLevel } from '@/types/codegraph';
 import type { SymbolLink } from '@/types/codeModule';
 import { symbolAsText } from '@/utils/codeModule';
 import { CallLinks } from './CallLinks';
 import { CodeBlock } from './CodeBlock';
+import { useNotify } from '@/stores/hubSelectors';
 
 interface SymbolPanelProps {
   slug: string;
@@ -28,7 +28,7 @@ interface SymbolPanelProps {
 
 export function SymbolPanel({ slug, level, unit, file, qualname, onClose, onOpen }: SymbolPanelProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const notify = useNotify();
   const state = useAsync((signal) => fetchSymbolDetail(slug, unit, file, qualname, level, signal), [slug, unit, file, qualname, level]);
   const panel = useRef<HTMLElement>(null);
   // Se elige desde la tabla, que puede quedar más abajo: al cambiar de símbolo el panel se pone a la vista.
@@ -40,7 +40,7 @@ export function SymbolPanel({ slug, level, unit, file, qualname, onClose, onOpen
   const copy = (): void => {
     if (!symbol) return;
     void copyText(symbolAsText(symbol.file, symbol.line, symbol.qualname, symbol.snippet))
-      .then((isCopied) => hub.notify(isCopied ? t('UX.MOD_SYM_COPIED') : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
+      .then((isCopied) => notify(isCopied ? t('UX.MOD_SYM_COPIED') : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
   };
 
   let body: React.ReactNode;

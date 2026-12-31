@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { fetchGuidePage } from '@/api/guides.api';
 import { fetchSystems } from '@/api/systems.api';
 import { ServiceFilter } from '@/components/common/ServiceFilter';
-import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import type { Environment } from '@/types/api';
@@ -11,13 +10,14 @@ import type { GuideStatus } from '@/types/guides';
 import { GuideList } from './GuideList';
 import './guides.css';
 import { ManualAreaNav } from './ManualAreaNav';
+import { useServiceName, useServices } from '@/stores/hubSelectors';
 
 const PAGE_SIZE = 50;
 const STATUSES: readonly GuideStatus[] = ['draft', 'published', 'obsolete'];
 
 export function GlobalGuidesPage({ env }: { env: Environment }): React.ReactElement {
   const { t } = useTranslation();
-  const { services } = useHub();
+  const services = useServices();
   const serviceName = useServiceName();
   const statusId = useId();
   const [query, patch] = useRouteQuery();

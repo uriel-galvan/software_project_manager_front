@@ -8,12 +8,12 @@ import { useTranslation } from 'react-i18next';
 import { fetchFrontConsumers } from '@/api/frontcalls.api';
 import type { FrontConsumedEndpoint, FrontConsumersDocument } from '@/types/frontcalls';
 import { MethodBadge } from '@/components/common/MethodBadge';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { exactNumber } from '@/utils/format';
 import { groupByBackendUnit } from '@/utils/frontCalls';
 import { SiteCode } from './SiteCode';
 import './front-calls.css';
+import { useEnvironment } from '@/stores/hubSelectors';
 
 interface FrontConsumersPanelProps {
   slug: string;
@@ -22,7 +22,7 @@ interface FrontConsumersPanelProps {
 }
 
 export function FrontConsumersPanel({ slug, onOpenEndpoint, onOpenService }: FrontConsumersPanelProps): React.ReactElement | null {
-  const { environment } = useHub();
+  const environment = useEnvironment();
   const doc = useAsync((signal) => fetchFrontConsumers(slug, environment, signal), [slug, environment]);
   const data = doc.data;
   if (!data || (data.endpoints.length === 0 && data.hidden_fronts === 0)) return null;

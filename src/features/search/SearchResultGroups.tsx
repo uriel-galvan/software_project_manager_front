@@ -5,10 +5,10 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { MethodBadge } from '@/components/common/MethodBadge';
 import { ServiceRef } from '@/components/common/ServiceRef';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useServiceName } from '@/features/shell/HubContext';
 import type { AsyncState } from '@/hooks/useAsync';
 import type { SearchScope, SearchState } from './useSearch';
 import './search.css';
+import { useServiceName } from '@/stores/hubSelectors';
 
 const ENDPOINT_COLUMNS = '70px minmax(0,1.2fr) minmax(0,1fr) minmax(72px,130px)';
 const SERVICE_COLUMNS = 'minmax(0,1fr) minmax(72px,130px)';

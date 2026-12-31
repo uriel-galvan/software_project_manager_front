@@ -4,7 +4,7 @@
  * Una sola lectura por entorno que reusan todas las pantallas. Cada carga
  * aborta la anterior, así un cambio de entorno no pisa datos con respuestas
  * viejas. Las pantallas lo leen con selectores (`useHubStore(s => s.bundle)`)
- * o por la fachada `useHub()`.
+ * o con los hooks de `hubSelectors.ts`.
  */
 import { create } from 'zustand';
 import { ApiError } from '@/api/client';

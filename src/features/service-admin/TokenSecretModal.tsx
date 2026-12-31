@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/common/Icon';
 import { Modal } from '@/components/common/Modal';
-import { useHub } from '@/features/shell/HubContext';
 import { copyText } from '@/utils/clipboard';
 import type { ServiceTokenSecret } from '@/types/api';
+import { useNotify } from '@/stores/hubSelectors';
 
 interface TokenSecretModalProps {
   secret: ServiceTokenSecret;
@@ -13,15 +13,15 @@ interface TokenSecretModalProps {
 /** El token en claro, recién emitido, rotado o revelado. */
 export function TokenSecretModal({ secret, onClose }: TokenSecretModalProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const notify = useNotify();
 
   const copy = (): void => {
     void copyText(secret.token)
       .then((isCopied) => {
-        hub.notify(t(isCopied ? 'ADMIN.TOKEN_COPIED' : 'ENDPOINT.COPY_FAILED'),
+        notify(t(isCopied ? 'ADMIN.TOKEN_COPIED' : 'ENDPOINT.COPY_FAILED'),
           isCopied ? 'success' : 'error');
       })
-      .catch(() => hub.notify(t('ENDPOINT.COPY_FAILED'), 'error'));
+      .catch(() => notify(t('ENDPOINT.COPY_FAILED'), 'error'));
   };
 
   const codeBox: React.CSSProperties = {

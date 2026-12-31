@@ -6,16 +6,16 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Modal } from '@/components/common/Modal';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { toApiError } from '@/hooks/useMutation';
 import { replaceClient } from '@/utils/mcpAdmin';
 import { MCP_CLIENTS_COLUMNS, McpClientsTable } from './McpClientsTable';
 import type { McpClient } from '@/types/mcpAdmin';
+import { useNotify } from '@/stores/hubSelectors';
 
 export function McpClientsPanel(): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const notify = useNotify();
   const [activeOnly, setActiveOnly] = useState<boolean>(true);
   const clients = useAsync<McpClient[]>((signal) => fetchMcpClients(activeOnly, signal), [activeOnly]);
   // Filas ya revocadas: se pintan con la versión nueva sin volver a pedir la lista.
@@ -40,9 +40,9 @@ export function McpClientsPanel(): React.ReactElement {
           source: clients.data ?? [],
           updated: [...(previous.source === clients.data ? previous.updated : []), result.client],
         }));
-        hub.notify(t('MCP_ADMIN.REVOKED_OK', { count: result.revoked }), 'success');
+        notify(t('MCP_ADMIN.REVOKED_OK', { count: result.revoked }), 'success');
       })
-      .catch((cause: unknown) => hub.notify(toApiError(cause).message, 'error'))
+      .catch((cause: unknown) => notify(toApiError(cause).message, 'error'))
       .finally(() => {
         setIsBusy(false);
         setRevoking(null);

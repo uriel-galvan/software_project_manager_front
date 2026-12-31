@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { copyText } from '@/utils/clipboard';
 import { Snackbar } from '@/components/common/Snackbar';
 import { TopBar } from '@/components/layout/TopBar';
-import { HubProvider } from '@/features/shell/HubContext';
+import { useHubBootstrap } from '@/stores/hubSelectors';
 import { HubShell } from '@/features/shell/HubShell';
 import { routeToHash, useHashRoute } from '@/hooks/useHashRoute';
 import { useAutoLogin } from '@/hooks/useAutoLogin';
@@ -13,6 +13,7 @@ import { loginErrorOf } from '@/utils/session';
 export default function App(): React.ReactElement {
   const { t } = useTranslation();
   const { route, navigate, setEnvironment } = useHashRoute();
+  useHubBootstrap(route.env);
   const theme = useUiStore((state) => state.theme);
   const toggleTheme = useUiStore((state) => state.toggleTheme);
   const message = useUiStore((state) => state.message);
@@ -74,9 +75,7 @@ export default function App(): React.ReactElement {
         onOpenMenu={() => setMenuOpen(true)}
       />
 
-      <HubProvider environment={route.env}>
-        <HubShell route={route} navigate={navigate} />
-      </HubProvider>
+      <HubShell route={route} navigate={navigate} />
 
       <Snackbar message={message} onDismiss={dismiss} />
     </div>

@@ -9,7 +9,6 @@ import { copyText } from '@/utils/clipboard';
 import { ApiError } from '@/api/client';
 import { fetchFlow, fetchFlowOperations } from '@/api/codegraph.api';
 import { ErrorState } from '@/components/common/ErrorState';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import type { CodeGraphLevel } from '@/types/codegraph';
@@ -23,6 +22,7 @@ import { FlowSummaryCard } from './FlowSummaryCard';
 import { OperationPicker } from './OperationPicker';
 import { StepList } from './StepList';
 import './flows.css';
+import { useNotify } from '@/stores/hubSelectors';
 
 const FlowDiagram = lazy(() => import('./FlowDiagram'));
 
@@ -33,7 +33,7 @@ interface FlowsScreenProps {
 
 export function FlowsScreen({ slug, level }: FlowsScreenProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const notify = useNotify();
   const [query, patch] = useRouteQuery();
   const operation = parseOperationParam(query.get('op'));
   const search = query.get('fq') ?? '';
@@ -55,7 +55,7 @@ export function FlowsScreen({ slug, level }: FlowsScreenProps): React.ReactEleme
     disclaimer: t('UX.FLOW_DISCLAIMER'), noDescription: t('UX.FLOW_NO_DESCRIPTION'),
   };
   const copy = (text: string): void => {
-    void copyText(text).then((isCopied) => hub.notify(isCopied ? t('UX.FLOW_COPIED') : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
+    void copyText(text).then((isCopied) => notify(isCopied ? t('UX.FLOW_COPIED') : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
   };
   const openSymbol = (step: FlowStep): void => patch({ screen: 'modules', unit: step.module, sym: symbolParam(step.file, step.qualname), op: undefined, step: undefined, fq: undefined });
   const choose = (value: string): void => patch({ op: value, step: undefined });

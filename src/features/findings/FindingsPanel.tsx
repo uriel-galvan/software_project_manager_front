@@ -6,7 +6,6 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Segmented } from '@/components/common/Segmented';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub } from '@/features/shell/HubContext';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { toApiError } from '@/hooks/useMutation';
 import { canChangeFinding, FINDING_STATUSES } from '@/utils/findings';
@@ -14,10 +13,14 @@ import { FindingsFilters } from './FindingsFilters';
 import { FINDINGS_COLUMNS, FindingsTable } from './FindingsTable';
 import { useFindingsFeed } from './useFindingsFeed';
 import type { Finding, FindingOrigin, FindingStatus } from '@/types/findings';
+import { useEnvironment, useMe, useNotify, useServices } from '@/stores/hubSelectors';
 
 export function FindingsPanel(): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
+  const me = useMe();
+  const notify = useNotify();
+  const hubServices = useServices();
   const [status, setStatus] = useState<FindingStatus>('open');
   const [service, setService] = useState<string>('');
   const [origin, setOrigin] = useState<FindingOrigin | ''>('');
@@ -34,13 +37,13 @@ export function FindingsPanel(): React.ReactElement {
     updateFindingStatus(finding.id, next)
       .then((updated) => {
         feed.applyUpdate(updated);
-        hub.notify(t(`FINDINGS.DONE.${next}`), 'success');
+        notify(t(`FINDINGS.DONE.${next}`), 'success');
       })
-      .catch((cause: unknown) => hub.notify(toApiError(cause).message, 'error'))
+      .catch((cause: unknown) => notify(toApiError(cause).message, 'error'))
       .finally(() => setBusyId(null));
   };
 
-  const services = hub.services.map((item) => ({ slug: item.reg_slug, name: item.reg_name }));
+  const services = hubServices.map((item) => ({ slug: item.reg_slug, name: item.reg_name }));
   const hasFilters = Boolean(service || origin || kind || q.trim());
 
   return (
@@ -88,8 +91,8 @@ export function FindingsPanel(): React.ReactElement {
         <>
           <FindingsTable
             findings={view.findings}
-            env={hub.environment}
-            canChange={(finding) => canChangeFinding(hub.me, finding)}
+            env={environment}
+            canChange={(finding) => canChangeFinding(me, finding)}
             busyId={busyId}
             onChangeStatus={onChangeStatus}
           />

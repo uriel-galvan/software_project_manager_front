@@ -5,7 +5,6 @@ import { Icon } from '@/components/common/Icon';
 import { HealthBanner } from '@/features/health/HealthBanner';
 import { useAsync } from '@/hooks/useAsync';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
-import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { statusOf } from '@/utils/health';
 import { ConsumersPanel } from './ConsumersPanel';
 import { DeclaredOnlyPanel } from './DeclaredOnlyPanel';
@@ -13,6 +12,7 @@ import { DependencyGraphView } from './DependencyGraphView';
 import { OutgoingPanel } from './OutgoingPanel';
 import { useDependencyGraph } from './useDependencyGraph';
 import type { ConsumersPayload, EndpointDetail } from '@/types/api';
+import { useEnvironment, useHubView, useOpenHealthPanel, useServiceName, useSetWindowDays, useWindowDays } from '@/stores/hubSelectors';
 
 const WINDOW_OPTIONS: readonly number[] = [7, 30, 90];
 
@@ -27,7 +27,11 @@ interface DepsSectionProps {
 
 export function DepsSection(props: DepsSectionProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
+  const openHealthPanel = useOpenHealthPanel();
+  const setWindowDays = useSetWindowDays();
+  const windowDays = useWindowDays();
+  const { unreliable } = useHubView();
   const copy = useHealthCopy();
   const serviceName = useServiceName();
 
@@ -44,23 +48,23 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
     props.endpoint,
     observed,
     outgoing.data?.calls,
-    hub.environment,
+    environment,
     depth,
     isGraphOpen,
   );
 
   const emptyBody = `${t('UX.API_WINDOW')} ${
-    hub.unreliable.length
+    unreliable.length
       ? t('ENDPOINT.NO_INCOMING_UNRELIABLE', {
-          count: hub.unreliable.length,
-          services: hub.unreliable.map((row) => row.service).join(', '),
+          count: unreliable.length,
+          services: unreliable.map((row) => row.service).join(', '),
         })
       : t('ENDPOINT.NO_INCOMING_RELIABLE')
   }`;
 
   return (
     <div style={{ padding: 'var(--cp-sp-5) var(--cp-sp-5) 0' }}>
-      {hub.unreliable.map((row) => {
+      {unreliable.map((row) => {
         const view = { status: statusOf(row), raw: row };
         const name = serviceName(row.service);
         return (
@@ -68,9 +72,9 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
             <HealthBanner
               status={view.status}
               title={copy.warningTitle(view, name)}
-              detail={copy.warningDetail(view, name, hub.environment)}
+              detail={copy.warningDetail(view, name, environment)}
               actionLabel={t('HEALTH.WARN_ACTION', { slug: row.service })}
-              onAction={() => hub.openHealthPanel(row.service)}
+              onAction={() => openHealthPanel(row.service)}
             />
           </div>
         );
@@ -100,8 +104,8 @@ export function DepsSection(props: DepsSectionProps): React.ReactElement {
             <button
               key={days}
               type="button"
-              aria-pressed={hub.windowDays === days}
-              onClick={() => hub.setWindowDays(days)}
+              aria-pressed={windowDays === days}
+              onClick={() => setWindowDays(days)}
             >
               {t('COMMON.DAYS_SHORT', { count: days })}
             </button>

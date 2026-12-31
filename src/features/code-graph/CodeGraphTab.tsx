@@ -9,7 +9,7 @@ import { fetchCodeGraph, fetchConsumers, retractConsumers } from '@/api/codegrap
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub } from '@/features/shell/HubContext';
+import { useEnvironment, useNotify } from '@/stores/hubSelectors';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import {
@@ -55,8 +55,8 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
   const level = query.get('level') === 'subpackage' ? 'subpackage' : 'app';
   const graph = useAsync((signal) => fetchCodeGraph(slug, level, signal), [slug, level]);
   const [isGuideOpen, setGuideOpen] = useGuidePreference();
-  const hub = useHub();
-  const { environment } = hub;
+  const environment = useEnvironment();
+  const notify = useNotify();
   const [isEditingRole, setEditingRole] = useState<boolean>(false);
   const [isDeclaring, setDeclaring] = useState<boolean>(false);
   // Si el servicio no tiene frontends que lo llamen, `null` y el panel no sale. Un error aquí no tumba el grafo.
@@ -168,10 +168,10 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
           onRetract={() => {
             retractConsumers(slug)
               .then(() => {
-                hub.notify(t('CODEGRAPH.CONSUMERS.RETRACTED'), 'success');
+                notify(t('CODEGRAPH.CONSUMERS.RETRACTED'), 'success');
                 consumers.reload();
               })
-              .catch((cause: unknown) => hub.notify(cause instanceof Error ? cause.message : String(cause), 'error'));
+              .catch((cause: unknown) => notify(cause instanceof Error ? cause.message : String(cause), 'error'));
           }}
         />
       ) : null}
@@ -181,7 +181,7 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
           onClose={() => setDeclaring(false)}
           onSaved={() => {
             setDeclaring(false);
-            hub.notify(t('CODEGRAPH.CONSUMERS.SAVED'), 'success');
+            notify(t('CODEGRAPH.CONSUMERS.SAVED'), 'success');
             consumers.reload();
           }}
         />
@@ -204,7 +204,7 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
               onClose={() => setEditingRole(false)}
               onSaved={(isOverride) => {
                 setEditingRole(false);
-                hub.notify(t(isOverride ? 'CODEGRAPH.ROLE_EDIT.SAVED' : 'CODEGRAPH.ROLE_EDIT.RESTORED'), 'success');
+                notify(t(isOverride ? 'CODEGRAPH.ROLE_EDIT.SAVED' : 'CODEGRAPH.ROLE_EDIT.RESTORED'), 'success');
                 graph.reload();
               }}
             />

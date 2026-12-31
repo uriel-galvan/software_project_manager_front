@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { createSystem, deleteSystem, updateSystem } from '@/api/systems.api';
 import { ApiErrorBanner } from '@/components/common/ApiErrorBanner';
 import { Modal } from '@/components/common/Modal';
-import { useHub } from '@/features/shell/HubContext';
 import { useMutation } from '@/hooks/useMutation';
 import type { ServiceDetail } from '@/types/api';
 import type { SystemMemberInput, SystemRole } from '@/types/systems';
+import { useHubLoading, useServices } from '@/stores/hubSelectors';
 
 const ROLES: readonly SystemRole[] = ['backend', 'frontend', 'other'];
 const SLUG_PATTERN = /^[-a-zA-Z0-9_]+$/;
@@ -31,7 +31,8 @@ function sameMembers(a: readonly SystemMemberInput[], b: readonly SystemMemberIn
 
 export function ServiceSystemForm({ service, onClose, onSaved }: Props): React.ReactElement {
   const { t } = useTranslation();
-  const { services, isLoading } = useHub();
+  const services = useServices();
+  const isLoading = useHubLoading();
   const id = useId();
   const system = service.system ?? null;
   const original = initialMembers(service);

@@ -10,7 +10,6 @@ import { FrontConsumersPanel } from '@/features/front-calls/FrontConsumersPanel'
 import { HealthBanner } from '@/features/health/HealthBanner';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
 import { ServiceAdminTab } from '@/features/service-admin/ServiceAdminTab';
-import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { exactNumber } from '@/utils/format';
@@ -25,6 +24,7 @@ import { ServiceHeader } from './ServiceHeader';
 import { ServiceOverview } from './ServiceOverview';
 import { resolveServiceTab, serviceTabSearch, type ServiceTab } from './serviceTabs';
 import type { EndpointSummary, ServiceDetail } from '@/types/api';
+import { useEnvironment, useHubView, useMe, useOpenHealthPanel, useReload, useServiceName, useSetWindowDays, useWindowDays } from '@/stores/hubSelectors';
 
 interface ServiceDetailPageProps {
   slug: string;
@@ -47,28 +47,34 @@ interface ServiceBundle {
 
 export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const hubEnvironment = useEnvironment();
+  const me = useMe();
+  const openHealthPanel = useOpenHealthPanel();
+  const reload = useReload();
+  const setWindowDays = useSetWindowDays();
+  const hubWindowDays = useWindowDays();
+  const { graph: hubGraph, healthOf } = useHubView();
   const copy = useHealthCopy();
   const serviceName = useServiceName();
   const [query] = useRouteQuery();
-  const canManage = canManageService(hub.me, props.slug);
+  const canManage = canManageService(me, props.slug);
   const includeRetired = query.get('retired') === '1';
 
   const bundle = useAsync<ServiceBundle>(
     async (signal) => {
       const [service, endpoints] = await Promise.all([
         fetchService(props.slug, signal),
-        fetchServiceEndpoints(props.slug, hub.environment, includeRetired, signal),
+        fetchServiceEndpoints(props.slug, hubEnvironment, includeRetired, signal),
       ]);
       return { service, endpoints };
     },
-    [props.slug, hub.environment, includeRetired],
+    [props.slug, hubEnvironment, includeRetired],
   );
 
   const endpoints = bundle.data?.endpoints;
   const stats = useMemo(() => endpointStats(endpoints ?? []), [endpoints]);
-  const neighbours = useMemo(() => neighboursOf(hub.graph, props.slug), [hub.graph, props.slug]);
-  const health = hub.healthOf(props.slug);
+  const neighbours = useMemo(() => neighboursOf(hubGraph, props.slug), [hubGraph, props.slug]);
+  const health = healthOf(props.slug);
 
   if (bundle.error) return <ErrorState error={bundle.error} onRetry={bundle.reload} />;
   if (!bundle.data) {
@@ -102,7 +108,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         activeTab={state.tab}
         canManage={canManage}
         onTabChange={(tab) => goTab(tab)}
-        onOpenHealth={() => hub.openHealthPanel(props.slug)}
+        onOpenHealth={() => openHealthPanel(props.slug)}
       />
 
       {health.status === 'ok' || service.is_frontend ? null : (
@@ -112,7 +118,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             title={copy.warningTitle(health, displayName)}
             detail={warningDetail()}
             actionLabel={t('HEALTH.WARN_ACTION', { slug: props.slug })}
-            onAction={() => hub.openHealthPanel(props.slug)}
+            onAction={() => openHealthPanel(props.slug)}
           />
         </div>
       )}
@@ -120,14 +126,14 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
       {state.tab === 'summary' ? (
         <ServiceOverview
           service={service}
-          environment={hub.environment}
+          environment={hubEnvironment}
           endpointCount={bundle.data.endpoints.length}
           undocumentedCount={stats.undocumentedCount}
           methodCounts={stats.methodCounts}
           consumerCount={neighbours.incoming.length}
           dependencyCount={neighbours.outgoing.length}
           canManage={canManage}
-          canDocument={canDocumentService(hub.me, props.slug)}
+          canDocument={canDocumentService(me, props.slug)}
           onOpenTab={(tab) => goTab(tab)}
           onShowUndocumented={() => goTab('endpoints', undefined, 'undocumented=1')}
           onOpenCoverage={props.onOpenCoverage}
@@ -139,8 +145,8 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         <ServiceEndpointsTab
           endpoints={bundle.data.endpoints}
           isLoading={bundle.isLoading}
-          environment={hub.environment}
-          windowDays={hub.windowDays}
+          environment={hubEnvironment}
+          windowDays={hubWindowDays}
           onOpenEndpoint={onOpenEndpoint}
         />
       ) : state.tab === 'calls' ? (
@@ -152,8 +158,8 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             name={displayName}
             incoming={neighbours.incoming}
             outgoing={neighbours.outgoing}
-            windowDays={hub.windowDays}
-            onChangeWindow={hub.setWindowDays}
+            windowDays={hubWindowDays}
+            onChangeWindow={setWindowDays}
             serviceName={serviceName}
             onOpenService={props.onOpenService}
           />
@@ -169,7 +175,7 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
       ) : state.tab === 'docs' ? (
         <ServiceDocsTab
           slug={props.slug}
-          env={hub.environment}
+          env={hubEnvironment}
           system={service.system}
           section={state.section}
           onChangeSection={(section) => goTab('docs', section)}
@@ -178,11 +184,11 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         <ServiceAdminTab
           service={service}
           onOpenService={props.onOpenService}
-          canEditRepository={canCreateService(hub.me)}
+          canEditRepository={canCreateService(me)}
           onServiceChanged={() => {
             bundle.reload();
             // El catálogo compartido también muestra nombre y equipo.
-            hub.reload();
+            reload();
           }}
         />
       )}
@@ -190,11 +196,11 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
   );
 
   function warningDetail(): string {
-    if (health.status === 'no_data') return t('SERVICE.WARN_NO_DATA', { env: hub.environment });
+    if (health.status === 'no_data') return t('SERVICE.WARN_NO_DATA', { env: hubEnvironment });
     if (health.status === 'no_reporting') {
       return t('SERVICE.WARN_NO_REPORTING', { name: displayName, last: copy.relative(health.raw?.last_batch_at) });
     }
     if ((health.raw?.dropped_24h ?? 0) > 0) return t('SERVICE.WARN_DROPPED', { dropped: exactNumber(health.raw?.dropped_24h ?? 0) });
-    return t('SERVICE.WARN_SAMPLING', { rate: copy.samplePercent(health.raw), env: hub.environment });
+    return t('SERVICE.WARN_SAMPLING', { rate: copy.samplePercent(health.raw), env: hubEnvironment });
   }
 }

@@ -2,13 +2,13 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchNotes, searchGlossary } from '@/api/notes.api';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { serviceCounts } from './glossaryModel';
 import { TermDetail } from './TermDetail';
 import { TermList } from './TermList';
 import './glossary.css';
+import { useEnvironment } from '@/stores/hubSelectors';
 
 interface BusinessGlossaryProps {
   /** Lo que la persona escribió (ya con espera); vacío = sin búsqueda. */
@@ -20,12 +20,12 @@ const NO_SERVICE = '-';
 
 export function BusinessGlossary({ query, onCount }: BusinessGlossaryProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
   const [route, patch] = useRouteQuery();
   const service = route.get('svc') ?? '';
   const chosen = route.get('note');
-  const all = useAsync((signal) => fetchNotes({ type: 'glosario', withSummary: true }, signal), [hub.environment]);
-  const found = useAsync((signal) => (query ? searchGlossary(query, service === NO_SERVICE ? '' : service, signal) : Promise.resolve(null)), [hub.environment, query, service]);
+  const all = useAsync((signal) => fetchNotes({ type: 'glosario', withSummary: true }, signal), [environment]);
+  const found = useAsync((signal) => (query ? searchGlossary(query, service === NO_SERVICE ? '' : service, signal) : Promise.resolve(null)), [environment, query, service]);
   const notes = useMemo(() => all.data?.notes ?? [], [all.data]);
   useEffect(() => { onCount(all.data?.total ?? 0); }, [all.data, onCount]);
 

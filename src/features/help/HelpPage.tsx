@@ -1,20 +1,21 @@
 /** SMART — Ayuda y glosario: el glosario del negocio (texto + significado) y las palabras del hub. Los «?» abren su entrada. */
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHub } from '@/features/shell/HubContext';
 import { routeToHash } from '@/hooks/useHashRoute';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { isHubAdmin } from '@/utils/permissions';
 import { BusinessGlossary } from './BusinessGlossary';
 import { GLOSSARY_TERMS } from './glossary';
 import { HubTerms } from './HubTerms';
+import { useEnvironment, useMe } from '@/stores/hubSelectors';
 
 type Tab = 'biz' | 'hub';
 const WAIT_MS = 300;
 
 export function HelpPage(): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
+  const me = useMe();
   const [route, patch] = useRouteQuery();
   const term = route.get('term');
   const tab: Tab = term || route.get('tab') === 'hub' ? 'hub' : 'biz';
@@ -41,10 +42,10 @@ export function HelpPage(): React.ReactElement {
       </div>
       <input type="search" className="gl-search" aria-label={t('UX.HELP_SEARCH')} placeholder={t('UX.GLOSSARY_SEARCH_PLACEHOLDER')}
         value={search} onChange={(event) => setSearch(event.target.value)} />
-      {isHubAdmin(hub.me) ? (
+      {isHubAdmin(me) ? (
         <p className="gl-admin">
-          <a href={`#${routeToHash({ screen: 'states', env: hub.environment })}`}>{t('UX.HELP_STATES')}</a>
-          <a href={`#${routeToHash({ screen: 'system', env: hub.environment })}`}>{t('UX.HELP_STYLE')}</a>
+          <a href={`#${routeToHash({ screen: 'states', env: environment })}`}>{t('UX.HELP_STATES')}</a>
+          <a href={`#${routeToHash({ screen: 'system', env: environment })}`}>{t('UX.HELP_STYLE')}</a>
         </p>
       ) : null}
       {tab === 'biz' ? <BusinessGlossary query={query} onCount={onCount} /> : <HubTerms needle={search.trim().toLowerCase()} target={term} />}

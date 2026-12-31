@@ -12,7 +12,6 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useHealthCopy } from '@/features/health/useHealthCopy';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { ENVIRONMENTS } from '@/hooks/useHashRoute';
 import { useAdminMutation } from '@/features/service-admin/useAdminMutation';
@@ -20,6 +19,7 @@ import { AdminCard } from './AdminCard';
 import { TokenRow, TOKEN_COLUMNS } from './TokenRow';
 import { TokenSecretModal } from './TokenSecretModal';
 import type { ServiceToken, ServiceTokenSecret } from '@/types/api';
+import { useEnvironment } from '@/stores/hubSelectors';
 
 interface TokenDraft {
   environment: string;
@@ -33,7 +33,7 @@ interface TokensCardProps {
 /** Tokens de ingesta del servicio: emitir, ver, mover de entorno, rotar, revocar. */
 export function TokensCard({ slug }: TokensCardProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
   const copy = useHealthCopy();
   const mutation = useAdminMutation();
 
@@ -54,7 +54,7 @@ export function TokensCard({ slug }: TokensCardProps): React.ReactElement {
   const [newToken, setNewToken] = useState<TokenDraft>({ environment: '', label: '' });
   const issueEnv = freeEnvs.includes(newToken.environment as (typeof freeEnvs)[number])
     ? newToken.environment
-    : (freeEnvs.find((env) => env === hub.environment) ?? freeEnvs[0] ?? '');
+    : (freeEnvs.find((env) => env === environment) ?? freeEnvs[0] ?? '');
 
   const issue = async (): Promise<void> => {
     const result = await mutation.run(() => issueToken(slug, issueEnv, newToken.label.trim()));

@@ -9,7 +9,6 @@ import { fetchFrontCalls } from '@/api/frontcalls.api';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { backendModuleUsage, filterCalls, type CallFilter } from '@/utils/frontCalls';
@@ -19,6 +18,7 @@ import { FrontCallsSummary } from './FrontCallsSummary';
 import { FrontRoutes } from './FrontRoutes';
 import { FrontUnitsTable } from './FrontUnitsTable';
 import './front-calls.css';
+import { useEnvironment } from '@/stores/hubSelectors';
 
 const FILTERS: readonly CallFilter[] = ['all', 'matched', 'unmatched', 'unresolved', 'not_in_catalog'];
 
@@ -30,7 +30,7 @@ interface FrontCallsTabProps {
 
 export function FrontCallsTab({ slug, onOpenEndpoint, onOpenService }: FrontCallsTabProps): React.ReactElement {
   const { t } = useTranslation();
-  const { environment } = useHub();
+  const environment = useEnvironment();
   const [query, patch] = useRouteQuery();
   const includeRetired = query.get('retired') === '1';
   const doc = useAsync((signal) => fetchFrontCalls(slug, environment, includeRetired, signal),

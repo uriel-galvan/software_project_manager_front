@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub } from '@/features/shell/HubContext';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { MCP_ACTIVITY_COLUMNS, McpActivityTable } from './McpActivityTable';
 import { McpActivityFilters } from './McpActivityFilters';
 import { useMcpActivityFeed } from './useMcpActivityFeed';
 import type { McpAccess, McpOutcome } from '@/types/mcpAdmin';
+import { useServices } from '@/stores/hubSelectors';
 
 interface McpDetailViewProps {
   days: number;
@@ -17,7 +17,7 @@ interface McpDetailViewProps {
 
 export function McpDetailView({ days }: McpDetailViewProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const hubServices = useServices();
   const [personInput, setPersonInput] = useState<string>('');
   const [toolInput, setToolInput] = useState<string>('');
   const [service, setService] = useState<string>('');
@@ -37,7 +37,7 @@ export function McpDetailView({ days }: McpDetailViewProps): React.ReactElement 
     days,
   });
   const entries = feed.entries ?? [];
-  const services = hub.services.map((item) => ({ slug: item.reg_slug, name: item.reg_name }));
+  const services = hubServices.map((item) => ({ slug: item.reg_slug, name: item.reg_name }));
 
   return (
     <>

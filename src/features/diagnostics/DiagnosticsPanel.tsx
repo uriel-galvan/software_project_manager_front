@@ -4,13 +4,13 @@
  */
 import { useTranslation } from 'react-i18next';
 import { fetchContinuity, fetchErrors, fetchTraceBreaks } from '@/api/diagnostics.api';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { exactNumber } from '@/utils/format';
 import { ContinuitySection } from './ContinuitySection';
 import { ErrorsSection } from './ErrorsSection';
 import { TracesSection } from './TracesSection';
 import './diagnostics.css';
+import { useEnvironment, useWindowDays } from '@/stores/hubSelectors';
 
 interface DiagnosticsPanelProps {
   slug: string;
@@ -20,7 +20,8 @@ interface DiagnosticsPanelProps {
 
 export function DiagnosticsPanel({ slug, onOpenService }: DiagnosticsPanelProps): React.ReactElement | null {
   const { t } = useTranslation();
-  const { environment, windowDays } = useHub();
+  const environment = useEnvironment();
+  const windowDays = useWindowDays();
   const errors = useAsync((signal) => fetchErrors(slug, { days: windowDays, environment }, signal), [slug, environment, windowDays]);
   const continuity = useAsync((signal) => fetchContinuity(slug, { days: windowDays, environment }, signal), [slug, environment, windowDays]);
   const traces = useAsync((signal) => fetchTraceBreaks(slug, { days: windowDays, environment }, signal), [slug, environment, windowDays]);

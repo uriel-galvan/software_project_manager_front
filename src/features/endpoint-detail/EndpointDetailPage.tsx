@@ -6,7 +6,6 @@ import { fetchConsumers, fetchEndpoint } from '@/api/registry.api';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub, useServiceName } from '@/features/shell/HubContext';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { useAsync } from '@/hooks/useAsync';
 import { ContractSection } from './ContractSection';
@@ -15,6 +14,7 @@ import { DocSection } from './DocSection';
 import { EndpointHeader, type EndpointStats } from './EndpointHeader';
 import type { ConsumersPayload, EndpointDetail } from '@/types/api';
 import type { EndpointSection } from '@/types/ui';
+import { useEnvironment, useServiceName, useServices, useWindowDays } from '@/stores/hubSelectors';
 
 interface EndpointBundle {
   endpoint: EndpointDetail;
@@ -34,7 +34,9 @@ interface EndpointDetailPageProps {
 
 export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
+  const services = useServices();
+  const hubWindowDays = useWindowDays();
   const serviceName = useServiceName();
 
   const [query, patch] = useRouteQuery();
@@ -99,18 +101,18 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
 
   // `/endpoints/{id}/` no filtra por entorno: el mismo id puede venir de otro.
   // Decirlo es la mitad del valor — «no existe aquí» no es «no existe».
-  if (endpoint.regd3_environment !== hub.environment) {
+  if (endpoint.regd3_environment !== environment) {
     return (
       <EmptyState
         icon="travel_explore"
         title={t('ENDPOINT.NOT_IN_ENV_TITLE', {
           method: endpoint.regd3_method,
           path: endpoint.regd3_path_template,
-          env: hub.environment,
+          env: environment,
         })}
         body={t('ENDPOINT.NOT_IN_ENV_BODY', {
           service: endpoint.service,
-          env: hub.environment,
+          env: environment,
           origin: endpoint.regd3_environment,
         })}
       />
@@ -118,7 +120,7 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
   }
 
   const repoUrl =
-    hub.services.find((service) => service.reg_slug === endpoint.service)?.reg_repo_url ?? '';
+    services.find((service) => service.reg_slug === endpoint.service)?.reg_repo_url ?? '';
   const activeSection: EndpointSection = props.isDepsScreen ? 'deps' : section;
 
   const copyPath = (): void => {
@@ -135,7 +137,7 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
         endpoint={endpoint}
         stats={stats}
         serviceName={serviceName(endpoint.service)}
-        windowDays={hub.windowDays}
+        windowDays={hubWindowDays}
         section={activeSection}
         isPathCopied={isPathCopied}
         hasConsumerData={Boolean(consumers.data) && !consumers.error}

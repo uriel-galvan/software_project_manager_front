@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHub } from '@/features/shell/HubContext';
 import { useMutation } from '@/hooks/useMutation';
 import { adminErrorMessage } from '@/utils/admin';
+import { useNotify } from '@/stores/hubSelectors';
 
 interface AdminMutation {
   isBusy: boolean;
@@ -12,7 +12,7 @@ interface AdminMutation {
 
 export function useAdminMutation(): AdminMutation {
   const { t } = useTranslation();
-  const { notify } = useHub();
+  const notify = useNotify();
   const pending = useRef(false);
   const [error, setError] = useState('');
   const mutation = useMutation((action: () => Promise<void>) => action());

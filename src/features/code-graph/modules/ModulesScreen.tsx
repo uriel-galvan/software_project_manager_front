@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { fetchModuleOverview } from '@/api/codegraph.api';
 import { ErrorState } from '@/components/common/ErrorState';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import type { CodeGraph, CodeGraphLevel } from '@/types/codegraph';
@@ -22,6 +21,7 @@ import { ModuleHeader } from './ModuleHeader';
 import { ModulePicker } from './ModulePicker';
 import { ModuleTabs, parseModuleTab } from './ModuleTabs';
 import { PAGE_SIZE, SymbolsTab } from './SymbolsTab';
+import { useEnvironment } from '@/stores/hubSelectors';
 
 const ModuleNeighbourhood = lazy(() => import('./ModuleNeighbourhood'));
 
@@ -37,7 +37,7 @@ function parseKind(value: string | null): SymbolKind | null {
 
 export function ModulesScreen({ slug, level, graph }: ModulesScreenProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
   const [query, patch] = useRouteQuery();
   const requested = query.get('unit');
   const unit = graph.units.find((candidate) => candidate.name === requested) ?? null;
@@ -80,7 +80,7 @@ export function ModulesScreen({ slug, level, graph }: ModulesScreenProps): React
         </>
       );
     } else if (tab === 'note') {
-      tabBody = <ModuleDocumentation unit={unit.name} docs={graph.documentation[unit.name] ?? []} env={hub.environment} />;
+      tabBody = <ModuleDocumentation unit={unit.name} docs={graph.documentation[unit.name] ?? []} env={environment} />;
     } else if (overview.isLoading && !data) {
       tabBody = <p className="cg-muted" role="status">{t('UX.MOD_LOADING')}</p>;
     } else if (data && tab === 'files') {

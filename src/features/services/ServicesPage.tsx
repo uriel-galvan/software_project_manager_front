@@ -2,7 +2,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/ErrorState';
-import { useHub } from '@/features/shell/HubContext';
 import { useRouteQuery } from '@/hooks/useRouteQuery';
 import { ServicesFilters } from './ServicesFilters';
 import { ServicesTable } from './ServicesTable';
@@ -12,6 +11,7 @@ import type {
   ServiceSortKey,
   SortDirection,
 } from '@/types/ui';
+import { useEnvironment, useHubError, useHubLoading, useHubView, useOpenHealthPanel, useReload, useWindowDays } from '@/stores/hubSelectors';
 
 
 function compare(a: ServiceRow, b: ServiceRow, key: ServiceSortKey): number {
@@ -25,7 +25,13 @@ interface ServicesPageProps {
 
 export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const hubEnvironment = useEnvironment();
+  const hubError = useHubError();
+  const hubIsLoading = useHubLoading();
+  const openHealthPanel = useOpenHealthPanel();
+  const reload = useReload();
+  const hubWindowDays = useWindowDays();
+  const { rows: hubRows } = useHubView();
   const [query, patch] = useRouteQuery();
   const filters: ServiceFilters = { query: query.get('q') || '', team: query.get('team') || '', health: (query.get('health') || '') as ServiceFilters['health'] };
   const setFilters = (next: ServiceFilters): void => patch({ q: next.query, team: next.team, health: next.health });
@@ -34,13 +40,13 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
   const sortDirection: SortDirection = query.get('dir') === 'asc' ? 'asc' : 'desc';
 
   const teams = useMemo<string[]>(
-    () => [...new Set(hub.rows.map((row) => row.team).filter(Boolean))].sort(),
-    [hub.rows],
+    () => [...new Set(hubRows.map((row) => row.team).filter(Boolean))].sort(),
+    [hubRows],
   );
 
   const visibleRows = useMemo<ServiceRow[]>(() => {
     const needle = filters.query.trim().toLowerCase();
-    return hub.rows
+    return hubRows
       .filter((row) => {
         if (needle && !`${row.name} ${row.slug}`.toLowerCase().includes(needle)) return false;
         if (filters.team && row.team !== filters.team) return false;
@@ -48,11 +54,11 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
         return true;
       })
       .sort((a, b) => (sortDirection === 'desc' ? -1 : 1) * compare(a, b, sortKey));
-  }, [hub.rows, filters, sortKey, sortDirection]);
+  }, [hubRows, filters, sortKey, sortDirection]);
 
   const onSort = (key: ServiceSortKey): void => patch({ sort: key, dir: key === sortKey && sortDirection === 'desc' ? 'asc' : 'desc' });
 
-  if (hub.error) return <ErrorState error={hub.error} onRetry={hub.reload} />;
+  if (hubError) return <ErrorState error={hubError} onRetry={reload} />;
 
   return (
     <div style={{ flex: 1, padding: '20px var(--cp-sp-5) 48px' }}>
@@ -60,7 +66,7 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
         <div>
           <h1>{t('SERVICES.TITLE')}</h1>
           <div style={{ fontSize: 'var(--cp-fs-body)', color: 'var(--cp-text-secondary)', marginTop: 3 }}>
-            {t('SERVICES.SUMMARY', { instrumented: hub.rows.length, env: hub.environment })}
+            {t('SERVICES.SUMMARY', { instrumented: hubRows.length, env: hubEnvironment })}
           </div>
         </div>
         <div className="hub-catalog-actions">
@@ -70,15 +76,15 @@ export function ServicesPage({ onOpenService }: ServicesPageProps): React.ReactE
 
       {(filters.query || filters.team || filters.health) && <button className="cp-btn cp-btn--ghost" type="button" onClick={() => setFilters({ query: '', team: '', health: '' })}>{t('COMMON.CLEAR_FILTERS')}</button>}
       <ServicesTable
-        environment={hub.environment}
+        environment={hubEnvironment}
         rows={visibleRows}
-        isLoading={hub.isLoading}
-        windowDays={hub.windowDays}
+        isLoading={hubIsLoading}
+        windowDays={hubWindowDays}
         sortKey={sortKey}
         sortDirection={sortDirection}
         onSort={onSort}
         onOpenService={onOpenService}
-        onOpenHealth={hub.openHealthPanel}
+        onOpenHealth={openHealthPanel}
       />
     </div>
   );

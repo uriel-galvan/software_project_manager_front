@@ -5,7 +5,6 @@ import { addTemplateVersion, createTemplate, fetchTemplate, fetchTemplates } fro
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import type { Environment } from '@/types/api';
@@ -16,6 +15,7 @@ import { TemplateForm } from './TemplateForm';
 import '../guides/guides.css';
 import './templates.css';
 import { ManualAreaNav } from '@/features/guides/ManualAreaNav';
+import { useMe, useNotify } from '@/stores/hubSelectors';
 
 interface TemplateLocation {
   scope: TemplateScope;
@@ -44,7 +44,8 @@ export default function TemplatePage(props: TemplatePageProps): React.ReactEleme
 
 function TemplateListPage({ service, env, onOpenTemplate, hideNavigation }: TemplatePageProps): React.ReactElement {
   const { t } = useTranslation();
-  const { me, notify } = useHub();
+  const me = useMe();
+  const notify = useNotify();
   const [createScope, setCreateScope] = useState<TemplateScope | null>(null);
   const request = useAsync((signal) => fetchTemplates(service, signal), [service]);
   const permissions = { hub: isHubAdmin(me), service: canDocumentService(me, service) };
@@ -119,7 +120,8 @@ function TemplateDetailPage({ template, service, env, onOpenTemplate }: Template
   template: TemplateLocation;
 }): React.ReactElement {
   const { t } = useTranslation();
-  const { me, notify } = useHub();
+  const me = useMe();
+  const notify = useNotify();
   const [editing, setEditing] = useState(false);
   const canEdit = template.scope === 'hub' ? isHubAdmin(me) : canDocumentService(me, service);
   const owner = template.scope === 'service' ? service : undefined;

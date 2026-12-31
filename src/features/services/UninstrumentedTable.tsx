@@ -3,8 +3,8 @@ import { CallVolume } from '@/components/common/CallVolume';
 import { EmptyState } from '@/components/common/EmptyState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { HelpHint } from '@/features/help/HelpHint';
-import { useHub } from '@/features/shell/HubContext';
 import type { UnresolvedHost } from '@/types/api';
+import { useEnvironment } from '@/stores/hubSelectors';
 
 const COLUMNS = '1fr 160px 160px';
 
@@ -22,14 +22,14 @@ export function UninstrumentedTable({
   isLoading,
 }: UninstrumentedTableProps): React.ReactElement {
   const { t } = useTranslation();
-  const hub = useHub();
+  const environment = useEnvironment();
 
   return (
     <div className="cp-card" style={{ marginTop: 'var(--cp-sp-6)' }}>
       <div className="cp-card-head">
         <span style={{ fontSize: 13, fontWeight: 600 }}>
           {t('SERVICES.UNINSTRUMENTED_TITLE')}
-          <HelpHint term="unregistered" env={hub.environment} />
+          <HelpHint term="unregistered" env={environment} />
         </span>
         <span style={{ fontSize: 12, color: 'var(--cp-text-secondary)' }}>
           {t('SERVICES.UNINSTRUMENTED_HINT')}
