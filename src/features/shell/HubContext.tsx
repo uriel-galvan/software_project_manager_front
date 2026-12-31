@@ -1,69 +1,46 @@
 /**
- * Estado compartido por entorno.
+ * Fachada del estado compartido por entorno.
  *
- * El catálogo, el grafo y la salud se leen una vez por entorno y los cuatro
- * pantallas los reusan: pedirlos de nuevo en cada ficha haría que la misma
- * cifra apareciera distinta según por dónde entraste.
+ * El catálogo, el grafo y la salud viven en `hubStore` y se leen una vez por
+ * entorno: pedirlos de nuevo en cada ficha haría que la misma cifra apareciera
+ * distinta según por dónde entraste. `useHub()` conserva la forma de siempre
+ * mientras las pantallas migran a selectores del store (ver docs/plan-estado-zustand.md).
  */
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { fetchMe } from '@/api/docs.api';
-import { useAsync } from '@/hooks/useAsync';
-import {
-  fetchGraph,
-  fetchHealth,
-  fetchServices,
-  fetchUnresolved,
-} from '@/api/registry.api';
-import { healthIndex, healthViewOf, unreliableServices } from '@/utils/health';
-import { trafficIndex, trafficOf } from '@/utils/graph';
-import { cleanPlaceholder } from '@/utils/placeholder';
-import type { ApiError } from '@/api/client';
-import type {
-  Environment,
-  GraphPayload,
-  HealthPayload,
-  Me,
-  ServiceHealth,
-  ServiceSummary,
-  UnresolvedPayload,
-} from '@/types/api';
-import type { HealthView, ServiceRow, SnackbarSeverity } from '@/types/ui';
+import { useCallback, useEffect, useMemo } from 'react';
+import { buildHubView, type HubView } from '@/stores/hubView';
+import { DEFAULT_WINDOW_DAYS, useHubStore } from '@/stores/hubStore';
+import type { Environment } from '@/types/api';
+import type { SnackbarSeverity } from '@/types/ui';
 
-export const DEFAULT_WINDOW_DAYS = 7;
+export { DEFAULT_WINDOW_DAYS };
 
-interface HubBundle {
-  services: ServiceSummary[];
-  graph: GraphPayload;
-  health: HealthPayload;
-  unresolved: UnresolvedPayload;
-}
-
-export interface HubContextValue {
-  environment: Environment;
-  me: Me | null;
-  windowDays: number;
+export interface HubContextValue extends HubView {
   setWindowDays: (days: number) => void;
-  services: ServiceSummary[];
-  graph: GraphPayload | null;
-  unresolved: UnresolvedPayload | null;
-  healthOf: (slug: string) => HealthView;
-  unreliable: ServiceHealth[];
-  rows: ServiceRow[];
-  /** Ningún servicio reporta y nadie llama a nada en este entorno. */
-  isEnvironmentEmpty: boolean;
-  isLoading: boolean;
-  error: ApiError | null;
   reload: () => void;
   openHealthPanel: (slug: string) => void;
   notify: (text: string, severity: SnackbarSeverity) => void;
 }
 
-const HubContext = createContext<HubContextValue | null>(null);
-
 export function useHub(): HubContextValue {
-  const value = useContext(HubContext);
-  if (!value) throw new Error('useHub fuera de HubProvider');
-  return value;
+  const environment = useHubStore((s) => s.environment);
+  const me = useHubStore((s) => s.me);
+  const windowDays = useHubStore((s) => s.windowDays);
+  const bundle = useHubStore((s) => s.bundle);
+  const isLoading = useHubStore((s) => s.isLoading);
+  const error = useHubStore((s) => s.error);
+  const handlers = useHubStore((s) => s.handlers);
+  const setWindowDays = useHubStore((s) => s.setWindowDays);
+  const reload = useHubStore((s) => s.reload);
+
+  const view = useMemo(
+    () => buildHubView({ environment, me, windowDays, bundle, isLoading, error }),
+    [environment, me, windowDays, bundle, isLoading, error],
+  );
+
+  return useMemo(
+    () => ({ ...view, setWindowDays, reload, ...handlers }),
+    [view, setWindowDays, reload, handlers],
+  );
 }
 
 interface HubProviderProps {
@@ -73,99 +50,38 @@ interface HubProviderProps {
   children: React.ReactNode;
 }
 
+/** Dispara las cargas del store y le entrega los avisos de la app; ya no reparte datos por contexto. */
 export function HubProvider({
   environment,
   openHealthPanel,
   notify,
   children,
 }: HubProviderProps): React.ReactElement {
-  const [windowDays, setWindowDays] = useState<number>(DEFAULT_WINDOW_DAYS);
+  const load = useHubStore((s) => s.load);
+  const loadMe = useHubStore((s) => s.loadMe);
+  const setHandlers = useHubStore((s) => s.setHandlers);
 
-  const session = useAsync<Me>(fetchMe, []);
+  useEffect(() => {
+    setHandlers({ openHealthPanel, notify });
+  }, [openHealthPanel, notify, setHandlers]);
 
-  const bundle = useAsync<HubBundle>(
-    async (signal) => {
-      const [services, graph, health, unresolved] = await Promise.all([
-        fetchServices(signal),
-        fetchGraph(environment, windowDays, 0, signal),
-        fetchHealth(environment, signal),
-        fetchUnresolved(environment, signal),
-      ]);
-      return { services, graph, health, unresolved };
-    },
-    [environment, windowDays],
-  );
+  useEffect(() => {
+    void load(environment);
+  }, [environment, load]);
 
-  const value = useMemo<HubContextValue>(() => {
-    const health = bundle.data?.health ?? null;
-    const graph = bundle.data?.graph ?? null;
-    const services = bundle.data?.services ?? [];
-    const byHealth = healthIndex(health);
-    const byTraffic = trafficIndex(graph);
+  useEffect(() => {
+    void loadMe();
+  }, [loadMe]);
 
-    const healthOf = (slug: string): HealthView => healthViewOf(byHealth.get(slug));
-
-    // Un servicio «está» en el entorno si el hub tiene fila de salud suya
-    // (la crea el manifest) o si alguien lo tocó en el grafo.
-    const present = new Set<string>([
-      ...byHealth.keys(),
-      ...(graph?.nodes ?? []).map((node) => node.service),
-    ]);
-
-    const rows: ServiceRow[] = services
-      .filter((service) => present.has(service.reg_slug))
-      .map((service) => {
-        const traffic = trafficOf(byTraffic, service.reg_slug);
-        return {
-          slug: service.reg_slug,
-          name: service.reg_name || service.reg_slug,
-          description: service.reg_description,
-          team: cleanPlaceholder(service.reg_owner_team),
-          repoUrl: service.reg_repo_url,
-          endpointCount: service.endpoint_count,
-          consumerCount: traffic.consumerCount,
-          dependencyCount: traffic.dependencyCount,
-          callsInbound: traffic.callsInbound,
-          health: healthOf(service.reg_slug),
-        };
-      });
-
-    return {
-      environment,
-      me: session.error ? null : session.data,
-      windowDays,
-      setWindowDays,
-      services,
-      graph,
-      unresolved: bundle.data?.unresolved ?? null,
-      healthOf,
-      unreliable: unreliableServices(health),
-      rows,
-      isEnvironmentEmpty:
-        !bundle.isLoading &&
-        !bundle.error &&
-        rows.length === 0 &&
-        (bundle.data?.unresolved.hosts.length ?? 0) === 0,
-      isLoading: bundle.isLoading,
-      error: bundle.error,
-      reload: () => {
-        bundle.reload();
-        session.reload();
-      },
-      openHealthPanel,
-      notify,
-    };
-  }, [bundle, session, environment, windowDays, openHealthPanel, notify]);
-
-  return <HubContext.Provider value={value}>{children}</HubContext.Provider>;
+  return <>{children}</>;
 }
 
 /** Nombre legible de un servicio; cae al slug cuando el catálogo no lo trae. */
 export function useServiceName(): (slug: string) => string {
-  const { services } = useHub();
+  const services = useHubStore((s) => s.bundle?.services);
   return useCallback(
     (slug: string): string =>
-      services.find((service) => service.reg_slug === slug)?.reg_name || slug,
+      services?.find((service) => service.reg_slug === slug)?.reg_name || slug,
     [services],
   );
 }
