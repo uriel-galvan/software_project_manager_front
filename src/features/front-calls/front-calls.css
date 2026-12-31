@@ -284,3 +284,4 @@
 .fc-sites li { display: grid; gap: 1px; padding-left: var(--cp-sp-3); border-left: 2px solid var(--cp-border); min-width: 0; }
 .fc-site-at { overflow-wrap: anywhere; }
 .fc-site-expr { color: var(--cp-text-secondary); overflow-wrap: anywhere; }
+.fc-code pre { padding-right: var(--cp-sp-4); }

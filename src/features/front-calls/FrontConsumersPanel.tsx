@@ -12,6 +12,7 @@ import { useHub } from '@/features/shell/HubContext';
 import { useAsync } from '@/hooks/useAsync';
 import { exactNumber } from '@/utils/format';
 import { groupByBackendUnit } from '@/utils/frontCalls';
+import { SiteCode } from './SiteCode';
 import './front-calls.css';
 
 interface FrontConsumersPanelProps {
@@ -120,7 +121,8 @@ function ConsumersView({ slug, data, onOpenEndpoint, onOpenService }: ConsumersV
                                 {front.sites.map((site) => (
                                   <li key={`${site.file}:${site.line}`}>
                                     <span className="cp-code fc-site-at">{site.file}:{site.line}</span>
-                                    {site.expression ? <span className="cp-code fc-site-expr">{site.expression}</span> : null}
+                                    {site.text ? <SiteCode text={site.text} firstLine={site.line} />
+                                      : site.expression ? <span className="cp-code fc-site-expr">{site.expression}</span> : null}
                                   </li>
                                 ))}
                                 {front.calls > front.sites.length ? <li className="fc-muted">{t('UX.FC_SITES_MORE', { count: front.calls - front.sites.length })}</li> : null}

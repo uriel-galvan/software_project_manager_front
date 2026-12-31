@@ -82,6 +82,8 @@ export interface FrontCallSite {
   line: number;
   /** Cómo escribió la URL el código; vacía si no se guardó. */
   expression: string;
+  /** La sentencia de la llamada (enmascarada); vacía hasta el siguiente análisis del frontend. */
+  text?: string;
 }
 
 export interface FrontConsumer {
