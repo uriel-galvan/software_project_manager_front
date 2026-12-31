@@ -1285,7 +1285,16 @@
     "ASSIGNING": "Guardando…",
     "ASSIGN_NO_PERMISSION": "Asignar el módulo exige permiso de documentación sobre este servicio.",
     "ASSIGN_DONE": "«{{label}}» ahora está en el módulo «{{module}}».",
-    "UNASSIGN_DONE": "«{{label}}» quedó sin módulo."
+    "UNASSIGN_DONE": "«{{label}}» quedó sin módulo.",
+    "SCHEMA_TITLE": "Esquema · {{count}} campos",
+    "COLUMN_IS": "columna: {{column}}",
+    "DEFAULT_CHIP": "default {{value}}",
+    "NULLABLE_CHIP": "admite nulo",
+    "USAGE_TITLE": "Quién lo usa · {{count}} endpoints en {{env}}",
+    "USAGE_ALL": "Todos",
+    "USAGE_SEARCH": "Buscar ruta",
+    "PICK_MODEL": "Elige un modelo de la lista para ver su esquema y quién lo usa.",
+    "FIELD_COUNT": "{{count}} campos"
   },
   "CODEGRAPH": {
     "TAB": "Código",

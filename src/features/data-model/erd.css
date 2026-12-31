@@ -106,3 +106,42 @@
 .dm-side-rels li { padding: var(--cp-sp-1) 0; overflow-wrap: anywhere; }
 .dm-side-link { padding: 0; border: 0; background: none; color: var(--cp-primary-500); cursor: pointer; }
 .dm-side-link:hover, .dm-side-link:focus-visible { text-decoration: underline; outline: none; }
+
+/* Explorador de modelos: lista a la izquierda, esquema y «quién lo usa» a la derecha. */
+.dm-wb { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: var(--cp-sp-4); align-items: start; }
+@media (max-width: 1000px) { .dm-wb { grid-template-columns: minmax(0, 1fr); } }
+.dm-wb-list { max-height: 820px; overflow-y: auto; padding: var(--cp-sp-2); border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-card); }
+.dm-wb-main { display: grid; gap: var(--cp-sp-4); min-width: 0; }
+.dm-wb-empty { padding: var(--cp-sp-6); text-align: center; }
+.dm-mlist { display: grid; gap: var(--cp-sp-1); margin: 0; padding: 0; list-style: none; }
+.dm-mitem { display: grid; gap: 2px; width: 100%; padding: var(--cp-sp-2) var(--cp-sp-3); border: 0; border-radius: var(--cp-r); background: none; color: var(--cp-text-primary); text-align: left; cursor: pointer; }
+.dm-mitem:hover, .dm-mitem:focus-visible { background: var(--cp-bg-tinted); outline: none; }
+.dm-mitem[aria-pressed='true'] { background: var(--cp-bg-tinted); box-shadow: inset 3px 0 0 var(--cp-primary-500); }
+.dm-mitem-name { overflow-wrap: anywhere; font-weight: 700; }
+.dm-mitem-meta { font-size: var(--cp-fs-small); overflow-wrap: anywhere; }
+.dm-wb-detail { display: grid; gap: var(--cp-sp-4); min-width: 0; }
+.dm-wb-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--cp-sp-4); padding: var(--cp-sp-4); border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-card); }
+.dm-wb-head h3 { margin: 0 0 var(--cp-sp-1); overflow-wrap: anywhere; font-size: var(--cp-fs-h3); }
+.dm-wb-desc { margin: 0 0 var(--cp-sp-1); }
+.dm-wb-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--cp-sp-4); align-items: start; }
+@media (max-width: 1300px) { .dm-wb-cols { grid-template-columns: minmax(0, 1fr); } }
+.dm-wb-card { display: grid; gap: var(--cp-sp-2); padding: var(--cp-sp-4); border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-card); min-width: 0; }
+.dm-wb-card h3 { margin: 0; }
+.dm-schema { display: grid; margin: 0; padding: 0; list-style: none; }
+.dm-schema-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--cp-sp-3); align-items: center; padding: var(--cp-sp-2) 0; border-bottom: 1px solid var(--cp-border-subtle); }
+.dm-schema-row:last-child { border-bottom: 0; }
+.dm-schema-mark { color: var(--cp-primary-600); font-size: 11px; font-weight: 700; }
+.dm-schema-name { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.dm-schema-type { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--cp-sp-2); }
+.dm-schema-link { color: var(--cp-primary-500); }
+.dm-chip { padding: 1px var(--cp-sp-2); border-radius: var(--cp-r); background: var(--cp-bg-tinted); font-size: 11px; }
+.dm-tabs { display: flex; flex-wrap: wrap; gap: var(--cp-sp-2); }
+.dm-tab { padding: var(--cp-sp-1) var(--cp-sp-3); border: 1px solid var(--cp-border); border-radius: var(--cp-r); background: var(--cp-bg-card); color: var(--cp-text-primary); cursor: pointer; }
+.dm-tab[aria-pressed='true'] { border-color: var(--cp-brand); background: var(--cp-brand); color: var(--cp-bg-card); }
+.dm-usage-search { width: 100%; box-sizing: border-box; }
+.dm-usage-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.dm-usage-group li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--cp-sp-3); align-items: center; padding: var(--cp-sp-1) 0; border-bottom: 1px solid var(--cp-border-subtle); }
+.dm-usage-prefix { margin: var(--cp-sp-2) 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.dm-usage-path { overflow-wrap: anywhere; }
+.dm-usage-access { font-size: var(--cp-fs-small); color: var(--cp-text-secondary); }
+.dm-usage-access--write { color: var(--cp-warning); font-weight: 700; }

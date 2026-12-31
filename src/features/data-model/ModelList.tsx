@@ -30,7 +30,7 @@ export function ModelList({ models, selected, onSelect, isFiltering = false }: M
     overrides[keyOf(group)] ?? (startsOpen || group.models.some((model) => model.label === selected));
   const setAll = (open: boolean): void => setOverrides(Object.fromEntries(groups.map((group) => [keyOf(group), open])));
   return (
-    <div className="dm-groups">
+    <div className="dm-groups dm-wb-list">
       {models.length > COLLAPSE_ABOVE ? (
         <div className="dm-groups-actions">
           <button type="button" className="cp-btn cp-btn--ghost" onClick={() => setAll(true)}>{t('UX.MODELS_EXPAND_ALL')}</button>
@@ -54,38 +54,19 @@ export function ModelList({ models, selected, onSelect, isFiltering = false }: M
             </button>
           </h3>
           {open ? (<>
-          <div className="dm-scroll">
-            <table className="dm-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('DATAMODEL.MODEL')}</th>
-                  <th scope="col">{t('DATAMODEL.TABLE')}</th>
-                  <th scope="col">{t('DATAMODEL.KIND_HEADER')}</th>
-                  <th scope="col" className="cp-num">{t('DATAMODEL.FIELDS')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((model) => (
-                  <tr key={model.label} className={model.label === selected ? 'dm-row--selected' : undefined}>
-                    <td>
-                      <button
-                        type="button"
-                        className="dm-link cp-code"
-                        aria-pressed={model.label === selected}
-                        onClick={() => onSelect(model.label)}
-                      >
-                        {model.label}
-                      </button>
-                      {model.in_code ? null : <span className="cp-tag dm-scope dm-scope--unresolved">{t('DATAMODEL.RETIRED')}</span>}
-                    </td>
-                    <td className="cp-code">{model.table ?? '—'}</td>
-                    <td>{t(`DATAMODEL.KIND.${model.kind}`)}</td>
-                    <td className="cp-num">{model.field_count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="dm-mlist">
+            {visible.map((model) => (
+              <li key={model.label}>
+                <button type="button" className="dm-mitem" aria-pressed={model.label === selected} onClick={() => onSelect(model.label)}>
+                  <span className="cp-code dm-mitem-name">{model.label}</span>
+                  <span className="dm-muted dm-mitem-meta">
+                    {t('DATAMODEL.FIELD_COUNT', { count: model.field_count })} · <span className="cp-code">{model.table ?? '—'}</span>
+                    {model.in_code ? null : <span className="cp-tag dm-scope dm-scope--unresolved">{t('DATAMODEL.RETIRED')}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
           {group.models.length > limit ? (
             <button type="button" className="cp-btn cp-btn--ghost"
               onClick={() => setShown((current) => ({ ...current, [keyOf(group)]: limit + PAGE_SIZE }))}>

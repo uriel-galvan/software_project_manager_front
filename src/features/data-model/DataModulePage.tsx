@@ -2,7 +2,7 @@
  * SMART — el modelo de datos de UN módulo: diagrama, «Significado» (nota `datos`), relaciones
  * declaradas, cada modelo con sus tablas, relaciones con otros módulos y las tres señales por separado.
  */
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchMapDocument, fetchModuleDocument } from '@/api/datamodel.api';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -32,6 +32,7 @@ interface DataModulePageProps {
 
 export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModule }: DataModulePageProps): React.ReactElement {
   const { t } = useTranslation();
+  const [selected, setSelected] = useState<string | null>(null);
   const request = useAsync(
     (signal) => fetchModuleDocument(slug, moduleKey, { environment }, signal),
     [slug, moduleKey, environment],
@@ -54,6 +55,7 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
   const doc = request.data;
   if (doc === null) return <section className="dm-page"><TableSkeleton columns="1fr 1fr 1fr" rows={6} /></section>;
 
+  const current = doc.models.find((model) => model.label === selected) ?? doc.models[0] ?? null;
   const options = moduleOptions(catalog.data?.modules ?? []);
   const name = doc.module?.name ?? moduleKey;
   const neighborModule = (label: string): string | undefined => doc.neighbors.find((item) => item.label === label)?.module?.key;
@@ -73,18 +75,24 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
       <section aria-label={t('DATAMODEL.MODELS_TITLE')} className="dm-stack">
         <h2>{t('DATAMODEL.MODELS_TITLE')}</h2>
         {doc.models.length === 0 ? <p className="dm-muted">{t('DATAMODEL.NO_MODELS_IN_MODULE')}</p> : null}
-        {doc.models.map((model) => (
-          <ModelBlock
-            key={model.label}
-            model={model}
-            relations={relationsOfModel(doc.relations, model.label)}
-            moduleOptions={options}
-            canAssign={assign.canAssign}
-            isAssigning={assign.isRunningFor(model.label)}
-            assignError={assign.errorFor(model.label)}
-            onAssign={(next) => void assign.assign(model.label, next)}
-          />
-        ))}
+        {doc.models.length > 0 ? (
+          <div className="dm-wb">
+            <ModelList models={doc.models} selected={current?.label ?? null} onSelect={setSelected} />
+            <div className="dm-wb-main">
+              {current ? (
+                <ModelBlock
+                  model={current}
+                  relations={relationsOfModel(doc.relations, current.label)}
+                  moduleOptions={options}
+                  canAssign={assign.canAssign}
+                  isAssigning={assign.isRunningFor(current.label)}
+                  assignError={assign.errorFor(current.label)}
+                  onAssign={(next) => void assign.assign(current.label, next)}
+                />
+              ) : null}
+            </div>
+          </div>
+        ) : null}
       </section>
       <section className="cp-card dm-panel" aria-label={t('DATAMODEL.RELATIONS_TITLE')}>
         <h2>{t('DATAMODEL.RELATIONS_TITLE')}</h2>

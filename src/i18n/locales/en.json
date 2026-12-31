@@ -1285,7 +1285,16 @@
     "ASSIGNING": "Saving…",
     "ASSIGN_NO_PERMISSION": "Assigning the module requires documentation permission on this service.",
     "ASSIGN_DONE": "\"{{label}}\" is now in module \"{{module}}\".",
-    "UNASSIGN_DONE": "\"{{label}}\" no longer has a module."
+    "UNASSIGN_DONE": "\"{{label}}\" no longer has a module.",
+    "SCHEMA_TITLE": "Schema · {{count}} fields",
+    "COLUMN_IS": "column: {{column}}",
+    "DEFAULT_CHIP": "default {{value}}",
+    "NULLABLE_CHIP": "nullable",
+    "USAGE_TITLE": "Used by · {{count}} endpoints in {{env}}",
+    "USAGE_ALL": "All",
+    "USAGE_SEARCH": "Search path",
+    "PICK_MODEL": "Pick a model from the list to see its schema and who uses it.",
+    "FIELD_COUNT": "{{count}} fields"
   },
   "CODEGRAPH": {
     "TAB": "Code",

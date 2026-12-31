@@ -2,13 +2,12 @@
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '@/api/client';
 import type { GraphRelation, IncomingRelation, ModelWithFields, ModuleRef } from '@/types/datamodel';
-import { foreignKeyFields } from '@/utils/datamodel';
 import { AssignModuleControl } from './AssignModuleControl';
 import { ConstraintsTable } from './ConstraintsTable';
-import { EndpointsList } from './EndpointsList';
-import { FieldsTable } from './FieldsTable';
 import { IncomingRelations } from './IncomingRelations';
 import { RelationsTable } from './RelationsTable';
+import { SchemaCard } from './SchemaCard';
+import { UsageCard } from './UsageCard';
 
 interface ModelBlockProps {
   model: Pick<ModelWithFields, 'label' | 'table' | 'kind' | 'in_code' | 'module' | 'fields' | 'constraints' | 'endpoints'>;
@@ -28,41 +27,46 @@ export function ModelBlock(props: ModelBlockProps): React.ReactElement {
   const { t } = useTranslation();
   const { model } = props;
   return (
-    <article className="cp-card dm-panel dm-model" aria-label={model.label}>
-      <header className="dm-heading">
-        <h3 className="cp-code">{model.label}</h3>
-        <span className="cp-tag">{t(`DATAMODEL.KIND.${model.kind}`)}</span>
-        {model.in_code ? null : <span className="cp-tag dm-scope dm-scope--unresolved">{t('DATAMODEL.RETIRED')}</span>}
+    <article className="dm-wb-detail" aria-label={model.label}>
+      <header className="dm-wb-head">
+        <div>
+          <h3 className="cp-code">{model.label}</h3>
+          {props.description ? <p className="dm-wb-desc">{props.description}</p> : null}
+          <p className="dm-muted">
+            {t('DATAMODEL.TABLE')} <span className="cp-code">{model.table ?? t('DATAMODEL.NO_TABLE')}</span> · {t(`DATAMODEL.KIND.${model.kind}`)}
+            {model.in_code ? null : <span className="cp-tag dm-scope dm-scope--unresolved">{t('DATAMODEL.RETIRED')}</span>}
+          </p>
+        </div>
+        <AssignModuleControl
+          key={model.module?.key ?? ''}
+          label={model.label}
+          current={model.module}
+          options={props.moduleOptions}
+          canAssign={props.canAssign}
+          isRunning={props.isAssigning}
+          error={props.assignError}
+          onAssign={props.onAssign}
+        />
       </header>
-      <p className="dm-muted">
-        {t('DATAMODEL.TABLE')}: <span className="cp-code">{model.table ?? t('DATAMODEL.NO_TABLE')}</span>
-        {' · '}
-        {t('DATAMODEL.MODULE')}: {model.module ? model.module.name : <em>{t('DATAMODEL.NO_MODULE')}</em>}
-      </p>
-      {props.description ? <p>{props.description}</p> : null}
-      <AssignModuleControl
-        key={model.module?.key ?? ''}
-        label={model.label}
-        current={model.module}
-        options={props.moduleOptions}
-        canAssign={props.canAssign}
-        isRunning={props.isAssigning}
-        error={props.assignError}
-        onAssign={props.onAssign}
-      />
-      <h4>{t('DATAMODEL.FIELDS')}</h4>
-      <FieldsTable fields={model.fields} foreignKeys={foreignKeyFields(props.relations)} />
-      <ConstraintsTable constraints={model.constraints} />
-      <h4>{t('DATAMODEL.RELATIONS_OUT')}</h4>
-      <RelationsTable relations={props.relations} showSource={false} />
-      {props.incoming ? (
-        <>
-          <h4>{t('DATAMODEL.RELATIONS_IN')}</h4>
-          <IncomingRelations relations={props.incoming} />
-        </>
+      <div className="dm-wb-cols">
+        <SchemaCard fields={model.fields} relations={props.relations} />
+        <UsageCard endpoints={model.endpoints} />
+      </div>
+      {model.constraints.length > 0 ? (
+        <section className="dm-wb-card"><h3>{t('DATAMODEL.CONSTRAINTS')}</h3><ConstraintsTable constraints={model.constraints} /></section>
       ) : null}
-      <h4>{t('DATAMODEL.ENDPOINTS')}</h4>
-      <EndpointsList endpoints={model.endpoints} />
+      {props.relations.length > 0 || props.incoming ? (
+        <section className="dm-wb-card">
+          <h3>{t('DATAMODEL.RELATIONS_OUT')}</h3>
+          <RelationsTable relations={props.relations} showSource={false} />
+          {props.incoming ? (
+            <>
+              <h3>{t('DATAMODEL.RELATIONS_IN')}</h3>
+              <IncomingRelations relations={props.incoming} />
+            </>
+          ) : null}
+        </section>
+      ) : null}
     </article>
   );
 }

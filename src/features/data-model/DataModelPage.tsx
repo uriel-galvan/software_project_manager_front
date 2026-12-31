@@ -106,31 +106,36 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
                 onChange={setFilters}
                 onClear={() => setFilters(EMPTY_MODEL_FILTERS)}
               />
-              <ModelList models={filterModels(doc.models, filters)} selected={selected} onSelect={setSelected}
-                isFiltering={JSON.stringify(filters) !== JSON.stringify(EMPTY_MODEL_FILTERS)} />
+              <div className="dm-wb">
+                <ModelList models={filterModels(doc.models, filters)} selected={selected} onSelect={setSelected}
+                  isFiltering={JSON.stringify(filters) !== JSON.stringify(EMPTY_MODEL_FILTERS)} />
+                <div className="dm-wb-main">
+                  {selected ? (
+
+                detail.error ? (
+                  <ErrorState error={detail.error} onRetry={detail.reload} />
+                ) : detail.data ? (
+                  <ModelBlock
+                    model={detail.data}
+                    relations={outgoingAsGraph(detail.data.label, detail.data.relations)}
+                    incoming={detail.data.incoming_relations}
+                    description={detail.data.doc}
+                    moduleOptions={options}
+                    canAssign={assign.canAssign}
+                    isAssigning={assign.isRunningFor(detail.data.label)}
+                    assignError={assign.errorFor(detail.data.label)}
+                    onAssign={(moduleKey) => void assign.assign(detail.data?.label ?? selected, moduleKey)}
+                  />
+                ) : (
+                  <TableSkeleton columns="1fr 1fr" rows={4} />
+                )
+                  ) : <p className="dm-muted dm-wb-empty">{t('DATAMODEL.PICK_MODEL')}</p>}
+                </div>
+              </div>
             </section>
           )}
         </>
       )}
-      {selected ? (
-        detail.error ? (
-          <ErrorState error={detail.error} onRetry={detail.reload} />
-        ) : detail.data ? (
-          <ModelBlock
-            model={detail.data}
-            relations={outgoingAsGraph(detail.data.label, detail.data.relations)}
-            incoming={detail.data.incoming_relations}
-            description={detail.data.doc}
-            moduleOptions={options}
-            canAssign={assign.canAssign}
-            isAssigning={assign.isRunningFor(detail.data.label)}
-            assignError={assign.errorFor(detail.data.label)}
-            onAssign={(moduleKey) => void assign.assign(detail.data?.label ?? selected, moduleKey)}
-          />
-        ) : (
-          <TableSkeleton columns="1fr 1fr" rows={4} />
-        )
-      ) : null}
     </section>
   );
 }
