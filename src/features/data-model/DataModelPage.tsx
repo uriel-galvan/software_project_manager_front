@@ -10,7 +10,6 @@ import { Segmented } from '@/components/common/Segmented';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
 import type { DataView, MapDocument, ModelFilters, ServiceDocument } from '@/types/datamodel';
-import type { ThemeMode } from '@/types/ui';
 import { EMPTY_MODEL_FILTERS, filterModels, markdownFileName, moduleOptions } from '@/utils/datamodel';
 import { outgoingAsGraph } from '@/utils/datamodelSignals';
 import { ArchitectureViewSwitch } from './ArchitectureViewSwitch';
@@ -31,7 +30,6 @@ interface DataModelPageProps {
   slug: string;
   environment: string;
   view: DataView;
-  theme: ThemeMode;
   onChangeView: (view: DataView) => void;
   onOpenModule: (moduleKey: string) => void;
   /** Vuelve a Arquitectura · Código del servicio. */
@@ -92,7 +90,6 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
         title={view === 'mapa' ? t('DATAMODEL.MAP_TITLE') : t('DATAMODEL.DIAGRAM_TITLE')}
         markdown={markdown}
         fileName={markdownFileName(slug, view)}
-        theme={props.theme}
         edges={mapRequest.data?.edges ?? null}
         slug={slug}
         environment={environment}
@@ -107,7 +104,7 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
             openKey={openModuleKey} onToggle={setOpenModuleKey}
             renderModule={(moduleKey) => (
               <DataModulePage embedded key={`${moduleKey}/${environment}`} slug={slug} moduleKey={moduleKey}
-                environment={environment} theme={props.theme} onOpenModule={setOpenModuleKey} />
+                environment={environment} onOpenModule={setOpenModuleKey} />
             )} />
           {'edges' in doc ? <SignalEdges edges={doc.edges} title={t('DATAMODEL.SIGNALS_TITLE')} /> : (
             <section className="cp-card dm-panel" aria-label={t('DATAMODEL.MODELS_TITLE')}>

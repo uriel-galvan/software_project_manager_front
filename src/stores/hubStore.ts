@@ -18,7 +18,6 @@ import type {
   ServiceSummary,
   UnresolvedPayload,
 } from '@/types/api';
-import type { SnackbarSeverity } from '@/types/ui';
 
 export const DEFAULT_WINDOW_DAYS = 7;
 
@@ -29,11 +28,6 @@ export interface HubBundle {
   unresolved: UnresolvedPayload;
 }
 
-export interface HubHandlers {
-  openHealthPanel: (slug: string) => void;
-  notify: (text: string, severity: SnackbarSeverity) => void;
-}
-
 interface HubState {
   environment: Environment;
   windowDays: number;
@@ -41,15 +35,11 @@ interface HubState {
   bundle: HubBundle | null;
   isLoading: boolean;
   error: ApiError | null;
-  handlers: HubHandlers;
   load: (environment: Environment, windowDays?: number) => Promise<void>;
   loadMe: () => Promise<void>;
   reload: () => void;
   setWindowDays: (days: number) => void;
-  setHandlers: (handlers: HubHandlers) => void;
 }
-
-const NO_HANDLERS: HubHandlers = { openHealthPanel: () => undefined, notify: () => undefined };
 
 let bundleRequest: AbortController | null = null;
 let meRequest: AbortController | null = null;
@@ -69,7 +59,6 @@ export const useHubStore = create<HubState>()((set, get) => ({
   bundle: null,
   isLoading: true,
   error: null,
-  handlers: NO_HANDLERS,
 
   load: async (environment, windowDays = get().windowDays) => {
     bundleRequest?.abort();
@@ -113,5 +102,4 @@ export const useHubStore = create<HubState>()((set, get) => ({
     void get().load(get().environment, days);
   },
 
-  setHandlers: (handlers) => set({ handlers }),
 }));

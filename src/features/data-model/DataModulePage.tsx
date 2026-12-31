@@ -8,7 +8,6 @@ import { fetchMapDocument, fetchModuleDocument } from '@/api/datamodel.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
-import type { ThemeMode } from '@/types/ui';
 import { markdownFileName, moduleOptions } from '@/utils/datamodel';
 import { relationsOfModel } from '@/utils/datamodelSignals';
 import { ArchitectureViewSwitch } from './ArchitectureViewSwitch';
@@ -30,7 +29,6 @@ interface DataModulePageProps {
   slug: string;
   moduleKey: string;
   environment: string;
-  theme: ThemeMode;
   onOpenModule: (moduleKey: string) => void;
   /** Vuelve a Arquitectura · Código del servicio. */
   onOpenCode?: () => void;
@@ -38,7 +36,7 @@ interface DataModulePageProps {
   embedded?: boolean;
 }
 
-export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModule, onOpenCode, embedded = false }: DataModulePageProps): React.ReactElement {
+export function DataModulePage({ slug, moduleKey, environment, onOpenModule, onOpenCode, embedded = false }: DataModulePageProps): React.ReactElement {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<ModuleTab>('models');
@@ -109,7 +107,6 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
         title={t('DATAMODEL.DIAGRAM_TITLE')}
         markdown={markdown}
         fileName={markdownFileName(slug, 'servicio', moduleKey)}
-        theme={theme}
         erd={{ models: doc.models, neighbors: doc.neighbors, relations: doc.relations }}
         slug={slug}
       />

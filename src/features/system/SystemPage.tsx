@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { MethodBadge } from '@/components/common/MethodBadge';
 import { SystemComponents } from './SystemComponents';
 import type { HttpMethod } from '@/types/api';
-import type { ThemeMode } from '@/types/ui';
+import { useUiStore } from '@/stores/uiStore';
 
 const METHODS: readonly { method: HttpMethod; useKey: string; token: string }[] = [
   { method: 'GET', useKey: 'SYSTEM.USE_GET', token: '--cp-method-get-fg' },
@@ -36,12 +36,9 @@ const SPACING: readonly { token: string; width: number; useKey: string }[] = [
   { token: '--cp-sp-6', width: 26, useKey: 'SYSTEM.SPACE_6' },
 ];
 
-interface SystemPageProps {
-  theme: ThemeMode;
-}
-
-export function SystemPage({ theme }: SystemPageProps): React.ReactElement {
+export function SystemPage(): React.ReactElement {
   const { t } = useTranslation();
+  const theme = useUiStore((state) => state.theme);
 
   return (
     <div style={{ flex: 1, padding: '22px var(--cp-sp-5) 60px' }}>

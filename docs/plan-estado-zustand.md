@@ -41,7 +41,7 @@ helper de pruebas que reinicia stores entre tests. Sin cambios visibles.
 `HubProvider` solo dispara la carga. Cero cambios en las 47 llamadas.
 Pruebas: carga, cambio de entorno (no pisa datos viejos), `reload`, error.
 
-**F2 — `uiStore`.** `notify`, `openHealthPanel`, menú y tema salen de props y
+**F2 — `uiStore` (hecha).** `notify`, `openHealthPanel`, menú y tema salen de props y
 del `HubShell`. Se reparte `HubShell` para quedar bajo 300 líneas.
 
 **F3 — `selectionStore` + hash.** Módulos seleccionados, modelo, pestaña y filtros

@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { buildHubView, type HubView } from '@/stores/hubView';
 import { DEFAULT_WINDOW_DAYS, useHubStore } from '@/stores/hubStore';
+import { useUiStore } from '@/stores/uiStore';
 import type { Environment } from '@/types/api';
 import type { SnackbarSeverity } from '@/types/ui';
 
@@ -28,7 +29,8 @@ export function useHub(): HubContextValue {
   const bundle = useHubStore((s) => s.bundle);
   const isLoading = useHubStore((s) => s.isLoading);
   const error = useHubStore((s) => s.error);
-  const handlers = useHubStore((s) => s.handlers);
+  const notify = useUiStore((s) => s.notify);
+  const openHealthPanel = useUiStore((s) => s.openHealthPanel);
   const setWindowDays = useHubStore((s) => s.setWindowDays);
   const reload = useHubStore((s) => s.reload);
 
@@ -38,32 +40,23 @@ export function useHub(): HubContextValue {
   );
 
   return useMemo(
-    () => ({ ...view, setWindowDays, reload, ...handlers }),
-    [view, setWindowDays, reload, handlers],
+    () => ({ ...view, setWindowDays, reload, notify, openHealthPanel }),
+    [view, setWindowDays, reload, notify, openHealthPanel],
   );
 }
 
 interface HubProviderProps {
   environment: Environment;
-  openHealthPanel: (slug: string) => void;
-  notify: (text: string, severity: SnackbarSeverity) => void;
   children: React.ReactNode;
 }
 
-/** Dispara las cargas del store y le entrega los avisos de la app; ya no reparte datos por contexto. */
+/** Dispara las cargas del store; ya no reparte datos por contexto. */
 export function HubProvider({
   environment,
-  openHealthPanel,
-  notify,
   children,
 }: HubProviderProps): React.ReactElement {
   const load = useHubStore((s) => s.load);
   const loadMe = useHubStore((s) => s.loadMe);
-  const setHandlers = useHubStore((s) => s.setHandlers);
-
-  useEffect(() => {
-    setHandlers({ openHealthPanel, notify });
-  }, [openHealthPanel, notify, setHandlers]);
 
   useEffect(() => {
     void load(environment);

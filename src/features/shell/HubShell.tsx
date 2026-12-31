@@ -2,7 +2,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppNavigation } from '@/components/layout/AppNavigation';
-import { Modal } from '@/components/common/Modal';
 import { Breadcrumbs, type Crumb } from '@/components/layout/Breadcrumbs';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { AccessPage } from '@/features/access/AccessPage';
@@ -18,11 +17,9 @@ import { EndpointDetailPage } from '@/features/endpoint-detail/EndpointDetailPag
 import { GuideDetailPage } from '@/features/guides/GuideDetailPage';
 import { GuideRevisionPage } from '@/features/guides/GuideRevisionPage';
 import { GlobalGuidesPage } from '@/features/guides/GlobalGuidesPage';
-import { HealthPanel } from '@/features/health/HealthPanel';
 import { HomePage } from '@/features/home/HomePage';
 import { NoteDetailPage } from '@/features/notes/NoteDetailPage';
 import { NotesListPage } from '@/features/notes/NotesListPage';
-import { SearchPalette } from '@/features/search/SearchPalette';
 import { ServiceDetailPage } from '@/features/service-detail/ServiceDetailPage';
 import { ServicesPage } from '@/features/services/ServicesPage';
 import { StatesPage } from '@/features/system/StatesPage';
@@ -33,21 +30,15 @@ import { isAwaitingAccess } from '@/utils/access';
 import { dataRoute, viewOf } from '@/utils/datamodel';
 import { accessIsMcp, canSeeDocumentar } from '@/utils/navigation';
 import { canCreateService, isHubAdmin } from '@/utils/permissions';
+import { ShellOverlays } from './ShellOverlays';
 import { EnvironmentEmpty } from './EnvironmentEmpty';
 import { useHub, useServiceName } from './HubContext';
-import type { EndpointSection, Route, ThemeMode } from '@/types/ui';
+import type { EndpointSection, Route } from '@/types/ui';
 
 const TemplatePage = lazy(() => import('@/features/templates/TemplatePage'));
 
 interface HubShellProps {
   route: Route;
-  isMenuOpen: boolean;
-  onCloseMenu: () => void;
-  theme: ThemeMode;
-  healthFor: string | null;
-  isSearchOpen: boolean;
-  onCloseHealth: () => void;
-  onCloseSearch: () => void;
   navigate: (route: Route) => void;
 }
 
@@ -80,10 +71,6 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     previousLocation.current = locationKey;
   }, [locationKey]);
 
-  const healthService = props.healthFor
-    ? hub.services.find((service) => service.reg_slug === props.healthFor)
-    : undefined;
-
   return (
     <>
       <div className="hub-workspace">
@@ -93,44 +80,13 @@ export function HubShell(props: HubShellProps): React.ReactElement {
           <main ref={mainRef} id="hub-main" tabIndex={-1}>{renderScreen()}</main>
         </div>
       </div>
-      {props.isMenuOpen ? <Modal size="sm" ariaLabel={t('UX.MENU')} header={<strong>{t('COMMON.APP_NAME')}</strong>} onClose={props.onCloseMenu}>
-        <AppNavigation route={props.route} onNavigate={props.onCloseMenu} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} pendingPeople={pendingPeople} />
-      </Modal> : null}
-
-      {props.healthFor ? (
-        <HealthPanel
-          slug={props.healthFor}
-          name={healthService?.reg_name || props.healthFor}
-          team={healthService?.reg_owner_team ?? ''}
-          view={hub.healthOf(props.healthFor)}
-          onClose={props.onCloseHealth}
-          onGoToService={() => {
-            const slug = props.healthFor;
-            props.onCloseHealth();
-            if (slug) openService(slug);
-          }}
-        />
-      ) : null}
-
-      {props.isSearchOpen ? (
-        <SearchPalette
-          key={`search-${env}`}
-          environment={env}
-          onClose={props.onCloseSearch}
-          onOpenService={(slug) => {
-            props.onCloseSearch();
-            openService(slug);
-          }}
-          onOpenEndpoint={(slug, endpointId) => {
-            props.onCloseSearch();
-            openEndpoint(slug, endpointId);
-          }}
-          onOpenGuide={(slug, guideSlug) => {
-            props.onCloseSearch();
-            openGuide(slug, guideSlug);
-          }}
-        />
-      ) : null}
+      <ShellOverlays
+        route={props.route}
+        pendingPeople={pendingPeople}
+        onOpenService={openService}
+        onOpenEndpoint={openEndpoint}
+        onOpenGuide={openGuide}
+      />
     </>
   );
 
@@ -144,7 +100,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     if (props.route.screen === 'registry') return isHubAdmin(hub.me) ? <RegistryPage onOpenService={openService} /> : <DocsPage />;
     if (props.route.screen === 'help') return <HelpPage />;
     if (props.route.screen === 'states') return <StatesPage />;
-    if (props.route.screen === 'system') return <SystemPage theme={props.theme} />;
+    if (props.route.screen === 'system') return <SystemPage />;
     // Cargar documentación sirve justo cuando el entorno está vacío: es cómo se llena.
     if (props.route.screen === 'docs') return <DocsPage />;
     if (props.route.screen === 'globalGuides') return <GlobalGuidesPage key={`global-guides-${env}`} env={env} />;
@@ -188,10 +144,10 @@ export function HubShell(props: HubShellProps): React.ReactElement {
       const openCode = (): void => go({ screen: 'service', slug, search: 'tab=architecture' });
       return screen === 'dataModule' && props.route.moduleKey ? (
         <DataModulePage key={`${slug}/${props.route.moduleKey}/${env}`} slug={slug} moduleKey={props.route.moduleKey}
-          environment={env} theme={props.theme} onOpenModule={openModule} onOpenCode={openCode} />
+          environment={env} onOpenModule={openModule} onOpenCode={openCode} />
       ) : (
         <DataModelPage key={`${slug}/${viewOf(props.route.search)}/${env}`} slug={slug} environment={env}
-          view={viewOf(props.route.search)} theme={props.theme} onOpenModule={openModule} onOpenCode={openCode}
+          view={viewOf(props.route.search)} onOpenModule={openModule} onOpenCode={openCode}
           onChangeView={(view) => go(dataRoute(env, slug, undefined, view))} />
       );
     }

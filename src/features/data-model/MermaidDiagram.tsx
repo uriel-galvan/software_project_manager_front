@@ -1,20 +1,21 @@
 /** DUMB — dibuja un diagrama Mermaid; si no se puede, muestra su texto preformateado y avisa. */
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/common/Skeleton';
-import type { ThemeMode } from '@/types/ui';
 import { useMermaidSvg } from './useMermaidSvg';
+
+/** El recuadro de contenido es claro en ambos temas, así que el diagrama también. */
+const DIAGRAM_THEME = 'light';
 
 interface MermaidDiagramProps {
   /** El texto del diagrama tal como lo devolvió el hub: solo Mermaid lo interpreta. */
   source: string;
-  theme: ThemeMode;
   /** Descripción accesible del diagrama. */
   label: string;
 }
 
-export function MermaidDiagram({ source, theme, label }: MermaidDiagramProps): React.ReactElement {
+export function MermaidDiagram({ source, label }: MermaidDiagramProps): React.ReactElement {
   const { t } = useTranslation();
-  const state = useMermaidSvg(source, theme);
+  const state = useMermaidSvg(source, DIAGRAM_THEME);
 
   if (state.status === 'loading') {
     return (

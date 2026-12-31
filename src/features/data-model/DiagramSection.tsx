@@ -2,7 +2,6 @@
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Skeleton } from '@/components/common/Skeleton';
-import type { ThemeMode } from '@/types/ui';
 import type { DataMarkdown } from './useDataMarkdown';
 import { lazy, Suspense } from 'react';
 import type { Environment } from '@/types/api';
@@ -15,7 +14,6 @@ interface DiagramSectionProps {
   title: string;
   markdown: DataMarkdown;
   fileName: string;
-  theme: ThemeMode;
   /** Las aristas entre módulos: con ellas el diagrama se dibuja con React Flow; sin ellas, el Mermaid del hub. */
   edges?: readonly ModuleEdge[] | null;
   /** Los modelos de un módulo con sus campos y relaciones: se dibujan como tarjetas (diagrama ER). */
@@ -28,7 +26,7 @@ interface DiagramSectionProps {
 const ModuleMapFlow = lazy(() => import('./ModuleMapFlow'));
 const ModelErdFlow = lazy(() => import('./ModelErdFlow'));
 
-export function DiagramSection({ title, markdown, fileName, theme, edges, erd, slug, environment }: DiagramSectionProps): React.ReactElement {
+export function DiagramSection({ title, markdown, fileName, edges, erd, slug, environment }: DiagramSectionProps): React.ReactElement {
   const { t } = useTranslation();
   return (
     <section className="cp-card dm-panel" aria-label={title}>
@@ -58,7 +56,7 @@ export function DiagramSection({ title, markdown, fileName, theme, edges, erd, s
       ) : markdown.diagram === null ? (
         <p className="dm-muted">{t('DATAMODEL.NO_DIAGRAM')}</p>
       ) : (
-        <MermaidDiagram source={markdown.diagram} theme={theme} label={title} />
+        <MermaidDiagram source={markdown.diagram} label={title} />
       )}
       {markdown.markdown !== null ? (
         <details className="dm-markdown">
