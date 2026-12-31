@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { ServiceRef } from '@/components/common/ServiceRef';
 import { FlowCanvas } from '@/features/code-graph/flow/FlowCanvas';
 import { compactNumber } from '@/utils/format';
+import type { LinkSelection } from './links/linkSelection';
 import type { ServiceDependency } from '@/types/ui';
 import '@/features/endpoint-detail/graphFlow.css';
 import './serviceFlow.css';
@@ -22,10 +23,10 @@ interface NeighbourData extends Record<string, unknown> {
   dependency: ServiceDependency;
   name: string;
   side: 'in' | 'out';
-  onOpen: (slug: string) => void;
+  onSelect: (selection: LinkSelection) => void;
 }
 type NeighbourNode = Node<NeighbourData, 'neighbour'>;
-interface CenterData extends Record<string, unknown> { slug: string; name: string }
+interface CenterData extends Record<string, unknown> { slug: string; name: string; onSelect: (selection: LinkSelection) => void }
 type CenterNode = Node<CenterData, 'center'>;
 interface LabelData extends Record<string, unknown> { text: string }
 type LabelNode = Node<LabelData, 'label'>;
@@ -36,9 +37,10 @@ type FlowNode = NeighbourNode | CenterNode | LabelNode | EmptyNode;
 function NeighbourCard({ data }: NodeProps<NeighbourNode>): React.ReactElement {
   const { t } = useTranslation();
   const { dependency } = data;
+  const select = (): void => data.onSelect({ kind: data.side, slug: dependency.slug });
   return (
     <div className={`sf-node${dependency.stale ? ' is-stale' : ''}`} role="button" tabIndex={0}
-      onClick={() => data.onOpen(dependency.slug)} onKeyDown={(event) => { if (event.key === 'Enter') data.onOpen(dependency.slug); }}>
+      onClick={select} onKeyDown={(event) => { if (event.key === 'Enter') select(); }}>
       <Handle type="target" position={Position.Left} isConnectable={false} className="cg-fhandle" />
       <ServiceRef slug={dependency.slug} name={data.name} size={18} />
       <span className="sf-meta">
@@ -54,7 +56,8 @@ function NeighbourCard({ data }: NodeProps<NeighbourNode>): React.ReactElement {
 
 function CenterCard({ data }: NodeProps<CenterNode>): React.ReactElement {
   return (
-    <div className="sf-center">
+    <div className="sf-center" role="button" tabIndex={0} onClick={() => data.onSelect({ kind: 'center' })}
+      onKeyDown={(event) => { if (event.key === 'Enter') data.onSelect({ kind: 'center' }); }}>
       <Handle type="target" position={Position.Left} isConnectable={false} className="cg-fhandle" />
       <ServiceRef slug={data.slug} name={data.name} size={26} iconOnly />
       <strong>{data.name}</strong>
@@ -77,12 +80,12 @@ interface ServiceFlowProps {
   outgoing: readonly ServiceDependency[];
   windowDays: number;
   serviceName: (slug: string) => string;
-  onOpenService: (slug: string) => void;
+  onSelect: (selection: LinkSelection) => void;
 }
 
 export default function ServiceFlow(props: ServiceFlowProps): React.ReactElement {
   const { t } = useTranslation();
-  const { slug, name, incoming, outgoing, windowDays, serviceName, onOpenService } = props;
+  const { slug, name, incoming, outgoing, windowDays, serviceName, onSelect } = props;
   const rows = Math.max(incoming.length, outgoing.length, 1);
   const bodyH = rows * NODE_H + (rows - 1) * GAP;
   const columnY = (count: number, index: number): number => HEAD_H + (bodyH - (count * NODE_H + (count - 1) * GAP)) / 2 + index * (NODE_H + GAP);
@@ -101,7 +104,7 @@ export default function ServiceFlow(props: ServiceFlowProps): React.ReactElement
       items.forEach((dependency, index) => {
         const id = `${side}:${dependency.slug}`;
         list.push({ id, type: 'neighbour', position: { x, y: columnY(items.length, index) }, width: NODE_W, height: NODE_H,
-          data: { dependency, name: serviceName(dependency.slug), side, onOpen: onOpenService } });
+          data: { dependency, name: serviceName(dependency.slug), side, onSelect } });
         links.push({
           id: `${id}>`, type: 'smoothstep', source: side === 'in' ? id : 'center', target: side === 'in' ? 'center' : id,
           label: compactNumber(dependency.calls), markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14 },
@@ -112,10 +115,10 @@ export default function ServiceFlow(props: ServiceFlowProps): React.ReactElement
     };
     place(incoming, 'in', 0);
     place(outgoing, 'out', COLUMN_X * 2);
-    list.push({ id: 'center', type: 'center', position: { x: COLUMN_X, y: HEAD_H + bodyH / 2 - 45 }, width: NODE_W, height: 90, draggable: false, data: { slug, name } });
+    list.push({ id: 'center', type: 'center', position: { x: COLUMN_X, y: HEAD_H + bodyH / 2 - 45 }, width: NODE_W, height: 90, draggable: false, data: { slug, name, onSelect } });
     return { nodes: list, edges: links };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [incoming, outgoing, windowDays, slug, name, serviceName, onOpenService, t]);
+  }, [incoming, outgoing, windowDays, slug, name, serviceName, onSelect, t]);
 
   return (
     <FlowCanvas<FlowNode, Edge>

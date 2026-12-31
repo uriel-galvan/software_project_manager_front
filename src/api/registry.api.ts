@@ -7,6 +7,7 @@ import type {
   EndpointDetail,
   EndpointSummary,
   Environment,
+  GraphLinks,
   GraphPayload,
   HealthPayload,
   HostAlias,
@@ -137,6 +138,16 @@ export function fetchGraph(
     { environment, since: sinceDays, min_calls: minCalls || undefined },
     signal,
   );
+}
+
+/** Qué endpoints llaman a cuáles: entre dos servicios, o todo lo que llama (`source`) o recibe (`target`) uno. */
+export function fetchGraphLinks(
+  environment: Environment,
+  filter: { source?: string; target?: string },
+  sinceDays: number,
+  signal?: AbortSignal,
+): Promise<GraphLinks> {
+  return apiGet<GraphLinks>('/graph/links/', { environment, since: sinceDays, ...filter }, signal);
 }
 
 export function fetchHealth(

@@ -161,7 +161,9 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
             windowDays={hubWindowDays}
             onChangeWindow={setWindowDays}
             serviceName={serviceName}
+            environment={hubEnvironment}
             onOpenService={props.onOpenService}
+            onOpenEndpoint={props.onOpenEndpoint}
           />
           {service.is_frontend ? null : (
             <div className="svc-body">

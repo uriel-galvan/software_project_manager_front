@@ -1,0 +1,16 @@
+/* Mini diagrama de enlaces entre endpoints: solo variables `--cp-*`. */
+.ld-node {
+  box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  padding: 4px 10px; border: 1px solid var(--cp-border); border-radius: var(--cp-r-lg); background: var(--cp-bg-card); cursor: pointer;
+}
+.ld-node.is-static { cursor: default; border-style: dashed; }
+.ld-node:not(.is-static):hover, .ld-node:focus-visible { border-color: var(--cp-primary-500); outline: none; }
+.ld-service { color: var(--cp-text-secondary); font-size: var(--cp-fs-small); font-weight: 700; }
+.ld-route { display: flex; align-items: center; gap: var(--cp-sp-2); min-width: 0; }
+.ld-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-gedge.is-error path.react-flow__edge-path { stroke: var(--cp-error); }
+.ld-panel { display: flex; flex-direction: column; gap: var(--cp-sp-3); }
+.ld-head { display: flex; align-items: center; justify-content: space-between; gap: var(--cp-sp-3); flex-wrap: wrap; }
+.ld-head h2, .ld-section h3 { margin: 0; font-size: 15px; }
+.ld-actions { display: flex; gap: var(--cp-sp-3); align-items: center; }
+.ld-section { display: flex; flex-direction: column; gap: var(--cp-sp-2); }

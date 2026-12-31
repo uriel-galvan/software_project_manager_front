@@ -233,6 +233,36 @@ export interface GraphPayload {
   warnings: string[];
 }
 
+/** Un enlace endpoint a endpoint (`/graph/links/`). `source_endpoint` es `null` para tareas o llamadas sin endpoint propio. */
+export interface GraphLinkEndpoint {
+  id: number;
+  method: string;
+  path: string;
+}
+
+export interface GraphLink {
+  source_service: string;
+  source_operation: string;
+  source_endpoint: GraphLinkEndpoint | null;
+  target_service: string;
+  target_method: string;
+  target_path: string;
+  target_endpoint: GraphLinkEndpoint | null;
+  calls: number;
+  errors: number;
+  stale: boolean;
+}
+
+export interface GraphLinks {
+  environment: string;
+  source: string;
+  target: string;
+  since_days: number;
+  /** Cuántos enlaces hay en total; `links` trae como mucho 200. */
+  total: number;
+  links: GraphLink[];
+}
+
 /** `UnresolvedView` — `/services/apis/unresolved/` */
 export interface UnresolvedHost {
   host: string;
