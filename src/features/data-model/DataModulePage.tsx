@@ -21,6 +21,7 @@ import { SignalEdges } from './SignalEdges';
 import { useAssignModule } from './useAssignModule';
 import { useDataMarkdown } from './useDataMarkdown';
 import './data-model.css';
+import './erd.css';
 
 type ModuleTab = 'models' | 'diagram' | 'meaning' | 'relations';
 
