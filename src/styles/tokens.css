@@ -57,6 +57,8 @@
 
   /* --- Superficies y bordes --- */
   --cp-bg-page:        #f8f9fa;
+  /* Riel de la barra de la página: claro también en modo oscuro (el contenido siempre es claro; el fondo oscuro del marco se veía negro). */
+  --cp-scroll-track:   #f8f9fa;
   --cp-bg-card:        #ffffff;
   --cp-bg-tinted:      #e9ecef;
   --cp-bg-inset:       #f8f9fa;

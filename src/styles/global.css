@@ -290,10 +290,10 @@ input, select, button, textarea { font-family: var(--cp-ff); }
 *::-webkit-scrollbar { width: 6px; height: 6px; }
 *::-webkit-scrollbar-button { display: none; }
 *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
-/* La barra de la página sí lleva riel del color de la página: transparente dejaba ver un fondo negro. */
-html::-webkit-scrollbar-track, html::-webkit-scrollbar-corner { background: var(--cp-bg-page); }
+/* La barra de la página lleva un riel claro: transparente dejaba ver el fondo oscuro del marco. */
+html::-webkit-scrollbar-track, html::-webkit-scrollbar-corner { background: var(--cp-scroll-track); }
 *::-webkit-scrollbar-thumb { background: var(--cp-primary-500); border-radius: 3px; }
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--cp-primary-500) transparent; }
-  html { scrollbar-color: var(--cp-primary-500) var(--cp-bg-page); }
+  html { scrollbar-color: var(--cp-primary-500) var(--cp-scroll-track); }
 }
