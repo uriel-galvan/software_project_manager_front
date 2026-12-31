@@ -31,7 +31,7 @@ export function LinkEvidencePanel(props: LinkEvidencePanelProps): React.ReactEle
   })}`;
   const data = request.data;
   return (
-    <section className="cp-card dm-panel dm-link" aria-label={t('UX.LINK_TITLE', { source: props.sourceName, target: props.targetName })}
+    <section className="cp-card dm-panel dm-evidence" aria-label={t('UX.LINK_TITLE', { source: props.sourceName, target: props.targetName })}
       data-testid="link-evidence">
       <div className="dm-heading">
         <h3>{t('UX.LINK_TITLE', { source: props.sourceName, target: props.targetName })}</h3>

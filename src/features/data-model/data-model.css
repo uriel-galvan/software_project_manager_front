@@ -274,11 +274,11 @@
   font-size: var(--cp-fs-small);
 }
 
-.dm-link {
+.dm-evidence {
   margin-top: var(--cp-sp-3);
 }
 
-.dm-link h4 {
+.dm-evidence h4 {
   margin: var(--cp-sp-3) 0 var(--cp-sp-1);
 }
 
