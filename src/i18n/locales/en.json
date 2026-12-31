@@ -1294,7 +1294,17 @@
     "USAGE_ALL": "All",
     "USAGE_SEARCH": "Search path",
     "PICK_MODEL": "Pick a model from the list to see its schema and who uses it.",
-    "FIELD_COUNT": "{{count}} fields"
+    "FIELD_COUNT": "{{count}} fields",
+    "REAL_TITLE": "In the real database",
+    "REAL_COLUMNS": "{{count}} columns",
+    "REAL_ROWS": "~{{count}} rows",
+    "REAL_MATCH": "Matches the code: same columns and foreign keys.",
+    "REAL_ONLY_DB": "Only in the database:",
+    "REAL_ONLY_CODE": "Only in the code:",
+    "REAL_FK_ONLY_DB": "Foreign key only in the database:",
+    "REAL_FK_ONLY_CODE": "Foreign key without a database constraint:",
+    "REAL_SHOW_COLUMNS": "Show the real columns",
+    "REAL_NOT_NULL": "not null"
   },
   "CODEGRAPH": {
     "TAB": "Code",

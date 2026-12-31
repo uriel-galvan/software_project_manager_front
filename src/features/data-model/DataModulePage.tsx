@@ -81,6 +81,7 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
             <div className="dm-wb-main">
               {current ? (
                 <ModelBlock
+                  slug={slug}
                   model={current}
                   relations={relationsOfModel(doc.relations, current.label)}
                   moduleOptions={options}

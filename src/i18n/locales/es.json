@@ -1294,7 +1294,17 @@
     "USAGE_ALL": "Todos",
     "USAGE_SEARCH": "Buscar ruta",
     "PICK_MODEL": "Elige un modelo de la lista para ver su esquema y quién lo usa.",
-    "FIELD_COUNT": "{{count}} campos"
+    "FIELD_COUNT": "{{count}} campos",
+    "REAL_TITLE": "En la base real",
+    "REAL_COLUMNS": "{{count}} columnas",
+    "REAL_ROWS": "~{{count}} filas",
+    "REAL_MATCH": "Coincide con el código: mismas columnas y llaves foráneas.",
+    "REAL_ONLY_DB": "Solo en la base:",
+    "REAL_ONLY_CODE": "Solo en el código:",
+    "REAL_FK_ONLY_DB": "Llave foránea solo en la base:",
+    "REAL_FK_ONLY_CODE": "Llave foránea sin restricción en la base:",
+    "REAL_SHOW_COLUMNS": "Ver las columnas reales",
+    "REAL_NOT_NULL": "no admite nulo"
   },
   "CODEGRAPH": {
     "TAB": "Código",

@@ -9,6 +9,7 @@ import type {
   LinkEvidence,
   MapDocument,
   ModelDetail,
+  ModelRealTables,
   ModuleDocument,
   ServiceDocument,
 } from '@/types/datamodel';
@@ -57,6 +58,11 @@ export function fetchDataMarkdown(
 
 export function fetchModelDetail(slug: string, label: string, signal?: AbortSignal): Promise<ModelDetail> {
   return apiGet<ModelDetail>(`${service(slug)}/models/${encodeURIComponent(label)}/`, undefined, signal);
+}
+
+/** La tabla del modelo en las bases reales capturadas, con lo que difiere del código. */
+export function fetchModelReal(slug: string, label: string, signal?: AbortSignal): Promise<ModelRealTables> {
+  return apiGet<ModelRealTables>(`${service(slug)}/models/${encodeURIComponent(label)}/real/`, undefined, signal);
 }
 
 /** Asigna el módulo de un modelo, o lo quita con `null`. Exige `SERVICE.DOCUMENT` sobre el servicio. */

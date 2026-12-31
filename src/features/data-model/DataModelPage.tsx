@@ -116,6 +116,7 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
                   <ErrorState error={detail.error} onRetry={detail.reload} />
                 ) : detail.data ? (
                   <ModelBlock
+                    slug={slug}
                     model={detail.data}
                     relations={outgoingAsGraph(detail.data.label, detail.data.relations)}
                     incoming={detail.data.incoming_relations}

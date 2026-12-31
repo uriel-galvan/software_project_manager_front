@@ -5,11 +5,13 @@ import type { GraphRelation, IncomingRelation, ModelWithFields, ModuleRef } from
 import { AssignModuleControl } from './AssignModuleControl';
 import { ConstraintsTable } from './ConstraintsTable';
 import { IncomingRelations } from './IncomingRelations';
+import { RealTableCard } from './RealTableCard';
 import { RelationsTable } from './RelationsTable';
 import { SchemaCard } from './SchemaCard';
 import { UsageCard } from './UsageCard';
 
 interface ModelBlockProps {
+  slug: string;
   model: Pick<ModelWithFields, 'label' | 'table' | 'kind' | 'in_code' | 'module' | 'fields' | 'constraints' | 'endpoints'>;
   /** Relaciones que salen del modelo. */
   relations: readonly GraphRelation[];
@@ -52,6 +54,7 @@ export function ModelBlock(props: ModelBlockProps): React.ReactElement {
         <SchemaCard fields={model.fields} relations={props.relations} />
         <UsageCard endpoints={model.endpoints} />
       </div>
+      <RealTableCard slug={props.slug} label={model.label} />
       {model.constraints.length > 0 ? (
         <section className="dm-wb-card"><h3>{t('DATAMODEL.CONSTRAINTS')}</h3><ConstraintsTable constraints={model.constraints} /></section>
       ) : null}

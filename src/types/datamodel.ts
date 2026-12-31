@@ -247,3 +247,33 @@ export interface LinkEvidence extends DocumentMeta {
   uso: Array<{ method: string; path: string; access: string; models: string[] }>;
   servicios: Array<{ operation: string; target_service: string; method: string; path: string }>;
 }
+
+/** Una columna tal como la lee `docpipe schema` del catálogo de Postgres. */
+export interface RealColumn {
+  name: string;
+  type: string;
+  not_null: boolean;
+  default: string | null;
+  is_identity: boolean;
+}
+
+/** La tabla de un modelo en UNA base capturada, con su contraste contra el código. */
+export interface RealTable {
+  database: string;
+  captured_at: string;
+  schema: string;
+  kind: string;
+  estimated_rows: number | null;
+  columns: RealColumn[];
+  indexes: unknown[];
+  only_in_db: string[];
+  only_in_code: string[];
+  fk_only_in_db: string[];
+  fk_only_in_code: string[];
+}
+
+/** `GET models/{label}/real/` */
+export interface ModelRealTables {
+  table: string | null;
+  databases: RealTable[];
+}
