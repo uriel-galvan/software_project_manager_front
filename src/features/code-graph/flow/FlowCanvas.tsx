@@ -26,6 +26,8 @@ export interface FlowCanvasProps<N extends Node, E extends Edge> {
   /** El zoom más chico con el que se encuadra todo el diagrama (por omisión 0.6: más chico ya no se lee). */
   minFitZoom?: number;
   isDraggable?: boolean;
+  /** Al tocar un nodo el lienzo se acerca a él (por omisión sí); `false` lo deja como está. */
+  isAutoZoom?: boolean;
   /** Quitar las posiciones que la persona movió (el botón solo sale si se da). */
   onResetPositions?: (() => void) | undefined;
   onNodeClick?: NodeMouseHandler<N>;
@@ -68,7 +70,12 @@ function Canvas<N extends Node, E extends Edge>(props: FlowCanvasProps<N, E>): R
   // Lo que la persona arrastra se guarda aquí, aparte de las posiciones calculadas; al cambiar la distribución se descarta.
   const [moved, setMoved] = useState<Moved>({ key: props.layoutKey, positions: {} });
   const positions = useMemo(() => (moved.key === props.layoutKey ? moved.positions : {}), [moved, props.layoutKey]);
-  const { layoutKey, onResetPositions } = props;
+  const flow = useReactFlow();
+  const { layoutKey, onResetPositions, onNodeClick, isAutoZoom = true } = props;
+  const handleNodeClick = useCallback<NodeMouseHandler<N>>((event, node) => {
+    if (isAutoZoom) void flow.fitView({ nodes: [{ id: node.id }], duration: 300, padding: 1.2, maxZoom: 1.4 });
+    onNodeClick?.(event, node);
+  }, [flow, isAutoZoom, onNodeClick]);
   const nodeList = props.nodes;
   const onNodesChange = useCallback<OnNodesChange<N>>((changes) => {
     const next = nodeList.flatMap((node) => changes.getForNode(node.id).flatMap((change) => (
@@ -107,7 +114,7 @@ function Canvas<N extends Node, E extends Edge>(props: FlowCanvasProps<N, E>): R
         elementsSelectable={false}
         onlyRenderVisibleElements
         zoomOnDoubleClick={false}
-        {...(props.onNodeClick ? { onNodeClick: props.onNodeClick } : {})}
+        onNodeClick={handleNodeClick}
         {...(props.onNodeDoubleClick ? { onNodeDoubleClick: props.onNodeDoubleClick } : {})}
         {...(props.onNodeMouseEnter ? { onNodeMouseEnter: props.onNodeMouseEnter } : {})}
         {...(props.onNodeMouseLeave ? { onNodeMouseLeave: props.onNodeMouseLeave } : {})}
