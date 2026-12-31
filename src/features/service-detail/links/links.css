@@ -35,12 +35,6 @@
     radial-gradient(farthest-side at 50% 100%, var(--cp-overlay), transparent) bottom / 100% 10px no-repeat scroll;
   background-color: var(--cp-bg-card);
 }
-.ld-peek-body::-webkit-scrollbar { width: 4px; }
-.ld-peek-body::-webkit-scrollbar-track, .ld-peek-body::-webkit-scrollbar-button { display: none; background: transparent; }
-.ld-peek-body::-webkit-scrollbar-thumb { background: var(--cp-primary-500); border-radius: 2px; }
-@supports not selector(::-webkit-scrollbar) {
-  .ld-peek-body { scrollbar-width: thin; scrollbar-color: var(--cp-primary-500) transparent; }
-}
 .ld-peek-body h3 { margin: 0 0 var(--cp-sp-1); font-size: var(--cp-fs-small); }
 .ld-peek-foot { display: flex; justify-content: flex-end; }
 .ld-peek-foot .cp-btn { height: 28px; font-size: var(--cp-fs-small); }

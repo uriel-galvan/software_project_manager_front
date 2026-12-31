@@ -285,3 +285,11 @@ input, select, button, textarea { font-family: var(--cp-ff); }
 
 /* Oculto a la vista pero presente para lectores de pantalla y para el foco del teclado. */
 .cp-visually-hidden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* --- Barras de desplazamiento: delgadas y azules, sin riel ni flechas (todas las del hub) --- */
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner, *::-webkit-scrollbar-button { display: none; background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--cp-primary-500); border-radius: 3px; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--cp-primary-500) transparent; }
+}
