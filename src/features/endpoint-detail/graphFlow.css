@@ -101,3 +101,10 @@
   font-size: 10px;
   font-weight: 600;
 }
+
+/* El fondo de la etiqueta de una flecha (volumen de llamadas): de tarjeta, no negro. */
+.cg-flow .react-flow__edge-textbg {
+  fill: var(--cp-bg-card);
+  stroke: var(--cp-border);
+  stroke-width: 1;
+}
