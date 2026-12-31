@@ -185,12 +185,13 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     }
     if (slug && (screen === 'data' || screen === 'dataModule')) {
       const openModule = (moduleKey: string): void => go(dataRoute(env, slug, moduleKey));
+      const openCode = (): void => go({ screen: 'service', slug, search: 'tab=architecture' });
       return screen === 'dataModule' && props.route.moduleKey ? (
         <DataModulePage key={`${slug}/${props.route.moduleKey}/${env}`} slug={slug} moduleKey={props.route.moduleKey}
-          environment={env} theme={props.theme} onOpenModule={openModule} />
+          environment={env} theme={props.theme} onOpenModule={openModule} onOpenCode={openCode} />
       ) : (
         <DataModelPage key={`${slug}/${viewOf(props.route.search)}/${env}`} slug={slug} environment={env}
-          view={viewOf(props.route.search)} theme={props.theme} onOpenModule={openModule}
+          view={viewOf(props.route.search)} theme={props.theme} onOpenModule={openModule} onOpenCode={openCode}
           onChangeView={(view) => go(dataRoute(env, slug, undefined, view))} />
       );
     }

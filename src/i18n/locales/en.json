@@ -1295,6 +1295,7 @@
     "USAGE_SEARCH": "Search path",
     "PICK_MODEL": "Pick a model from the list to see its schema and who uses it.",
     "FIELD_COUNT": "{{count}} fields",
+    "OPEN_MODULE": "Open full module",
     "REAL_TITLE": "In the real database",
     "REAL_COLUMNS": "{{count}} columns",
     "REAL_ROWS": "~{{count}} rows",

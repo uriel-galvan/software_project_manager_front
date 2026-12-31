@@ -1295,6 +1295,7 @@
     "USAGE_SEARCH": "Buscar ruta",
     "PICK_MODEL": "Elige un modelo de la lista para ver su esquema y quién lo usa.",
     "FIELD_COUNT": "{{count}} campos",
+    "OPEN_MODULE": "Abrir módulo completo",
     "REAL_TITLE": "En la base real",
     "REAL_COLUMNS": "{{count}} columnas",
     "REAL_ROWS": "~{{count}} filas",

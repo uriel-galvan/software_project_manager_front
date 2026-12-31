@@ -13,6 +13,8 @@ import type { DataView, MapDocument, ModelFilters, ServiceDocument } from '@/typ
 import type { ThemeMode } from '@/types/ui';
 import { EMPTY_MODEL_FILTERS, filterModels, markdownFileName, moduleOptions } from '@/utils/datamodel';
 import { outgoingAsGraph } from '@/utils/datamodelSignals';
+import { ArchitectureViewSwitch } from './ArchitectureViewSwitch';
+import { DataModulePage } from './DataModulePage';
 import { DataHeader } from './DataHeader';
 import { DiagramSection } from './DiagramSection';
 import { ModelBlock } from './ModelBlock';
@@ -32,6 +34,8 @@ interface DataModelPageProps {
   theme: ThemeMode;
   onChangeView: (view: DataView) => void;
   onOpenModule: (moduleKey: string) => void;
+  /** Vuelve a Arquitectura · Código del servicio. */
+  onOpenCode: () => void;
 }
 
 export function DataModelPage(props: DataModelPageProps): React.ReactElement {
@@ -39,6 +43,7 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
   const { slug, environment, view } = props;
   const [filters, setFilters] = useState<ModelFilters>(EMPTY_MODEL_FILTERS);
   const [selected, setSelected] = useState<string | null>(null);
+  const [openModuleKey, setOpenModuleKey] = useState<string | null>(null);
   const [revision, setRevision] = useState<number>(0);
 
   const request = useAsync<ServiceDocument | MapDocument>(
@@ -71,6 +76,7 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
 
   return (
     <section className="dm-page">
+      <ArchitectureViewSwitch onOpenCode={props.onOpenCode} />
       <DataHeader title={title} meta={doc}>
         <Segmented<DataView>
           ariaLabel={t('DATAMODEL.VIEW')}
@@ -97,7 +103,12 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
         <TableSkeleton columns="1fr 1fr 1fr" rows={5} />
       ) : (
         <>
-          <ModuleSummaryTable rows={doc.modules} onOpenModule={props.onOpenModule} />
+          <ModuleSummaryTable rows={doc.modules} models={'models' in doc ? doc.models : []}
+            openKey={openModuleKey} onToggle={setOpenModuleKey}
+            renderModule={(moduleKey) => (
+              <DataModulePage embedded key={`${moduleKey}/${environment}`} slug={slug} moduleKey={moduleKey}
+                environment={environment} theme={props.theme} onOpenModule={setOpenModuleKey} />
+            )} />
           {'edges' in doc ? <SignalEdges edges={doc.edges} title={t('DATAMODEL.SIGNALS_TITLE')} /> : (
             <section className="cp-card dm-panel" aria-label={t('DATAMODEL.MODELS_TITLE')}>
               <h2>{t('DATAMODEL.MODELS_TITLE')}</h2>

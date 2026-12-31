@@ -11,6 +11,7 @@ import { useAsync } from '@/hooks/useAsync';
 import type { ThemeMode } from '@/types/ui';
 import { markdownFileName, moduleOptions } from '@/utils/datamodel';
 import { relationsOfModel } from '@/utils/datamodelSignals';
+import { ArchitectureViewSwitch } from './ArchitectureViewSwitch';
 import { DataHeader } from './DataHeader';
 import { DiagramSection } from './DiagramSection';
 import { MeaningSection } from './MeaningSection';
@@ -31,9 +32,13 @@ interface DataModulePageProps {
   environment: string;
   theme: ThemeMode;
   onOpenModule: (moduleKey: string) => void;
+  /** Vuelve a Arquitectura · Código del servicio. */
+  onOpenCode?: () => void;
+  /** Dibujado dentro de otra pantalla (el desplegable de Módulos): sin selector Código | Datos. */
+  embedded?: boolean;
 }
 
-export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModule }: DataModulePageProps): React.ReactElement {
+export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModule, onOpenCode, embedded = false }: DataModulePageProps): React.ReactElement {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<ModuleTab>('models');
@@ -67,6 +72,7 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
 
   return (
     <section className="dm-page">
+      {embedded || !onOpenCode ? null : <ArchitectureViewSwitch onOpenCode={onOpenCode} />}
       <DataHeader title={t('DATAMODEL.MODULE_TITLE', { module: name })} meta={doc} />
       <nav className="dm-tabs" aria-label={t('DATAMODEL.TABS')}>
         <button type="button" className="dm-tab" aria-pressed={tab === 'models'} onClick={() => setTab('models')}>{t('DATAMODEL.MODELS_TITLE')}</button>
