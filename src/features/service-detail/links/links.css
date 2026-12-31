@@ -14,3 +14,16 @@
 .ld-head h2, .ld-section h3 { margin: 0; font-size: 15px; }
 .ld-actions { display: flex; gap: var(--cp-sp-3); align-items: center; }
 .ld-section { display: flex; flex-direction: column; gap: var(--cp-sp-2); }
+
+/* Panel lateral con la primera sección de la documentación de un endpoint. */
+.ld-peek {
+  position: fixed; top: 64px; right: var(--cp-sp-4); bottom: var(--cp-sp-4); z-index: 60; width: min(360px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: var(--cp-sp-3); padding: var(--cp-sp-4);
+  background: var(--cp-bg-card); color: var(--cp-text-primary); border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-lg); box-shadow: var(--cp-shadow-modal);
+}
+.ld-peek-head { display: flex; align-items: center; justify-content: space-between; gap: var(--cp-sp-2); }
+.ld-peek-path { overflow-wrap: anywhere; }
+.ld-peek-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.ld-peek-body h3 { margin: 0 0 var(--cp-sp-2); font-size: 14px; }
+.ld-peek-foot { display: flex; justify-content: flex-end; }

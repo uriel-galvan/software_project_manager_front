@@ -44,6 +44,7 @@
 }
 
 .cg-fcontrol {
+  color: var(--cp-text-primary);
   background: var(--cp-bg-card);
   border: 1px solid var(--cp-border);
   box-shadow: var(--cp-shadow-card);
