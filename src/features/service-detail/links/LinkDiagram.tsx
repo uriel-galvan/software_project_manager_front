@@ -95,7 +95,7 @@ export default function LinkDiagram(props: LinkDiagramProps): React.ReactElement
       nodes={nodes} edges={edges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
       ariaLabel={props.ariaLabel || t('UX.LINK_ARIA')}
       layoutKey={graph.edges.map((edge) => edge.id).join(',')}
-      height={Math.min(560, Math.max(160, rows * (NODE_H + GAP) + 40))} hasMiniMap={rows > 8} minFitZoom={0.5}
+      height={Math.min(560, Math.max(280, rows * (NODE_H + GAP) + 40))} hasMiniMap={rows > 8} minFitZoom={0.5}
     >
       {props.children}
     </FlowCanvas>
