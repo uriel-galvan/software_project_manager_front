@@ -2,12 +2,13 @@
  * SMART — el modelo de datos de UN módulo: diagrama, «Significado» (nota `datos`), relaciones
  * declaradas, cada modelo con sus tablas, relaciones con otros módulos y las tres señales por separado.
  */
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchMapDocument, fetchModuleDocument } from '@/api/datamodel.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
+import { moduleScope, useModuleSelection } from '@/stores/selectionStore';
 import { markdownFileName, moduleOptions } from '@/utils/datamodel';
 import { relationsOfModel } from '@/utils/datamodelSignals';
 import { ArchitectureViewSwitch } from './ArchitectureViewSwitch';
@@ -23,8 +24,6 @@ import { useDataMarkdown } from './useDataMarkdown';
 import './data-model.css';
 import './erd.css';
 
-type ModuleTab = 'models' | 'diagram' | 'meaning' | 'relations';
-
 interface DataModulePageProps {
   slug: string;
   moduleKey: string;
@@ -38,8 +37,7 @@ interface DataModulePageProps {
 
 export function DataModulePage({ slug, moduleKey, environment, onOpenModule, onOpenCode, embedded = false }: DataModulePageProps): React.ReactElement {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState<string | null>(null);
-  const [tab, setTab] = useState<ModuleTab>('models');
+  const { selectedModel: selected, tab, setTab, setSelectedModel: setSelected } = useModuleSelection(moduleScope(environment, slug, moduleKey));
   const request = useAsync(
     (signal) => fetchModuleDocument(slug, moduleKey, { environment }, signal),
     [slug, moduleKey, environment],

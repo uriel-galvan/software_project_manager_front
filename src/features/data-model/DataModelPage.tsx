@@ -9,7 +9,8 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { Segmented } from '@/components/common/Segmented';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
-import type { DataView, MapDocument, ModelFilters, ServiceDocument } from '@/types/datamodel';
+import { serviceScope, useServiceSelection } from '@/stores/selectionStore';
+import type { DataView, MapDocument, ServiceDocument } from '@/types/datamodel';
 import { EMPTY_MODEL_FILTERS, filterModels, markdownFileName, moduleOptions } from '@/utils/datamodel';
 import { outgoingAsGraph } from '@/utils/datamodelSignals';
 import { ArchitectureViewSwitch } from './ArchitectureViewSwitch';
@@ -39,9 +40,8 @@ interface DataModelPageProps {
 export function DataModelPage(props: DataModelPageProps): React.ReactElement {
   const { t } = useTranslation();
   const { slug, environment, view } = props;
-  const [filters, setFilters] = useState<ModelFilters>(EMPTY_MODEL_FILTERS);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [openModuleKey, setOpenModuleKey] = useState<string | null>(null);
+  const { filters, selectedModel: selected, openModuleKey, setFilters, setSelectedModel: setSelected, setOpenModuleKey } =
+    useServiceSelection(serviceScope(environment, slug));
   const [revision, setRevision] = useState<number>(0);
 
   const request = useAsync<ServiceDocument | MapDocument>(

@@ -44,7 +44,7 @@ Pruebas: carga, cambio de entorno (no pisa datos viejos), `reload`, error.
 **F2 — `uiStore` (hecha).** `notify`, `openHealthPanel`, menú y tema salen de props y
 del `HubShell`. Se reparte `HubShell` para quedar bajo 300 líneas.
 
-**F3 — `selectionStore` + hash.** Módulos seleccionados, modelo, pestaña y filtros
+**F3 — `selectionStore` (hecha en memoria; sincronía con el hash queda para F3b).** Módulos seleccionados, modelo, pestaña y filtros
 del modelo de datos pasan al store; middleware pequeño que lee/escribe el hash.
 Las pantallas de Datos y Código dejan de recibirlos por props y no pierden la
 selección al cambiar entre «Código» y «Datos». Pruebas del round-trip con el hash.
