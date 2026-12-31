@@ -88,7 +88,7 @@ export function HubShell(props: HubShellProps): React.ReactElement {
     <>
       <div className="hub-workspace">
         <aside className="hub-sidebar"><AppNavigation route={props.route} isAdmin={isHubAdmin(hub.me)} canDocument={canSeeDocumentar(hub.me)} pendingPeople={pendingPeople} /></aside>
-        <div className="hub-content">
+        <div className="hub-content theme-light">
           <Breadcrumbs crumbs={crumbs} />
           <main ref={mainRef} id="hub-main" tabIndex={-1}>{renderScreen()}</main>
         </div>

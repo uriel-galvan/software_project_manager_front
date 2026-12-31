@@ -3,7 +3,7 @@
 .hub-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hub-skip { position: fixed; left: 16px; top: -100px; z-index: 250; background: var(--cp-bg-card); padding: 12px; }
 .hub-skip:focus { top: 8px; }
-.hub-topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 48px; padding: 8px 16px; background: var(--cp-brand); color: var(--cp-text-inverse); }
+.hub-topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 48px; padding: 8px 16px; background: var(--cp-shell-top); color: var(--cp-shell-top-fg); }
 .hub-brand { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 4px 0; font-size: 18px; }
 .hub-brand>span:last-child { font-size: 13px; }
 .hub-topbar-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
@@ -20,14 +20,14 @@
 .hub-search-trigger { flex: 1 1 280px; max-width: 520px; justify-content: flex-start; gap: var(--cp-sp-3); background: var(--cp-bg-card); color: var(--cp-text-secondary); border: 1px solid var(--cp-border); font-weight: 400; }
 .hub-search-trigger .hub-kbd { margin-left: auto; }
 .hub-workspace { display: grid; grid-template-columns: 236px minmax(0,1fr); min-height: calc(100vh - 64px); }
-.hub-sidebar { background: var(--cp-bg-card); border-right: 1px solid var(--cp-border); padding: 20px 12px; }
+.hub-sidebar { background: var(--cp-shell-nav); border-right: 1px solid var(--cp-shell-nav-line); padding: 20px 12px; }
 .hub-sidebar>nav { position: sticky; top: 16px; }
 .hub-nav-group { margin-bottom: 16px; }
 .hub-nav-group a,.hub-nav-reference a { display: block; color: var(--cp-text-primary); padding: 9px 12px; border-radius: var(--cp-r-sm); }
 .hub-nav-parent { font-size: 14px; font-weight: 500; }
 .hub-nav-child { font-size: 13px; margin-left: 12px; }
-.hub-nav-parent[aria-current],.hub-nav-child[aria-current] { background: var(--cp-bg-tinted); color: var(--cp-primary-700); }
-.hub-nav-group a:hover { background: var(--cp-bg-inset); text-decoration: none; }
+.hub-nav-parent[aria-current],.hub-nav-child[aria-current] { background: var(--cp-shell-nav-active); color: var(--cp-primary-700); }
+.hub-nav-group a:hover { background: var(--cp-shell-nav-hover); text-decoration: none; }
 .hub-nav-heading { display: block; padding: 4px 12px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--cp-text-secondary); }
 .hub-doc-text { font-size: var(--cp-fs-small); color: var(--cp-text-secondary); max-width: 68ch; }
 .hub-nav-reference { margin-top: 32px; padding: 0 12px; }
@@ -75,6 +75,8 @@
 .hub-breadcrumbs li { display: flex; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
 .hub-breadcrumbs button { padding: 0; border: 0; color: var(--cp-primary-700); background: transparent; cursor: pointer; text-align: left; }
 #hub-main { min-width: 0; }
+/* El contenido permanece blanco en ambos temas (como Help Desk): solo cambian la barra y el menú. */
+.hub-content.theme-light { background: var(--cp-bg-page); color: var(--cp-text-primary); color-scheme: light; min-height: 100%; }
 #hub-main:focus { outline: none; }
 .hub-page { padding: 24px 20px 40px; display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; min-width: 0; }
 .hub-session-strip { flex-wrap: wrap; }

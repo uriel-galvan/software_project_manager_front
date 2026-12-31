@@ -4,10 +4,11 @@
    Referencia: ascend-standards, frontend-standards.md §7 y §20.
    ============================================================ */
 
-:root {
+:root,
+.theme-light {
   /* --- Primario: azul institucional --- */
-  --cp-primary-50:  #e3f2fd;
-  --cp-primary-100: #bbdefb;
+  --cp-primary-50:  #e4f0ff;
+  --cp-primary-100: #d6e6fa;
   --cp-primary-200: #90caf9;
   --cp-primary-300: #64b5f6;
   --cp-primary-400: #42a5f5;
@@ -16,9 +17,9 @@
   --cp-primary-700: #0d47a1;
 
   /* --- Marca: azul marino --- */
-  --cp-brand:       #344767;
-  --cp-brand-mid:   #4a5e80;
-  --cp-brand-light: #6b80a0;
+  --cp-brand:       #1976d2;
+  --cp-brand-mid:   #1565c0;
+  --cp-brand-light: #42a5f5;
 
   /* --- Neutrales --- */
   --cp-n-900: #212529;
@@ -31,6 +32,7 @@
   --cp-n-200: #e9ecef;
   --cp-n-100: #f8f9fa;
   --cp-n-50:  #f0f2f5;
+  --cp-n-250: #e2e3e5;  /* neutro de pastilla (surface-3 de Help Desk) */
 
   /* --- Semánticos --- */
   --cp-success:         #198754;
@@ -54,16 +56,16 @@
   --cp-info-border:     #9eeaf9;
 
   /* --- Superficies y bordes --- */
-  --cp-bg-page:        #e8ecf1;
+  --cp-bg-page:        #f8f9fa;
   --cp-bg-card:        #ffffff;
-  --cp-bg-tinted:      #ddeaf8;
+  --cp-bg-tinted:      #e9ecef;
   --cp-bg-inset:       #f8f9fa;
   --cp-border-subtle:  #e9ecef;
   --cp-border:         #dee2e6;
   --cp-border-strong:  #ced4da;
 
   /* --- Texto --- */
-  --cp-text-primary:   #344767;
+  --cp-text-primary:   #212529;
   --cp-text-secondary: #6c757d;
   --cp-text-muted:     #adb5bd;
   --cp-text-inverse:   #ffffff;
@@ -71,7 +73,7 @@
   /* --- Overlay y sombras --- */
   --cp-overlay:      rgba(33, 37, 41, .45);
   --cp-overlay-soft: rgba(33, 37, 41, .12);
-  --cp-shadow-card:  0 1px 2px rgba(52, 71, 103, .06), 0 1px 1px rgba(52, 71, 103, .04);
+  --cp-shadow-card:  0 4px 6px -1px rgba(20, 20, 20, .12), 0 2px 4px -1px rgba(20, 20, 20, .07);
   --cp-shadow-modal: 0 24px 60px -20px rgba(52, 71, 103, .45), 0 8px 22px -12px rgba(52, 71, 103, .25);
   --cp-ring:         0 0 0 3px var(--cp-primary-50);
 
@@ -84,9 +86,9 @@
 
   /* --- Texto sobre superficies semánticas claras (avisos, estados, chips) ---
      Contraste mínimo 4.5:1 sobre su `-surface`; el color base no alcanza. */
-  --cp-success-fg: #0a3622;
-  --cp-error-fg:   #58151c;
-  --cp-warning-fg: #664d03;
+  --cp-success-fg: #0f5132;
+  --cp-error-fg:   #842029;
+  --cp-warning-fg: #8a5200;
   --cp-info-fg:    #032830;
 
   /* --- Escala tipográfica (rediseño: base 13px, antes 11px) --- */
@@ -112,7 +114,7 @@
   --cp-method-delete-fg:   var(--cp-error);
   --cp-method-delete-bg:   var(--cp-error-surface);
   --cp-method-neutral-fg:  var(--cp-text-secondary);
-  --cp-method-neutral-bg:  var(--cp-n-200);
+  --cp-method-neutral-bg:  var(--cp-n-250);
 
   /* --- Tintes de servicio (cuadro con la inicial). Derivados del sistema. --- */
   --cp-tint-1-fg: var(--cp-primary-600); --cp-tint-1-bg: var(--cp-primary-50);
@@ -120,6 +122,14 @@
   --cp-tint-3-fg: var(--cp-info-dark);   --cp-tint-3-bg: var(--cp-info-surface);
   --cp-tint-4-fg: var(--cp-warning-hover); --cp-tint-4-bg: var(--cp-warning-surface);
   --cp-tint-5-fg: var(--cp-brand);       --cp-tint-5-bg: var(--cp-n-200);
+
+  /* --- Shell (barra superior y navegación lateral), igual que Help Desk --- */
+  --cp-shell-top:       #1976d2;
+  --cp-shell-top-fg:    #ffffff;
+  --cp-shell-nav:       #f8fafd;
+  --cp-shell-nav-hover: #eef4fc;
+  --cp-shell-nav-active:#e4f0ff;
+  --cp-shell-nav-line:  #e5e8ec;
 
   /* --- Escala de espaciado --- */
   --cp-sp-1: 2px;
@@ -143,29 +153,38 @@
    componente sabe en qué modo está.
    ============================================================ */
 [data-theme='dark'] {
-  --cp-primary-500: #5b9bec;
-  --cp-primary-600: #7db0f1;
-  --cp-primary-700: #a2c7f5;
-  --cp-primary-50:  #14243a;
+  --cp-primary-500: #2c86e0;
+  --cp-primary-600: #6bb6f7;
+  --cp-primary-700: #9acbfb;
+  --cp-primary-50:  #153154;
+  --cp-primary-100: #1b3d66;
+  --cp-primary-200: #3a6fa5;
+
+  --cp-shell-top:       #0d1730;
+  --cp-shell-top-fg:    #e7ecf6;
+  --cp-shell-nav:       #0a1120;
+  --cp-shell-nav-hover: #1a2540;
+  --cp-shell-nav-active:#33456b;
+  --cp-shell-nav-line:  #1e2a48;
 
   --cp-brand:       #c8d4e6;
   --cp-brand-mid:   #9fb0c9;
   --cp-brand-light: #7f90aa;
 
-  --cp-success:         #4caf7d;
-  --cp-success-hover:   #6ac295;
-  --cp-success-surface: #122a20;
-  --cp-success-border:  #1f4936;
+  --cp-success:         #2dce89;
+  --cp-success-hover:   #5ad9a3;
+  --cp-success-surface: #13372a;
+  --cp-success-border:  #1f5a43;
 
-  --cp-error:           #ef6b76;
-  --cp-error-hover:     #f4878f;
-  --cp-error-surface:   #2d1619;
-  --cp-error-border:    #582a2f;
+  --cp-error:           #f5657a;
+  --cp-error-hover:     #f78394;
+  --cp-error-surface:   #3b1a22;
+  --cp-error-border:    #66303b;
 
-  --cp-warning:         #e8913c;
-  --cp-warning-hover:   #f0a45c;
-  --cp-warning-surface: #2e2011;
-  --cp-warning-border:  #55391b;
+  --cp-warning:         #ff9d4d;
+  --cp-warning-hover:   #ffb272;
+  --cp-warning-surface: #3a2e14;
+  --cp-warning-border:  #5e4a1f;
 
   --cp-info:            #4cc4dd;
   --cp-info-dark:       #6fd2e6;
@@ -173,38 +192,39 @@
   --cp-info-border:     #1e4a55;
 
   /* Texto claro sobre las superficies semánticas oscuras. */
-  --cp-success-fg: #8fd6b0;
-  --cp-error-fg:   #f4a8af;
-  --cp-warning-fg: #f0c27a;
+  --cp-success-fg: #7ddcac;
+  --cp-error-fg:   #f8a8b4;
+  --cp-warning-fg: #ffca7a;
   --cp-info-fg:    #9fdcea;
 
-  --cp-bg-page:        #0f151f;
-  --cp-bg-card:        #161e2b;
-  --cp-bg-tinted:      #1b2533;
-  --cp-bg-inset:       #111926;
-  --cp-border-subtle:  #222c3c;
-  --cp-border:         #2a3648;
-  --cp-border-strong:  #3a4860;
+  --cp-bg-page:        #0d1424;
+  --cp-bg-card:        #151d31;
+  --cp-bg-tinted:      #1d2a45;
+  --cp-bg-inset:       #1a2337;
+  --cp-border-subtle:  #263352;
+  --cp-border:         #2c3a5c;
+  --cp-border-strong:  #3b4b70;
 
-  --cp-text-primary:   #e4eaf3;
-  --cp-text-secondary: #9dabc0;
-  --cp-text-muted:     #6f7d92;
-  --cp-text-inverse:   #0f151f;
+  --cp-text-primary:   #e7ecf6;
+  --cp-text-secondary: #9aa8c2;
+  --cp-text-muted:     #7a89a6;
+  --cp-text-inverse:   #0d1424;
 
-  --cp-n-900: #e4eaf3;
-  --cp-n-800: #cfd8e5;
+  --cp-n-900: #e7ecf6;
+  --cp-n-800: #c4cddf;
   --cp-n-700: #b0bccd;
-  --cp-n-600: #9dabc0;
-  --cp-n-500: #6f7d92;
-  --cp-n-400: #4b5a70;
-  --cp-n-300: #2a3648;
-  --cp-n-200: #222c3c;
-  --cp-n-100: #1b2533;
-  --cp-n-50:  #161e2b;
+  --cp-n-600: #9aa8c2;
+  --cp-n-500: #7a89a6;
+  --cp-n-400: #3b4b70;
+  --cp-n-300: #2c3a5c;
+  --cp-n-250: #202b43;
+  --cp-n-200: #263352;
+  --cp-n-100: #1a2337;
+  --cp-n-50:  #151d31;
 
   --cp-overlay:      rgba(8, 12, 20, .6);
   --cp-overlay-soft: rgba(8, 12, 20, .3);
-  --cp-shadow-card:  0 1px 2px rgba(0, 0, 0, .3);
+  --cp-shadow-card:  0 4px 6px -1px rgba(0, 0, 0, .45), 0 2px 4px -1px rgba(0, 0, 0, .35);
   --cp-shadow-modal: 0 24px 60px -20px rgba(0, 0, 0, .7);
   --cp-ring:         0 0 0 3px var(--cp-primary-50);
 }
