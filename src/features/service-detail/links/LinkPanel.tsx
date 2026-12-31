@@ -1,8 +1,6 @@
 /** DUMB — el panel bajo el diagrama de dependencias: cómo se conectan los endpoints de lo que se tocó. */
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Environment } from '@/types/api';
-import { EndpointPeek } from './EndpointPeek';
 import { LinkSection } from './LinkSection';
 import { selectionFilters, type LinkSelection } from './linkSelection';
 
@@ -21,7 +19,6 @@ interface LinkPanelProps {
 export function LinkPanel(props: LinkPanelProps): React.ReactElement {
   const { t } = useTranslation();
   const { selection } = props;
-  const [peek, setPeek] = useState<{ service: string; id: number } | null>(null);
   const other = selection.kind === 'center' ? null : selection.slug;
   const otherName = other ? props.serviceName(other) : '';
   const title = selection.kind === 'in'
@@ -46,13 +43,9 @@ export function LinkPanel(props: LinkPanelProps): React.ReactElement {
           slug={props.slug} environment={props.environment} windowDays={props.windowDays}
           title={filter.titleKey ? t(filter.titleKey, { name: props.name }) : ''}
           source={filter.source} target={filter.target} isGeneral={filter.isGeneral ?? false}
-          serviceName={props.serviceName} onOpenEndpoint={(service, id) => setPeek({ service, id })}
+          serviceName={props.serviceName} onOpenEndpoint={props.onOpenEndpoint}
         />
       ))}
-      {peek ? (
-        <EndpointPeek service={peek.service} serviceName={props.serviceName(peek.service)} endpointId={peek.id}
-          onOpen={() => props.onOpenEndpoint(peek.service, peek.id)} onClose={() => setPeek(null)} />
-      ) : null}
     </div>
   );
 }

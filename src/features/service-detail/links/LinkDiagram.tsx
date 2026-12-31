@@ -55,6 +55,8 @@ interface LinkDiagramProps {
   ariaLabel: string;
   serviceName: (slug: string) => string;
   onOpenEndpoint: (service: string, endpointId: number) => void;
+  /** Se pinta dentro del lienzo (panel con la documentación del endpoint tocado). */
+  children?: React.ReactNode;
 }
 
 interface Columns { columns: LinkEnd[][]; edges: LinkEdge[] }
@@ -94,6 +96,8 @@ export default function LinkDiagram(props: LinkDiagramProps): React.ReactElement
       ariaLabel={props.ariaLabel || t('UX.LINK_ARIA')}
       layoutKey={graph.edges.map((edge) => edge.id).join(',')}
       height={Math.min(560, Math.max(160, rows * (NODE_H + GAP) + 40))} hasMiniMap={rows > 8} minFitZoom={0.5}
-    />
+    >
+      {props.children}
+    </FlowCanvas>
   );
 }

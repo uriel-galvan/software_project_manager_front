@@ -1,7 +1,8 @@
 /**
- * SMART — panel chico a la derecha con la primera sección de la documentación de un endpoint (para qué sirve) y un botón
+ * SMART — panel chico dentro del lienzo con la primera sección de la documentación de un endpoint (para qué sirve) y un botón
  * para abrir su ficha completa. Se abre al tocar un endpoint del diagrama; no navega solo.
  */
+import { Panel } from '@xyflow/react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchEndpoint } from '@/api/registry.api';
@@ -35,7 +36,7 @@ export function EndpointPeek({ service, serviceName, endpointId, onOpen, onClose
   const purpose = detail ? (detail.regd3_description || detail.regd3_summary) : '';
 
   return (
-    <aside className="ld-peek" aria-label={t('UX.PEEK_ARIA')}>
+    <Panel position="top-right" className="ld-peek nopan nowheel nodrag" aria-label={t('UX.PEEK_ARIA')}>
       <header className="ld-peek-head">
         <span className="hub-muted">{serviceName}</span>
         <button type="button" className="cp-btn cp-btn--icon cp-btn--ghost" aria-label={t('UX.LINK_CLOSE')} onClick={onClose}>
@@ -64,6 +65,6 @@ export function EndpointPeek({ service, serviceName, endpointId, onOpen, onClose
           <Icon name="open_in_new" size={14} />{t('UX.PEEK_OPEN')}
         </button>
       </footer>
-    </aside>
+    </Panel>
   );
 }

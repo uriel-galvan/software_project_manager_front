@@ -1,10 +1,12 @@
 /** SMART — una consulta de `/graph/links/` y su diagrama. */
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchGraphLinks } from '@/api/registry.api';
 import { ApiErrorBanner } from '@/components/common/ApiErrorBanner';
 import { useCachedAsync } from '@/hooks/useCachedAsync';
 import type { Environment } from '@/types/api';
+
+import { EndpointPeek } from './EndpointPeek';
 
 const LinkDiagram = lazy(() => import('./LinkDiagram'));
 
@@ -24,6 +26,7 @@ interface LinkSectionProps {
 
 export function LinkSection(props: LinkSectionProps): React.ReactElement {
   const { t } = useTranslation();
+  const [peek, setPeek] = useState<{ service: string; id: number } | null>(null);
   const base = `${props.slug}/${props.environment}/links`;
   const direct = useCachedAsync(`${base}/${props.isGeneral ? '*' : (props.source ?? '*')}>${props.isGeneral ? props.slug : (props.target ?? '*')}/${props.windowDays}`,
     (signal) => fetchGraphLinks(props.environment,
@@ -48,7 +51,12 @@ export function LinkSection(props: LinkSectionProps): React.ReactElement {
       {links.data && links.data.links.length === 0 ? <p className="hub-muted">{t('UX.LINK_EMPTY')}</p> : null}
       {links.data && links.data.links.length > 0 ? (
         <Suspense fallback={<p className="hub-muted" role="status">{t('UX.EXPLORER_LAYOUT_LOADING')}</p>}>
-          <LinkDiagram links={links.data.links} {...(props.isGeneral ? { centerSlug: props.slug } : {})} ariaLabel={props.title} serviceName={props.serviceName} onOpenEndpoint={props.onOpenEndpoint} />
+          <LinkDiagram links={links.data.links} {...(props.isGeneral ? { centerSlug: props.slug } : {})} ariaLabel={props.title} serviceName={props.serviceName} onOpenEndpoint={(service, id) => setPeek({ service, id })}>
+            {peek ? (
+              <EndpointPeek service={peek.service} serviceName={props.serviceName(peek.service)} endpointId={peek.id}
+                onOpen={() => props.onOpenEndpoint(peek.service, peek.id)} onClose={() => setPeek(null)} />
+            ) : null}
+          </LinkDiagram>
           {links.data.total > links.data.links.length ? (
             <p className="hub-muted">{t('UX.LINK_TRUNCATED', { shown: links.data.links.length, total: links.data.total })}</p>
           ) : null}
