@@ -1,7 +1,7 @@
 /** El markdown del hub (`formato=md`): de él salen el diagrama, el texto preformateado y el archivo a descargar. */
 import { useMemo } from 'react';
 import { fetchDataMarkdown } from '@/api/datamodel.api';
-import { useAsync } from '@/hooks/useAsync';
+import { useCachedAsync } from '@/hooks/useCachedAsync';
 import type { ApiError } from '@/api/client';
 import type { DataView } from '@/types/datamodel';
 import { extractMermaid, withoutMermaid } from '@/utils/datamodelDiagram';
@@ -24,9 +24,9 @@ export function useDataMarkdown(
   moduleKey: string | undefined,
   environment: string,
 ): DataMarkdown {
-  const request = useAsync(
+  const request = useCachedAsync(
+    `${slug}/${environment}/md/${view}/${moduleKey ?? ''}`,
     (signal) => fetchDataMarkdown(slug, view, moduleKey, { environment }, signal),
-    [slug, view, moduleKey, environment],
   );
   const markdown = request.data;
   const derived = useMemo(

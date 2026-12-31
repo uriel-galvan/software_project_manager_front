@@ -2,7 +2,7 @@
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { fetchModelDetail } from '@/api/datamodel.api';
-import { useAsync } from '@/hooks/useAsync';
+import { useCachedAsync } from '@/hooks/useCachedAsync';
 import type { ModelDetail, ModelField } from '@/types/datamodel';
 
 interface ModelSidePanelProps {
@@ -63,7 +63,7 @@ function Relations({ model, onSelect }: { model: ModelDetail; onSelect: (label: 
 
 export function ModelSidePanel({ slug, label, onClose, onSelect }: ModelSidePanelProps): React.ReactElement {
   const { t } = useTranslation();
-  const state = useAsync((signal) => fetchModelDetail(slug, label, signal), [slug, label]);
+  const state = useCachedAsync(`${slug}/model/${label}`, (signal) => fetchModelDetail(slug, label, signal));
   const model = state.data;
   let body: React.ReactElement;
   if (state.isLoading) body = <p className="dm-muted" role="status">{t('UX.ERD_SIDE_LOADING')}</p>;

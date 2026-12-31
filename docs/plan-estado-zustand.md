@@ -49,7 +49,7 @@ del modelo de datos pasan al store; middleware pequeño que lee/escribe el hash.
 Las pantallas de Datos y Código dejan de recibirlos por props y no pierden la
 selección al cambiar entre «Código» y «Datos». Pruebas del round-trip con el hash.
 
-**F4 — Cachés de datos.** `dataModelStore` (y luego grafo de código) con clave
+**F4 — Cachés de datos (hecha para Datos: `dataCacheStore` + `useCachedAsync`, TTL 60 s, revalidación en segundo plano, invalidación por servicio tras asignar módulo; el grafo de código queda para después).** `dataModelStore` (y luego grafo de código) con clave
 servicio+entorno e invalidación explícita; las pantallas dejan de repetir fetch.
 
 **F5 — Retiro del andamiaje.** Pantalla por pantalla, `useHub()` se sustituye por

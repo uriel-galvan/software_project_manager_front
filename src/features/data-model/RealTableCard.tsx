@@ -1,7 +1,7 @@
 /** SMART — «En la base real»: la tabla del modelo tal como está en cada base capturada y en qué difiere del código. */
 import { useTranslation } from 'react-i18next';
 import { fetchModelReal } from '@/api/datamodel.api';
-import { useAsync } from '@/hooks/useAsync';
+import { useCachedAsync } from '@/hooks/useCachedAsync';
 import type { RealTable } from '@/types/datamodel';
 
 interface RealTableCardProps {
@@ -55,7 +55,7 @@ function RealTableView({ real }: { real: RealTable }): React.ReactElement {
 
 export function RealTableCard({ slug, label }: RealTableCardProps): React.ReactElement | null {
   const { t } = useTranslation();
-  const state = useAsync((signal) => fetchModelReal(slug, label, signal), [slug, label]);
+  const state = useCachedAsync(`${slug}/real/${label}`, (signal) => fetchModelReal(slug, label, signal));
   // Sin captura de esa tabla no se muestra nada: una base sin leer no es un hallazgo.
   if (state.isLoading || state.error || !state.data || state.data.databases.length === 0) return null;
   return (

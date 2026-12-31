@@ -7,7 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { fetchMapDocument, fetchModuleDocument } from '@/api/datamodel.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useAsync } from '@/hooks/useAsync';
+import { useCachedAsync } from '@/hooks/useCachedAsync';
+import { useDataCache } from '@/stores/dataCacheStore';
 import { moduleScope, useModuleSelection } from '@/stores/selectionStore';
 import { markdownFileName, moduleOptions } from '@/utils/datamodel';
 import { relationsOfModel } from '@/utils/datamodelSignals';
@@ -38,22 +39,23 @@ interface DataModulePageProps {
 export function DataModulePage({ slug, moduleKey, environment, onOpenModule, onOpenCode, embedded = false }: DataModulePageProps): React.ReactElement {
   const { t } = useTranslation();
   const { selectedModel: selected, tab, setTab, setSelectedModel: setSelected } = useModuleSelection(moduleScope(environment, slug, moduleKey));
-  const request = useAsync(
+  const request = useCachedAsync(
+    `${slug}/${environment}/module/${moduleKey}`,
     (signal) => fetchModuleDocument(slug, moduleKey, { environment }, signal),
-    [slug, moduleKey, environment],
   );
   // Los módulos a los que se puede mover un modelo: el documento de módulo no los lista.
-  const catalog = useAsync((signal) => fetchMapDocument(slug, { environment }, signal), [slug, environment]);
+  const catalog = useCachedAsync(`${slug}/${environment}/doc/mapa`, (signal) => fetchMapDocument(slug, { environment }, signal));
   const markdown = useDataMarkdown(slug, 'servicio', moduleKey, environment);
 
   const { reload: reloadDocument } = request;
   const { reload: reloadMarkdown } = markdown;
   const { reload: reloadCatalog } = catalog;
   const refresh = useCallback((): void => {
+    useDataCache.getState().invalidate(`${slug}/`);
     reloadDocument();
     reloadMarkdown();
     reloadCatalog();
-  }, [reloadDocument, reloadMarkdown, reloadCatalog]);
+  }, [slug, reloadDocument, reloadMarkdown, reloadCatalog]);
   const assign = useAssignModule(slug, refresh);
 
   if (request.error) return <ErrorState error={request.error} onRetry={request.reload} />;

@@ -8,7 +8,7 @@ import { fetchLinkEvidence } from '@/api/datamodel.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Skeleton } from '@/components/common/Skeleton';
 import { routeToHash } from '@/hooks/useHashRoute';
-import { useAsync } from '@/hooks/useAsync';
+import { useCachedAsync } from '@/hooks/useCachedAsync';
 import type { Environment } from '@/types/api';
 
 interface LinkEvidencePanelProps {
@@ -24,7 +24,7 @@ interface LinkEvidencePanelProps {
 export function LinkEvidencePanel(props: LinkEvidencePanelProps): React.ReactElement {
   const { t } = useTranslation();
   const { slug, environment, source, target } = props;
-  const request = useAsync((signal) => fetchLinkEvidence(slug, source, target, { environment }, signal), [slug, environment, source, target]);
+  const request = useCachedAsync(`${slug}/${environment}/link/${source}>${target}`, (signal) => fetchLinkEvidence(slug, source, target, { environment }, signal));
   const flowHref = (method: string, path: string): string => `#${routeToHash({
     screen: 'service', env: environment, slug,
     search: new URLSearchParams({ tab: 'architecture', screen: 'flows', op: `${method} ${path}` }).toString(),

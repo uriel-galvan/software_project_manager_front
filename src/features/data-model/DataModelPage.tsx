@@ -2,13 +2,14 @@
  * SMART — nivel global del modelo de datos de un servicio: diagrama (o mapa de módulos), resumen por
  * módulo, señales entre módulos, lista filtrable de modelos y el detalle de uno con su módulo asignable.
  */
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchMapDocument, fetchModelDetail, fetchServiceDocument } from '@/api/datamodel.api';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Segmented } from '@/components/common/Segmented';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { useAsync } from '@/hooks/useAsync';
+import { useCachedAsync } from '@/hooks/useCachedAsync';
+import { useDataCache } from '@/stores/dataCacheStore';
 import { serviceScope, useServiceSelection } from '@/stores/selectionStore';
 import type { DataView, MapDocument, ServiceDocument } from '@/types/datamodel';
 import { EMPTY_MODEL_FILTERS, filterModels, markdownFileName, moduleOptions } from '@/utils/datamodel';
@@ -42,30 +43,34 @@ export function DataModelPage(props: DataModelPageProps): React.ReactElement {
   const { slug, environment, view } = props;
   const { filters, selectedModel: selected, openModuleKey, setFilters, setSelectedModel: setSelected, setOpenModuleKey } =
     useServiceSelection(serviceScope(environment, slug));
-  const [revision, setRevision] = useState<number>(0);
 
-  const request = useAsync<ServiceDocument | MapDocument>(
+  const request = useCachedAsync<ServiceDocument | MapDocument>(
+    `${slug}/${environment}/doc/${view}`,
     (signal) => (view === 'mapa'
       ? fetchMapDocument(slug, { environment }, signal)
       : fetchServiceDocument(slug, { environment }, signal)),
-    [slug, environment, view],
   );
   // El diagrama de módulos sale de las aristas del mapa; en la vista del mapa es el mismo documento.
-  const mapRequest = useAsync<MapDocument>((signal) => fetchMapDocument(slug, { environment }, signal), [slug, environment, revision]);
+  const mapRequest = useCachedAsync<MapDocument>(`${slug}/${environment}/doc/mapa`, (signal) => fetchMapDocument(slug, { environment }, signal));
   const markdown = useDataMarkdown(slug, view, undefined, environment);
-  const detail = useAsync(
+  const detail = useCachedAsync(
+    `${slug}/model/${selected ?? ''}`,
     (signal) => (selected ? fetchModelDetail(slug, selected, signal) : Promise.resolve(null)),
-    [slug, selected, revision],
   );
 
   const { reload: reloadDocument } = request;
   const { reload: reloadMarkdown } = markdown;
-  // Tras asignar un módulo se vuelve a leer todo lo que lo muestra: así la pantalla cambia sin recargar la página.
+  const { reload: reloadMap } = mapRequest;
+  const { reload: reloadDetail } = detail;
+  // Tras asignar un módulo se vence todo lo del servicio en la caché (otras pantallas lo revalidan al abrirse)
+  // y se vuelve a leer lo visible: así la pantalla cambia sin recargar la página.
   const refresh = useCallback((): void => {
+    useDataCache.getState().invalidate(`${slug}/`);
     reloadDocument();
     reloadMarkdown();
-    setRevision((current) => current + 1);
-  }, [reloadDocument, reloadMarkdown]);
+    reloadMap();
+    reloadDetail();
+  }, [slug, reloadDocument, reloadMarkdown, reloadMap, reloadDetail]);
   const assign = useAssignModule(slug, refresh);
 
   const doc = request.data;
