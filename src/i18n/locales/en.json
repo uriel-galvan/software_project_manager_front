@@ -1304,7 +1304,10 @@
     "REAL_FK_ONLY_DB": "Foreign key only in the database:",
     "REAL_FK_ONLY_CODE": "Foreign key without a database constraint:",
     "REAL_SHOW_COLUMNS": "Show the real columns",
-    "REAL_NOT_NULL": "not null"
+    "REAL_NOT_NULL": "not null",
+    "TAB_RELATIONS": "Relations",
+    "TABS": "Module sections",
+    "ENDPOINT_COUNT": "{{count}} endpoints"
   },
   "CODEGRAPH": {
     "TAB": "Code",

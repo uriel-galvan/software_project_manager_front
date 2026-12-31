@@ -1304,7 +1304,10 @@
     "REAL_FK_ONLY_DB": "Llave foránea solo en la base:",
     "REAL_FK_ONLY_CODE": "Llave foránea sin restricción en la base:",
     "REAL_SHOW_COLUMNS": "Ver las columnas reales",
-    "REAL_NOT_NULL": "no admite nulo"
+    "REAL_NOT_NULL": "no admite nulo",
+    "TAB_RELATIONS": "Relaciones",
+    "TABS": "Secciones del módulo",
+    "ENDPOINT_COUNT": "{{count}} endpoints"
   },
   "CODEGRAPH": {
     "TAB": "Código",

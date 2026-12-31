@@ -22,6 +22,8 @@ import { useAssignModule } from './useAssignModule';
 import { useDataMarkdown } from './useDataMarkdown';
 import './data-model.css';
 
+type ModuleTab = 'models' | 'diagram' | 'meaning' | 'relations';
+
 interface DataModulePageProps {
   slug: string;
   moduleKey: string;
@@ -33,6 +35,7 @@ interface DataModulePageProps {
 export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModule }: DataModulePageProps): React.ReactElement {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<ModuleTab>('models');
   const request = useAsync(
     (signal) => fetchModuleDocument(slug, moduleKey, { environment }, signal),
     [slug, moduleKey, environment],
@@ -56,6 +59,7 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
   if (doc === null) return <section className="dm-page"><TableSkeleton columns="1fr 1fr 1fr" rows={6} /></section>;
 
   const current = doc.models.find((model) => model.label === selected) ?? doc.models[0] ?? null;
+  const listed = doc.models.map((model) => ({ ...model, endpoint_count: model.endpoints.length }));
   const options = moduleOptions(catalog.data?.modules ?? []);
   const name = doc.module?.name ?? moduleKey;
   const neighborModule = (label: string): string | undefined => doc.neighbors.find((item) => item.label === label)?.module?.key;
@@ -63,21 +67,18 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
   return (
     <section className="dm-page">
       <DataHeader title={t('DATAMODEL.MODULE_TITLE', { module: name })} meta={doc} />
-      <DiagramSection
-        title={t('DATAMODEL.DIAGRAM_TITLE')}
-        markdown={markdown}
-        fileName={markdownFileName(slug, 'servicio', moduleKey)}
-        theme={theme}
-        erd={{ models: doc.models, neighbors: doc.neighbors, relations: doc.relations }}
-        slug={slug}
-      />
-      <MeaningSection meaning={doc.meaning} />
+      <nav className="dm-tabs" aria-label={t('DATAMODEL.TABS')}>
+        <button type="button" className="dm-tab" aria-pressed={tab === 'models'} onClick={() => setTab('models')}>{t('DATAMODEL.MODELS_TITLE')}</button>
+        <button type="button" className="dm-tab" aria-pressed={tab === 'diagram'} onClick={() => setTab('diagram')}>{t('DATAMODEL.DIAGRAM_TITLE')}</button>
+        <button type="button" className="dm-tab" aria-pressed={tab === 'meaning'} onClick={() => setTab('meaning')}>{t('DATAMODEL.MEANING')}</button>
+        <button type="button" className="dm-tab" aria-pressed={tab === 'relations'} onClick={() => setTab('relations')}>{t('DATAMODEL.TAB_RELATIONS')}</button>
+      </nav>
+      {tab === 'models' ? (
       <section aria-label={t('DATAMODEL.MODELS_TITLE')} className="dm-stack">
-        <h2>{t('DATAMODEL.MODELS_TITLE')}</h2>
         {doc.models.length === 0 ? <p className="dm-muted">{t('DATAMODEL.NO_MODELS_IN_MODULE')}</p> : null}
         {doc.models.length > 0 ? (
           <div className="dm-wb">
-            <ModelList models={doc.models} selected={current?.label ?? null} onSelect={setSelected} />
+            <ModelList models={listed} selected={current?.label ?? null} onSelect={setSelected} />
             <div className="dm-wb-main">
               {current ? (
                 <ModelBlock
@@ -95,6 +96,20 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
           </div>
         ) : null}
       </section>
+      ) : null}
+      {tab === 'diagram' ? (
+      <DiagramSection
+        title={t('DATAMODEL.DIAGRAM_TITLE')}
+        markdown={markdown}
+        fileName={markdownFileName(slug, 'servicio', moduleKey)}
+        theme={theme}
+        erd={{ models: doc.models, neighbors: doc.neighbors, relations: doc.relations }}
+        slug={slug}
+      />
+      ) : null}
+      {tab === 'meaning' ? <MeaningSection meaning={doc.meaning} /> : null}
+      {tab === 'relations' ? (
+        <>
       <section className="cp-card dm-panel" aria-label={t('DATAMODEL.RELATIONS_TITLE')}>
         <h2>{t('DATAMODEL.RELATIONS_TITLE')}</h2>
         <RelationsTable relations={doc.relations} showSource />
@@ -112,7 +127,9 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
           </>
         ) : null}
       </section>
-      <SignalEdges edges={doc.edges} title={t('DATAMODEL.SIGNALS_TITLE')} />
+          <SignalEdges edges={doc.edges} title={t('DATAMODEL.SIGNALS_TITLE')} />
+        </>
+      ) : null}
     </section>
   );
 }

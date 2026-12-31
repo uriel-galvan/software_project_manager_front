@@ -87,6 +87,8 @@ export interface ModelSummary {
   kind: ModelKind;
   in_code: boolean;
   field_count: number;
+  /** Solo donde el documento trae los endpoints (el de módulo): el listado del servicio no los cuenta. */
+  endpoint_count?: number;
 }
 
 /** Un modelo con campos, restricciones y endpoints (documento de módulo). */

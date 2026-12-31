@@ -60,7 +60,10 @@ export function ModelList({ models, selected, onSelect, isFiltering = false }: M
                 <button type="button" className="dm-mitem" aria-pressed={model.label === selected} onClick={() => onSelect(model.label)}>
                   <span className="cp-code dm-mitem-name">{model.label}</span>
                   <span className="dm-muted dm-mitem-meta">
-                    {t('DATAMODEL.FIELD_COUNT', { count: model.field_count })} · <span className="cp-code">{model.table ?? '—'}</span>
+                    {t('DATAMODEL.FIELD_COUNT', { count: model.field_count })} ·{' '}
+                    {model.endpoint_count === undefined
+                      ? <span className="cp-code">{model.table ?? '—'}</span>
+                      : t('DATAMODEL.ENDPOINT_COUNT', { count: model.endpoint_count })}
                     {model.in_code ? null : <span className="cp-tag dm-scope dm-scope--unresolved">{t('DATAMODEL.RETIRED')}</span>}
                   </span>
                 </button>
