@@ -1,6 +1,7 @@
 /** SMART — ficha de endpoint: documentación, contrato y dependencias. */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { copyText } from '@/utils/clipboard';
 import { fetchConsumers, fetchEndpoint } from '@/api/registry.api';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -122,13 +123,10 @@ export function EndpointDetailPage(props: EndpointDetailPageProps): React.ReactE
 
   const copyPath = (): void => {
     const text = `${endpoint.regd3_method} ${endpoint.regd3_path_template}`;
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        setIsPathCopied(true);
-        props.onCopied('ENDPOINT.PATH_COPIED');
-      })
-      .catch(() => props.onCopied('ENDPOINT.COPY_FAILED'));
+    void copyText(text).then((isCopied) => {
+      if (isCopied) setIsPathCopied(true);
+      props.onCopied(isCopied ? 'ENDPOINT.PATH_COPIED' : 'ENDPOINT.COPY_FAILED');
+    });
   };
 
   return (

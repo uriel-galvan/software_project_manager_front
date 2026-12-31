@@ -1,11 +1,20 @@
 /** DUMB — «Significado» del módulo: la nota `datos` (texto, entidades y relaciones declaradas). */
 import { useTranslation } from 'react-i18next';
-import { MarkdownView } from '@/features/notes/MarkdownView';
+import { NoteReader } from '@/features/notes/NoteReader';
+import type { NoteDetail } from '@/types/notes';
 import type { ModuleMeaning } from '@/types/datamodel';
 import { unresolvedDeclared } from '@/utils/datamodelSignals';
 
-const NO_LINKS: never[] = [];
 const noteHref = (): string => '#';
+
+/** La nota `datos` como nota para el lector unificado (sin enlaces a otras notas: este texto no los trae). */
+function asNote(meaning: ModuleMeaning): NoteDetail {
+  return {
+    slug: meaning.slug, title: meaning.title, type: 'datos', service: null, module: '', status: '', obsolete: false, reviewed: true,
+    updated_at: '', tags: [], aliases: [], source_files: [], routes: [], methods: [], view_exists_in_ast: null, endpoint_ids: [],
+    links: [], body: meaning.body,
+  };
+}
 
 export function MeaningSection({ meaning }: { meaning: ModuleMeaning | null }): React.ReactElement {
   const { t } = useTranslation();
@@ -24,7 +33,7 @@ export function MeaningSection({ meaning }: { meaning: ModuleMeaning | null }): 
       <p className="dm-muted">
         {t('DATAMODEL.MEANING_SOURCE')} <span className="cp-code">{meaning.slug}</span>
       </p>
-      {meaning.body.trim() ? <div className="dm-meaning"><MarkdownView source={meaning.body} links={NO_LINKS} noteHref={noteHref} /></div> : null}
+      {meaning.body.trim() ? <div className="dm-meaning"><NoteReader note={asNote(meaning)} noteHref={noteHref} showTitle={false} testId="data-meaning-note" /></div> : null}
       {meaning.models.length > 0 ? (
         <>
           <h3>{t('DATAMODEL.MEANING_ENTITIES')}</h3>

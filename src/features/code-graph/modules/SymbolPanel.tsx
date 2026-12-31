@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { copyText } from '@/utils/clipboard';
 import { ApiError } from '@/api/client';
 import { fetchSymbolDetail } from '@/api/codegraph.api';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -38,9 +39,8 @@ export function SymbolPanel({ slug, level, unit, file, qualname, onClose, onOpen
   const symbol = detail?.symbol ?? null;
   const copy = (): void => {
     if (!symbol) return;
-    navigator.clipboard.writeText(symbolAsText(symbol.file, symbol.line, symbol.qualname, symbol.snippet))
-      .then(() => hub.notify(t('UX.MOD_SYM_COPIED'), 'success'))
-      .catch((cause: unknown) => hub.notify(cause instanceof Error ? cause.message : String(cause), 'error'));
+    void copyText(symbolAsText(symbol.file, symbol.line, symbol.qualname, symbol.snippet))
+      .then((isCopied) => hub.notify(isCopied ? t('UX.MOD_SYM_COPIED') : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
   };
 
   let body: React.ReactNode;

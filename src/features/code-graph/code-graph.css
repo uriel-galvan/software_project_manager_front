@@ -190,94 +190,6 @@
   text-decoration: underline;
 }
 
-/* --- Matriz ---------------------------------------------------------- */
-
-.cg-matrix-scroll {
-  overflow: auto;
-  max-height: 70vh;
-  border: 1px solid var(--cp-border);
-  border-radius: var(--cp-r);
-}
-
-.cg-matrix {
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--cp-fs-small);
-}
-
-.cg-matrix th,
-.cg-matrix td {
-  height: 20px;
-  padding: 0 4px;
-  border-right: 1px solid var(--cp-border-subtle);
-  border-bottom: 1px solid var(--cp-border-subtle);
-  white-space: nowrap;
-}
-
-.cg-matrix thead th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  min-width: 24px;
-  background: var(--cp-bg-tinted);
-  font-weight: 600;
-  text-align: center;
-}
-
-.cg-matrix th[scope='row'] {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: var(--cp-bg-card);
-  font-weight: 400;
-  text-align: left;
-}
-
-.cg-matrix thead th:first-child {
-  left: 0;
-  z-index: 3;
-  text-align: left;
-}
-
-.cg-matrix td {
-  text-align: right;
-}
-
-.cg-cell--diagonal {
-  background: var(--cp-bg-inset);
-}
-
-.cg-cell--edge {
-  background: var(--cp-primary-50);
-  color: var(--cp-text-primary);
-  font-weight: 600;
-}
-
-.cg-cell--deferred {
-  background: var(--cp-bg-inset);
-  color: var(--cp-text-secondary);
-  font-weight: 400;
-  font-style: italic;
-}
-
-.cg-cell--cycle {
-  background: var(--cp-warning-surface);
-  color: var(--cp-text-primary);
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--cp-warning-border);
-}
-
-.cg-matrix .is-selected th[scope='row'],
-.cg-matrix .is-selected td,
-.cg-matrix .cg-col--selected {
-  outline: 1px solid var(--cp-primary-300);
-  outline-offset: -1px;
-}
-
-.cg-matrix .is-selected th[scope='row'] .cg-link {
-  font-weight: 600;
-}
-
 .cg-legend {
   display: flex;
   flex-wrap: wrap;
@@ -388,15 +300,6 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--cp-sp-2) var(--cp-sp-3);
-}
-
-.cg-doc-body {
-  max-height: 28rem;
-  overflow: auto;
-  padding: var(--cp-sp-3) var(--cp-sp-4);
-  border: 1px solid var(--cp-border);
-  border-radius: var(--cp-r-xs);
-  background: var(--cp-bg-inset);
 }
 
 .cg-doc-link {

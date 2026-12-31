@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { copyText } from '@/utils/clipboard';
 import { Snackbar } from '@/components/common/Snackbar';
 import { TopBar } from '@/components/layout/TopBar';
 import { HubProvider } from '@/features/shell/HubContext';
@@ -48,14 +49,15 @@ export default function App(): React.ReactElement {
 
   // El enlace copiado es la URL completa, no el hash: es lo que se pega en Slack.
   const copyLink = (): void => {
-    navigator.clipboard
-      .writeText(window.location.href)
-      .then(() => {
-        setIsLinkCopied(true);
-        snackbar.notify(t('ENDPOINT.LINK_COPIED'), 'success');
-        window.setTimeout(() => setIsLinkCopied(false), 2000);
-      })
-      .catch(() => snackbar.notify(t('ENDPOINT.COPY_FAILED'), 'error'));
+    void copyText(window.location.href).then((isCopied) => {
+      if (!isCopied) {
+        snackbar.notify(t('ENDPOINT.COPY_FAILED'), 'error');
+        return;
+      }
+      setIsLinkCopied(true);
+      snackbar.notify(t('ENDPOINT.LINK_COPIED'), 'success');
+      window.setTimeout(() => setIsLinkCopied(false), 2000);
+    });
   };
 
   return (

@@ -4,7 +4,7 @@
  */
 import { useTranslation } from 'react-i18next';
 import { fetchNote } from '@/api/notes.api';
-import { MarkdownView } from '@/features/notes/MarkdownView';
+import { NoteReader } from '@/features/notes/NoteReader';
 import { useAsync } from '@/hooks/useAsync';
 import { routeToHash } from '@/hooks/useHashRoute';
 import type { Environment } from '@/types/api';
@@ -66,9 +66,7 @@ function ModuleNote({ slug, noteHref }: ModuleNoteProps): React.ReactElement {
   if (!note.data) return <p className="cg-muted" role="status">{t('CODEGRAPH.DOCS.NOTE_LOADING')}</p>;
   return (
     <>
-      <div className="cg-doc-body" data-testid="code-docs-note">
-        <MarkdownView source={note.data.body} links={note.data.links} noteHref={noteHref} />
-      </div>
+      <NoteReader note={note.data} noteHref={noteHref} showTitle={false} testId="code-docs-note" />
       <a className="cg-doc-link" href={noteHref(slug)}>{t('CODEGRAPH.DOCS.OPEN_NOTE')}</a>
     </>
   );

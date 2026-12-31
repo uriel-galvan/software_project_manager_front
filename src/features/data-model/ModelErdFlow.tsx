@@ -10,6 +10,7 @@ import type { GraphRelation, ModelSummary, ModelWithFields } from '@/types/datam
 import { DependencyEdge, type DependencyEdgeType } from '../code-graph/flow/DependencyEdge';
 import { FlowCanvas } from '../code-graph/flow/FlowCanvas';
 import { useFlowLayout } from '../code-graph/flow/useFlowLayout';
+import { ModelSidePanel } from './ModelSidePanel';
 import {
   MODEL_HEADER, MODEL_MAX_FIELDS, MODEL_MORE, MODEL_ROW, ModelNode, type ModelNodeField, type ModelNodeType,
 } from './ModelNode';
@@ -62,7 +63,7 @@ export function erdSpecs(input: ErdInput): ErdNodeSpec[] {
   return [...own, ...outside];
 }
 
-export default function ModelErdFlow(props: ErdInput): React.ReactElement {
+export default function ModelErdFlow(props: ErdInput & { slug?: string }): React.ReactElement {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
   const specs = useMemo(() => erdSpecs(props), [props]);
@@ -111,10 +112,15 @@ export default function ModelErdFlow(props: ErdInput): React.ReactElement {
   if (state.error) return <div className="cg-flow cg-flow-state" role="alert">{t('UX.EXPLORER_LAYOUT_ERROR')}</div>;
   if (!layout) return <div className="cg-flow cg-flow-state" role="status">{t('UX.EXPLORER_LAYOUT_LOADING')}</div>;
   return (
-    <FlowCanvas<ModelNodeType, DependencyEdgeType>
-      nodes={nodes} edges={edges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES} ariaLabel={t('UX.ERD_ARIA', { count: specs.length })}
-      layoutKey={state.key} height={Math.min(760, Math.max(360, layout.height + 40))} hasMiniMap={specs.length > 8} minFitZoom={0.4}
-      onNodeClick={(_, node) => setSelected(node.id)} onPaneClick={() => setSelected(null)}
-    />
+    <div className={`dm-erd-split${selected !== null && props.slug ? ' has-side' : ''}`}>
+      <FlowCanvas<ModelNodeType, DependencyEdgeType>
+        nodes={nodes} edges={edges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES} ariaLabel={t('UX.ERD_ARIA', { count: specs.length })}
+        layoutKey={state.key} height={Math.min(760, Math.max(360, layout.height + 40))} hasMiniMap={specs.length > 8} minFitZoom={0.4}
+        onNodeClick={(_, node) => setSelected(node.id)} onPaneClick={() => setSelected(null)}
+      />
+      {selected !== null && props.slug ? (
+        <ModelSidePanel slug={props.slug} label={selected} onClose={() => setSelected(null)} onSelect={setSelected} />
+      ) : null}
+    </div>
   );
 }

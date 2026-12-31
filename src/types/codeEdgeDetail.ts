@@ -61,6 +61,10 @@ export interface EdgeDirection {
   };
   /** `archivo:línea` de las muestras del grafo: lo que hay cuando no hay detalle. */
   samples: string[];
+  /** `archivo:línea Modelo.campo → app.Modelo`: dónde nacen las FK entre los dos módulos. */
+  relationSamples: string[];
+  /** `archivo:línea app.migración`: las migraciones de A que dependen de migraciones de B. */
+  migrationSamples: string[];
 }
 
 export interface EdgeHop {
@@ -112,6 +116,8 @@ export interface EdgeDirectionWire {
     sites_omitted: number;
   };
   samples?: string[];
+  relation_samples?: string[];
+  migration_samples?: string[];
 }
 
 export interface EdgeDetailWire extends EdgeDirectionWire {

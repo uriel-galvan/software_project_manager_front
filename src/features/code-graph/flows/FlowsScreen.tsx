@@ -5,6 +5,7 @@
  */
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
+import { copyText } from '@/utils/clipboard';
 import { ApiError } from '@/api/client';
 import { fetchFlow, fetchFlowOperations } from '@/api/codegraph.api';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -54,9 +55,7 @@ export function FlowsScreen({ slug, level }: FlowsScreenProps): React.ReactEleme
     disclaimer: t('UX.FLOW_DISCLAIMER'), noDescription: t('UX.FLOW_NO_DESCRIPTION'),
   };
   const copy = (text: string): void => {
-    navigator.clipboard.writeText(text)
-      .then(() => hub.notify(t('UX.FLOW_COPIED'), 'success'))
-      .catch((cause: unknown) => hub.notify(cause instanceof Error ? cause.message : String(cause), 'error'));
+    void copyText(text).then((isCopied) => hub.notify(isCopied ? t('UX.FLOW_COPIED') : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
   };
   const openSymbol = (step: FlowStep): void => patch({ screen: 'modules', unit: step.module, sym: symbolParam(step.file, step.qualname), op: undefined, step: undefined, fq: undefined });
   const choose = (value: string): void => patch({ op: value, step: undefined });

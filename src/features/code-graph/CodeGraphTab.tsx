@@ -28,6 +28,7 @@ import { ExplorerScreens, parseScreen } from './ExplorerScreens';
 import { FlowLegend } from './flow/FlowLegend';
 import { buildFlowModel, defaultThreshold, parseThreshold, BIG_GRAPH } from './flow/flowModel';
 import { MapToolbar } from './MapToolbar';
+import { parseMode, parseOrder } from './matrixModel';
 import { ModuleDocumentation } from './ModuleDocumentation';
 import { FlowsScreen } from './flows/FlowsScreen';
 import { ModulesScreen } from './modules/ModulesScreen';
@@ -92,6 +93,7 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
   const openEdge = (source: string, target: string): void => patch({ edge: edgeParam(source, target) });
   const selectUnit = (unit: string | undefined): void => patch({ unit });
   const toggleOnlyConnected = (value: boolean): void => patch({ all: value ? undefined : '1' });
+  const matrixPair = parseEdgeParam(query.get('mpair'));
 
   if (graph.error) {
     return <div className="cg-page"><ErrorState error={graph.error} onRetry={graph.reload} /></div>;
@@ -268,8 +270,15 @@ export function CodeGraphTab({ slug }: CodeGraphTabProps): React.ReactElement {
           cycles={(shown ?? data).cycles}
           selected={selectedUnit?.name ?? null}
           isOnlyConnected={isOnlyConnected}
+          order={parseOrder(query.get('msort'))}
+          mode={parseMode(query.get('mmode'))}
+          pair={matrixPair}
           onSelectUnit={selectUnit}
           onToggleOnlyConnected={toggleOnlyConnected}
+          onOrder={(order) => patch({ msort: order === 'weight' ? 'weight' : undefined })}
+          onMode={(mode) => patch({ mmode: mode === 'pairs' ? 'pairs' : undefined })}
+          onPair={(pair) => patch({ mpair: pair ? edgeParam(pair[0], pair[1]) : undefined })}
+          onOpenEdge={openEdge}
         />
       )}
     </div>

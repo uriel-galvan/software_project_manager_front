@@ -38,6 +38,8 @@ export function directionFromWire(wire: EdgeDirectionWire): EdgeDirection {
       sitesOmitted: wire.detail.sites_omitted,
     },
     samples: wire.samples ?? [],
+    relationSamples: wire.relation_samples ?? [],
+    migrationSamples: wire.migration_samples ?? [],
   };
 }
 

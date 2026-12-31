@@ -67,6 +67,7 @@ export function DataModulePage({ slug, moduleKey, environment, theme, onOpenModu
         fileName={markdownFileName(slug, 'servicio', moduleKey)}
         theme={theme}
         erd={{ models: doc.models, neighbors: doc.neighbors, relations: doc.relations }}
+        slug={slug}
       />
       <MeaningSection meaning={doc.meaning} />
       <section aria-label={t('DATAMODEL.MODELS_TITLE')} className="dm-stack">

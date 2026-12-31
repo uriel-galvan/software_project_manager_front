@@ -45,7 +45,7 @@ export function DiagramSection({ title, markdown, fileName, theme, edges, erd, s
       </div>
       {erd && erd.models.length > 0 ? (
         <Suspense fallback={<Skeleton height={160} />}>
-          <ModelErdFlow {...erd} />
+          <ModelErdFlow {...erd} slug={slug ?? ''} />
         </Suspense>
       ) : edges && edges.length > 0 ? (
         <Suspense fallback={<Skeleton height={160} />}>

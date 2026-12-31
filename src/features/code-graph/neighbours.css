@@ -1,9 +1,11 @@
 /* Vecinos de un módulo: tarjetas a la izquierda, tarjeta oscura al centro y tabla a la derecha. */
 .cg-neighbours {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(240px, 300px) minmax(0, 2fr);
+  /* La tarjeta oscura ocupa el 20% del ancho; las otras dos se reparten el resto a partes iguales. */
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 20%) minmax(0, 1fr);
   gap: var(--cp-sp-4);
-  align-items: start;
+  /* Las tres columnas, centradas en vertical entre sí. */
+  align-items: center;
 }
 
 @media (max-width: 1100px) {
@@ -112,6 +114,12 @@
   border-radius: var(--cp-r-lg);
   background: var(--cp-brand);
   color: var(--cp-bg-card);
+  /* Centrada en vertical respecto a las dos columnas. */
+  align-self: center;
+}
+
+@media (max-width: 1100px) {
+  .cg-ucard { align-self: stretch; }
 }
 
 .cg-ucard-name {

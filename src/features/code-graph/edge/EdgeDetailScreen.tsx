@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { copyText } from '@/utils/clipboard';
 import { fetchEdgeDetail } from '@/api/codegraph.api';
 import { ApiError } from '@/api/client';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -16,6 +17,8 @@ import type { EdgeDetail } from '@/types/codeEdgeDetail';
 import type { CodeGraphLevel } from '@/types/codegraph';
 import { EdgeCycleCard } from './EdgeCycleCard';
 import { EdgeFallback } from './EdgeFallback';
+import { EdgeRelationDiagram } from './EdgeRelationDiagram';
+import { EdgeModelSites } from './EdgeModelSites';
 import { EdgeHeader } from './EdgeHeader';
 import { EdgeSites } from './EdgeSites';
 import { EdgeSymbols } from './EdgeSymbols';
@@ -64,34 +67,37 @@ export function EdgeDetailScreen(props: EdgeDetailScreenProps): React.ReactEleme
       </div>
     );
   }
-  return <EdgeDetailBody key={`${source}~${target}`} detail={detail} onBack={props.onBack} onOpenEdge={props.onOpenEdge} />;
+  return <EdgeDetailBody key={`${source}~${target}`} slug={slug} detail={detail} onBack={props.onBack} onOpenEdge={props.onOpenEdge} />;
 }
 
 interface EdgeDetailBodyProps {
+  slug: string;
   detail: EdgeDetail;
   onBack: () => void;
   onOpenEdge: (source: string, target: string) => void;
 }
 
 /** El contenido ya cargado; vive aparte para que el nombre elegido se reinicie al cambiar de dependencia. */
-function EdgeDetailBody({ detail, onBack, onOpenEdge }: EdgeDetailBodyProps): React.ReactElement {
+function EdgeDetailBody({ slug, detail, onBack, onOpenEdge }: EdgeDetailBodyProps): React.ReactElement {
   const { t } = useTranslation();
   const hub = useHub();
   const [symbol, setSymbol] = useState<string | null>(null);
   const copy = (text: string, done: string): void => {
-    navigator.clipboard.writeText(text)
-      .then(() => hub.notify(done, 'success'))
-      .catch((cause: unknown) => hub.notify(cause instanceof Error ? cause.message : String(cause), 'error'));
+    void copyText(text).then((isCopied) => hub.notify(isCopied ? done : t('ENDPOINT.COPY_FAILED'), isCopied ? 'success' : 'error'));
   };
   return (
     <div className="cg-page cg-edge-page" data-testid="edge-detail">
       <EdgeHeader detail={detail} onBack={onBack} onCopy={() => copy(window.location.href, t('UX.EDGE_COPIED'))} />
       <EdgeCycleCard detail={detail} onOpenEdge={onOpenEdge} />
+      <EdgeRelationDiagram slug={slug} detail={detail} />
       <div className="cg-edge-cols">
         <EdgeSymbols detail={detail} selected={symbol} onSelect={setSymbol} />
-        {detail.detail.isAvailable
-          ? <EdgeSites detail={detail} symbol={symbol} onCopyPath={(path) => copy(path, t('UX.EDGE_PATH_COPIED'))} />
-          : <EdgeFallback detail={detail} />}
+        <div className="cg-edge-right">
+          {detail.detail.isAvailable
+            ? <EdgeSites detail={detail} symbol={symbol} onCopyPath={(path) => copy(path, t('UX.EDGE_PATH_COPIED'))} />
+            : <EdgeFallback detail={detail} />}
+          <EdgeModelSites detail={detail} onCopyPath={(path) => copy(path, t('UX.EDGE_PATH_COPIED'))} />
+        </div>
       </div>
     </div>
   );
