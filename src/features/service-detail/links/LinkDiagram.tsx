@@ -65,7 +65,7 @@ export default function LinkDiagram(props: LinkDiagramProps): React.ReactElement
   const { nodes, edges } = useMemo(() => {
     const place = (ends: LinkEnd[], side: 'source' | 'target', x: number, showService: boolean): EndNode[] =>
       ends.map((end, index) => ({
-        id: end.key, type: 'end' as const, position: { x, y: index * (NODE_H + GAP) }, width: NODE_W, height: NODE_H, draggable: false,
+        id: end.key, type: 'end' as const, position: { x, y: index * (NODE_H + GAP) }, width: NODE_W, height: NODE_H,
         data: { end, name: serviceName(end.service), side, showService, onOpen: onOpenEndpoint },
       }));
     const list = [...place(graph.sources, 'source', 0, showSourceService), ...place(graph.targets, 'target', COLUMN_X, showTargetService)];
@@ -84,7 +84,7 @@ export default function LinkDiagram(props: LinkDiagramProps): React.ReactElement
       nodes={nodes} edges={edges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
       ariaLabel={props.ariaLabel || t('UX.LINK_ARIA')}
       layoutKey={graph.edges.map((edge) => edge.id).join(',')}
-      height={Math.min(460, Math.max(160, rows * (NODE_H + GAP) + 40))} minFitZoom={0.5}
+      height={Math.min(560, Math.max(160, rows * (NODE_H + GAP) + 40))} hasMiniMap={rows > 8} minFitZoom={0.5}
     />
   );
 }
