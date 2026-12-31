@@ -288,8 +288,12 @@ input, select, button, textarea { font-family: var(--cp-ff); }
 
 /* --- Barras de desplazamiento: delgadas y azules, sin riel ni flechas (todas las del hub) --- */
 *::-webkit-scrollbar { width: 6px; height: 6px; }
-*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner, *::-webkit-scrollbar-button { display: none; background: transparent; }
+*::-webkit-scrollbar-button { display: none; }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+/* La barra de la página sí lleva riel del color de la página: transparente dejaba ver un fondo negro. */
+html::-webkit-scrollbar-track, html::-webkit-scrollbar-corner { background: var(--cp-bg-page); }
 *::-webkit-scrollbar-thumb { background: var(--cp-primary-500); border-radius: 3px; }
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--cp-primary-500) transparent; }
+  html { scrollbar-color: var(--cp-primary-500) var(--cp-bg-page); }
 }
