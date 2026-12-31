@@ -694,5 +694,22 @@
   "ERD_SIDE_NO_HELP": "Sin descripción (help_text) en el modelo.",
   "ERD_SIDE_RELATIONS": "Relaciones",
   "ERD_SIDE_INCOMING": "apunta a este modelo",
-  "ERD_SIDE_CONSTRAINTS": "Restricciones"
+  "ERD_SIDE_CONSTRAINTS": "Restricciones",
+  "SVC_TAB_COVERAGE": "Cobertura",
+  "COV_MISSING": "Sin documentar",
+  "COV_MISSING_HINT": "Endpoints que existen en el código y todavía no tienen nota técnica.",
+  "COV_MISSING_NONE": "Todos los endpoints tienen documentación.",
+  "COV_TO_VALIDATE": "Por validar",
+  "COV_TO_VALIDATE_HINT": "Tienen nota, pero no se puede dar por vigente: su código o contrato cambió, o nadie la ha comparado con el código.",
+  "COV_TO_VALIDATE_NONE": "No hay notas esperando validación.",
+  "COV_DOCUMENTED": "Documentados",
+  "COV_DOCUMENTED_HINT": "Nota validada contra el código y sin cambios desde entonces.",
+  "COV_DOCUMENTED_NONE": "Aún no hay endpoints con documentación validada.",
+  "COV_REASON_CONTRACT": "Cambió el contrato",
+  "COV_REASON_CODE": "Cambió el código",
+  "COV_REASON_NEVER": "Nunca comparada con el código",
+  "COV_REASON_UNCHECKED": "Sin comprobar",
+  "COV_REASON_NOTICE": "Cambió código cercano",
+  "COV_TRUNCATED": "Mostrando {{shown}} de {{total}}.",
+  "COV_OPEN_DOCUMENTAR": "Ir a Documentar"
 }

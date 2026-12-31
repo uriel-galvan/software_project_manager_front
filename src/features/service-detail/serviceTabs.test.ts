@@ -19,6 +19,11 @@ describe('resolveServiceTab', () => {
     expect(resolveServiceTab({ ...base, tab: 'calls' }).tab).toBe('endpoints');
   });
 
+  it('«Cobertura» existe en un backend y no en un frontend', () => {
+    expect(resolveServiceTab({ ...base, tab: 'coverage' }).tab).toBe('coverage');
+    expect(resolveServiceTab({ ...base, tab: 'coverage', isFrontend: true }).tab).toBe('calls');
+  });
+
   it('«Ajustes» solo con permiso de administrar el servicio', () => {
     expect(resolveServiceTab({ ...base, tab: 'admin' }).tab).toBe('summary');
     expect(resolveServiceTab({ ...base, tab: 'admin', canManage: true }).tab).toBe('admin');

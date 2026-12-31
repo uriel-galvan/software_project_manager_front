@@ -73,3 +73,17 @@
 
 .hub-path-group .hub-group-toggle { display: inline-flex; align-items: center; gap: 4px; }
 .hub-path-action td:first-child { padding-left: 28px; }
+
+/* Cobertura: tres grupos de endpoints por estado de su documentación */
+.cov-page { display: flex; flex-direction: column; gap: var(--cp-sp-4); }
+.cov-actions { display: flex; justify-content: flex-end; }
+.cov-hint { margin: 0; }
+.cov-group--bad { border-left: 4px solid var(--cp-error); }
+.cov-group--warn { border-left: 4px solid var(--cp-warning); }
+.cov-group--ok { border-left: 4px solid var(--cp-success); }
+.cov-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cov-row { display: grid; grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr) auto; align-items: center; gap: var(--cp-sp-3); width: 100%; padding: var(--cp-sp-2) var(--cp-sp-1); background: none; border: 0; border-top: 1px solid var(--cp-border); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.cov-row:hover { background: var(--cp-bg-tinted); }
+.cov-row:focus-visible { outline: 2px solid var(--cp-primary-500); outline-offset: -2px; }
+.cov-path, .cov-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cov-reason { white-space: nowrap; }

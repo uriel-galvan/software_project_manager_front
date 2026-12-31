@@ -18,6 +18,7 @@ import { canCreateService, canDocumentService, canManageService } from '@/utils/
 import { endpointStats } from './endpointStats';
 import { ServiceArchitectureTab } from './ServiceArchitectureTab';
 import { ServiceDependencies } from './ServiceDependencies';
+import { ServiceCoverageTab } from './ServiceCoverageTab';
 import { ServiceDocsTab } from './ServiceDocsTab';
 import { ServiceEndpointsTab } from './ServiceEndpointsTab';
 import { ServiceHeader } from './ServiceHeader';
@@ -133,10 +134,9 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
           consumerCount={neighbours.incoming.length}
           dependencyCount={neighbours.outgoing.length}
           canManage={canManage}
-          canDocument={canDocumentService(me, props.slug)}
           onOpenTab={(tab) => goTab(tab)}
           onShowUndocumented={() => goTab('endpoints', undefined, 'undocumented=1')}
-          onOpenCoverage={props.onOpenCoverage}
+          onOpenCoverage={() => goTab('coverage')}
           onReviewNotes={() => goTab('docs', 'notes')}
           onOpenService={props.onOpenService}
           onServiceChanged={bundle.reload}
@@ -172,6 +172,13 @@ export function ServiceDetailPage(props: ServiceDetailPageProps): React.ReactEle
         </>
       ) : state.tab === 'architecture' ? (
         <ServiceArchitectureTab slug={props.slug} onOpenData={() => props.onOpenData(props.slug)} />
+      ) : state.tab === 'coverage' ? (
+        <ServiceCoverageTab
+          slug={props.slug}
+          environment={hubEnvironment}
+          onOpenEndpoint={onOpenEndpoint}
+          onOpenDocumentar={canDocumentService(me, props.slug) ? props.onOpenCoverage : undefined}
+        />
       ) : state.tab === 'docs' ? (
         <ServiceDocsTab
           slug={props.slug}

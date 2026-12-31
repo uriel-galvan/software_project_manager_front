@@ -581,6 +581,10 @@ export interface DocStatus {
   changed?: DocStatusRow[];
   /** Validadas, con aviso `code:deep`: cambió código lejano (fase E). */
   noticed?: DocStatusRow[];
+  /** Con nota sin verificar y sin cambio detectado (nunca comparadas). */
+  unverified?: DocStatusRow[];
+  /** Con nota validada. */
+  current?: DocStatusRow[];
   orphan_notes?: string[];
 }
 

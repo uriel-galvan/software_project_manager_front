@@ -8,8 +8,6 @@ import { useEnvironment } from '@/stores/hubSelectors';
 interface DocCoverageProps {
   status: DocServiceStatus | null;
   isLoading: boolean;
-  /** Quien puede documentar este servicio ve el enlace a la cobertura completa. */
-  canDocument: boolean;
   onOpenCoverage: () => void;
   onReviewNotes: () => void;
 }
@@ -22,9 +20,7 @@ export function DocCoverage(props: DocCoverageProps): React.ReactElement {
     <section className="cp-card svc-card" aria-label={t('UX.SVC_COVERAGE')}>
       <header className="svc-card-head">
         <h2>{t('UX.SVC_COVERAGE')}<HelpHint term="coverage" env={environment} /></h2>
-        {props.canDocument ? (
-          <button type="button" className="hub-link-button" onClick={props.onOpenCoverage}>{t('UX.SVC_COVERAGE_OPEN')}</button>
-        ) : null}
+        <button type="button" className="hub-link-button" onClick={props.onOpenCoverage}>{t('UX.SVC_COVERAGE_OPEN')}</button>
       </header>
       {props.isLoading ? <p className="hub-muted">{t('UX.SVC_COVERAGE_LOADING')}</p> : null}
       {!props.isLoading && !status ? <p className="hub-muted">{t('UX.SVC_COVERAGE_UNKNOWN')}</p> : null}

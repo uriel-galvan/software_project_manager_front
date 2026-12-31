@@ -1,7 +1,7 @@
 import type { HttpMethod } from '@/types/api';
 
 /** Pestañas de la ficha de servicio. `calls` solo existe en un frontend. */
-export type ServiceTab = 'summary' | 'endpoints' | 'calls' | 'dependencies' | 'architecture' | 'docs' | 'admin';
+export type ServiceTab = 'summary' | 'endpoints' | 'calls' | 'dependencies' | 'architecture' | 'coverage' | 'docs' | 'admin';
 export type DocsSection = 'guides' | 'notes';
 
 export interface ServiceTabState {
@@ -20,7 +20,7 @@ interface ResolveInput {
   canManage: boolean;
 }
 
-const TABS: readonly ServiceTab[] = ['summary', 'endpoints', 'calls', 'dependencies', 'architecture', 'docs', 'admin'];
+const TABS: readonly ServiceTab[] = ['summary', 'endpoints', 'calls', 'dependencies', 'architecture', 'coverage', 'docs', 'admin'];
 
 /**
  * Qué pestaña muestra la ficha según la URL. Los enlaces guardados con los nombres anteriores
@@ -40,6 +40,8 @@ export function resolveServiceTab(input: ResolveInput): ServiceTabState {
   // Un frontend no tiene endpoints propios: abre en «Llamadas»; un backend no tiene esa pestaña.
   if (!requested) return { tab: input.isFrontend ? 'calls' : 'summary', section };
   if (requested === 'calls' && !input.isFrontend) return { tab: 'endpoints', section };
+  // La cobertura mide endpoints propios: un frontend no la tiene.
+  if (requested === 'coverage' && input.isFrontend) return { tab: 'calls', section };
   if (requested === 'admin' && !input.canManage) return { tab: 'summary', section };
   return { tab: requested, section };
 }

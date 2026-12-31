@@ -1,7 +1,7 @@
 /** SMART — pestaña «Resumen»: qué es el servicio, cuánto se usa y qué tan documentado está. */
 import { useMemo } from 'react';
 import { fetchDocStatus } from '@/api/docs.api';
-import { useAsync } from '@/hooks/useAsync';
+import { useCachedAsync } from '@/hooks/useCachedAsync';
 import { ServiceFrontendCard } from './ServiceFrontendCard';
 import { ServiceSystemCard } from './ServiceSystemCard';
 import { DocCoverage } from './DocCoverage';
@@ -21,7 +21,6 @@ interface ServiceOverviewProps {
   consumerCount: number;
   dependencyCount: number;
   canManage: boolean;
-  canDocument: boolean;
   onOpenTab: (tab: ServiceTab) => void;
   onShowUndocumented: () => void;
   onOpenCoverage: () => void;
@@ -32,9 +31,9 @@ interface ServiceOverviewProps {
 
 export function ServiceOverview(props: ServiceOverviewProps): React.ReactElement {
   const slug = props.service.reg_slug;
-  const docStatus = useAsync(
+  const docStatus = useCachedAsync(
+    `${slug}/${props.environment}/docstatus`,
     (signal) => fetchDocStatus(props.environment, slug, signal),
-    [props.environment, slug],
   );
   const coverage = docStatus.data?.services.find((row) => row.service === slug) ?? null;
   const shares = useMemo(() => methodShares(props.methodCounts), [props.methodCounts]);
@@ -56,7 +55,6 @@ export function ServiceOverview(props: ServiceOverviewProps): React.ReactElement
           <DocCoverage
             status={coverage}
             isLoading={docStatus.isLoading}
-            canDocument={props.canDocument}
             onOpenCoverage={props.onOpenCoverage}
             onReviewNotes={props.onReviewNotes}
           />

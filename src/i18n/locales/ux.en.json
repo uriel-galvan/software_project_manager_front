@@ -694,5 +694,22 @@
   "ERD_SIDE_NO_HELP": "No description (help_text) in the model.",
   "ERD_SIDE_RELATIONS": "Relations",
   "ERD_SIDE_INCOMING": "points to this model",
-  "ERD_SIDE_CONSTRAINTS": "Constraints"
+  "ERD_SIDE_CONSTRAINTS": "Constraints",
+  "SVC_TAB_COVERAGE": "Coverage",
+  "COV_MISSING": "Undocumented",
+  "COV_MISSING_HINT": "Endpoints that exist in the code and have no technical note yet.",
+  "COV_MISSING_NONE": "Every endpoint has documentation.",
+  "COV_TO_VALIDATE": "To validate",
+  "COV_TO_VALIDATE_HINT": "They have a note, but it cannot be taken as current: its code or contract changed, or nobody has compared it with the code.",
+  "COV_TO_VALIDATE_NONE": "No notes are waiting for validation.",
+  "COV_DOCUMENTED": "Documented",
+  "COV_DOCUMENTED_HINT": "Note validated against the code and unchanged since.",
+  "COV_DOCUMENTED_NONE": "No endpoint has validated documentation yet.",
+  "COV_REASON_CONTRACT": "Contract changed",
+  "COV_REASON_CODE": "Code changed",
+  "COV_REASON_NEVER": "Never compared with the code",
+  "COV_REASON_UNCHECKED": "Not checked",
+  "COV_REASON_NOTICE": "Nearby code changed",
+  "COV_TRUNCATED": "Showing {{shown}} of {{total}}.",
+  "COV_OPEN_DOCUMENTAR": "Go to Document"
 }

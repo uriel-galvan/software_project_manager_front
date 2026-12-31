@@ -43,6 +43,7 @@ export function ServiceHeader(props: ServiceHeaderProps): React.ReactElement {
     ...(props.service.is_frontend ? [{ tab: 'calls' as const, labelKey: 'FRONTCALLS.TAB' }] : []),
     { tab: 'dependencies', labelKey: 'SERVICE.TAB_DEPENDENCIES' },
     { tab: 'architecture', labelKey: 'UX.SVC_TAB_ARCHITECTURE' },
+    ...(props.service.is_frontend ? [] : [{ tab: 'coverage' as const, labelKey: 'UX.SVC_TAB_COVERAGE' }]),
     { tab: 'docs', labelKey: 'UX.SVC_TAB_DOCS' },
   ];
 
